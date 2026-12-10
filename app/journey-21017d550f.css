@@ -1,0 +1,618 @@
+:root{--travel-ink:#1c2426;--travel-muted:#566264;--travel-blue:#115f9e;--travel-line:#d9e0df;--acc:#145986;--acc2:#124669}
+body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif}
+[hidden]{display:none!important}
+.journey-bar{width:min(1190px,100%);margin:0 auto;padding:19px clamp(20px,4vw,58px);display:flex;align-items:center;justify-content:space-between;min-height:76px}
+.journey-wordmark{display:inline-flex;gap:10px;align-items:center;color:var(--travel-ink);font-size:17px;font-weight:650;letter-spacing:.015em;min-height:44px;text-decoration:none!important}
+.journey-wordmark img{width:30px;height:30px;border-radius:9px}
+.journey-gate{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;min-height:100svh;padding:0;background:#faf9f5}
+.auth-layout{width:min(1130px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(320px,.78fr);align-items:center;gap:clamp(32px,5.4vw,85px);padding:24px clamp(24px,5vw,64px) max(54px,8vh)}
+.auth-landscape{margin:0;min-width:0;position:relative;display:grid;justify-items:center}
+.auth-landscape img{display:block;width:111%;max-width:670px;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse at center,#000 48%,transparent 76%);-webkit-mask-image:radial-gradient(ellipse at center,#000 48%,transparent 76%)}
+.auth-landscape figcaption{font-size:13px;color:#4e5d5b;display:flex;align-items:center;gap:11px;letter-spacing:.12em;margin-top:4px}
+.auth-landscape figcaption i{width:23px;height:1px;background:#9aaba6}
+.journey-gate .card{border:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;min-width:0;color:var(--travel-ink)}
+.journey-gate .card h1{font-size:clamp(30px,3.2vw,44px);letter-spacing:-.055em;line-height:1.22;margin:0 0 28px;color:var(--travel-ink)}
+.journey-gate .f{gap:14px;margin:0}
+.journey-gate input:not([type=checkbox]){font-size:16px!important}
+.journey-gate .in{border:1px solid #cdd5d3;border-radius:12px;box-shadow:0 1px 1px #13201b05;background:white}
+.journey-gate .in input{min-height:48px;background:transparent}
+.journey-gate .fl>span{font-size:13px;color:#394544}
+.journey-gate .in:focus-within{border-color:#2878a6;box-shadow:0 0 0 3px #1875af20}
+.journey-gate .eye{width:44px;height:44px}
+.journey-gate .btn.pri,.dashboard-island~div .btn.pri{background:#183e50;color:#fff;border:0}
+.journey-gate .btn.pri:hover,.dashboard-island~div .btn.pri:hover{background:#23586c}
+.journey-gate .btn{min-height:48px;border-radius:12px}
+.journey-gate .password-help{font-size:12px;color:var(--travel-muted);margin:-8px 0 0;padding-left:3px;line-height:1.45}
+.journey-gate .meter{margin-top:-7px}.journey-gate .meter[data-s="0"]{display:none}
+.journey-gate .err:empty{display:none}.journey-gate .alt{font-size:14px;color:var(--travel-muted);margin-top:11px}.journey-gate .alt button{min-height:44px;color:#115f85}
+.bar-actions{display:flex;align-items:center;gap:6px}
+.bar-actions button,.bar-actions a,.replay{display:inline-flex;min-height:44px;min-width:44px;justify-content:center;align-items:center;font-size:14px;font-weight:540;border:0;background:transparent;color:#36525b;cursor:pointer}
+.bar-actions svg{width:21px;height:21px}.bar-actions a:hover,.bar-actions button:hover,.replay:hover{color:#0876b8}
+.atlas-shell{background:#f8f9f7;min-height:100svh}
+.atlas-main{width:min(1090px,100%);margin:0 auto;padding:clamp(14px,3.5vh,43px) clamp(20px,4vw,56px) max(48px,env(safe-area-inset-bottom))}
+.atlas-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 24px}
+.atlas-heading h1{font-size:clamp(30px,4vw,47px);line-height:1.16;letter-spacing:-.055em;margin:0;outline:none}
+.replay{font-size:13px;padding:0 6px}
+.destination{overflow:hidden;border:1px solid #dce1df;border-radius:20px}
+.destination-japan{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:#fcf4e7;width:100%;align-items:center;text-align:left;color:var(--travel-ink);cursor:pointer;padding:0;isolation:isolate;transition:border-color .2s,box-shadow .2s}
+.destination-japan:hover,.destination-japan:focus-visible{border-color:#b0bfb8;box-shadow:0 6px 28px #1b362a12}
+.feature-art{height:clamp(210px,25vw,276px);display:grid;place-items:center;min-width:0}
+.feature-art img{height:106%;width:100%;object-fit:contain;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#000 50%,transparent 78%)}
+.feature-copy{padding:22px 22px 22px 3%}.feature-copy>span,.country-kana{font-size:12px;font-weight:600;letter-spacing:.16em;color:#85674d}
+.feature-copy h2,.cinfo2 h1{font-size:clamp(32px,4vw,54px);line-height:1.1;letter-spacing:-.06em;margin:7px 0 8px}
+.feature-copy p,.country-detail{font-size:14px;color:#55615b;line-height:1.6;margin:0}
+.feature-copy strong{display:inline-flex;align-items:center;gap:9px;background:#1b3f48;border-radius:20px;padding:9px 15px;color:white;margin-top:17px;font-size:13px;font-weight:550}
+.feature-copy svg,.orb-nav svg{width:17px;height:17px}
+.locked-grid{margin-top:16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.closed{position:relative;display:flex;align-items:center;min-height:102px;background:#f2f3f1;border-color:#e0e4e1;padding:13px 30px 13px 9px;gap:8px}
+.closed img{width:42%;height:83px;object-fit:contain;filter:grayscale(1);mix-blend-mode:multiply;opacity:.73;mask-image:radial-gradient(ellipse,#000 50%,transparent 78%)}
+.closed h2{font-weight:600;font-size:16px;line-height:1.3;color:#424b49;margin:0 0 3px}.closed small{color:#586260;font-size:11px}
+.lock{position:absolute;right:12px;top:13px;width:16px;height:16px;color:#63706b}.lock svg{width:100%;height:100%}
+.intro-playing{overflow:hidden}.orb-intro{position:fixed;inset:0;z-index:30;background:transparent;overflow:hidden;display:grid;place-items:center}
+.orb-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 48% 48%,#163046,#081627 56%,#040b16 92%);transition:opacity .75s}
+.orb-window{width:min(78vw,83svh,820px);height:min(78vw,83svh,820px);position:relative}
+.orb-window iframe,.orb-poster{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain}
+.orb-poster{mask-image:radial-gradient(circle,#000 48%,transparent 71%)}.orb-window iframe{opacity:0;transition:opacity .35s}.orb-window iframe.live{opacity:1}
+.orb-window:has(.live) .orb-poster{opacity:0}
+.orb-nav{position:absolute;top:0;left:0;right:0;padding:max(18px,env(safe-area-inset-top)) clamp(20px,4vw,60px);display:flex;justify-content:space-between;align-items:center;color:white;font-weight:560}
+.orb-nav button{display:flex;align-items:center;gap:8px;border:1px solid #ffffff38;border-radius:22px;background:#ffffff12;color:white;min-height:44px;padding:0 16px;cursor:pointer}
+.orb-splinters{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cstage:has(.dashboard-island){display:grid;grid-template-columns:minmax(180px,.9fr) minmax(0,1.2fr);align-items:center;gap:clamp(12px,3vw,44px);padding:clamp(20px,4vw,42px);background:#fbf5e9;border:1px solid #e5e2d8;border-radius:24px;min-height:250px}
+.dashboard-island{display:grid;place-items:center;min-width:0}.dashboard-island img{width:100%;max-width:365px;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#000 52%,transparent 77%)}
+.cstage .cinfo2{min-width:0;text-align:left}.country-kana{margin:0}.cstage .stats{margin-top:13px}.cstage .cinfo2 .act{display:flex;flex-wrap:wrap;gap:8px}.act .btn{min-height:44px;white-space:normal}.cstage .next b,.jc h3{overflow-wrap:anywhere}
+@media(max-width:740px){
+.journey-bar{padding:9px 20px;min-height:62px}.auth-layout{display:flex;flex-direction:column;gap:0;padding:12px 22px max(28px,env(safe-area-inset-bottom));width:min(100%,460px);margin:0 auto}
+.auth-landscape{width:100%;height:112px;display:block;overflow:hidden;margin:0 0 14px;border-radius:17px;background:#fbf2e6}
+.auth-landscape img{position:absolute;width:176px;height:138px;right:3%;top:-12px;object-fit:contain}
+.auth-landscape figcaption{position:absolute;top:45%;left:16px;gap:7px;letter-spacing:.02em;font-size:12px}
+.auth-landscape figcaption i{width:13px}.journey-gate .card{width:100%}.journey-gate .card h1{margin-bottom:17px;font-size:31px}
+.atlas-heading{margin-bottom:15px}.atlas-main{padding-top:16px}.feature-art{height:177px}.feature-copy{padding:12px 15px 12px 0}.feature-copy p{font-size:12px}.feature-copy strong{margin-top:9px}
+.locked-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}.closed{min-height:78px;border-radius:15px;padding:9px 16px 9px 3px;gap:4px}.closed img{height:58px;width:43%}.closed h2{font-size:14px}.closed small{font-size:10px}.lock{width:13px;height:13px;right:6px;top:8px}
+.orb-window{width:min(100vw,74svh);height:min(100vw,74svh)}
+.cstage:has(.dashboard-island){grid-template-columns:minmax(94px,.72fr) minmax(0,1fr);gap:10px;padding:16px 12px;min-height:0}.cstage .cinfo2 h1{font-size:33px}.country-detail{font-size:12px}.cstage .stats{gap:10px;justify-content:start}.cstage .stats div{min-width:0}.cstage .cinfo2 .act .btn{flex:1 0 auto;min-height:44px}
+}
+@media(max-width:380px){.auth-layout,.atlas-main{padding-left:15px;padding-right:15px}.closed img{width:34%}.feature-art{height:149px}.cstage:has(.dashboard-island){grid-template-columns:80px minmax(0,1fr)}}
+@media(max-height:610px) and (max-width:740px){.auth-landscape{display:none}.auth-layout{padding-top:4px}}
+@media(prefers-reduced-motion:reduce){.orb-sky,.orb-window iframe,.destination-japan{transition:none}}
+/* The embedded Three.js page uses a dark color scheme. Match it here so the browser
+   composites its transparent canvas over the sky instead of painting an opaque iframe. */
+.orb-window iframe{color-scheme:dark;background:transparent}
+.orb-window iframe,.orb-window .orb-poster{mask-image:none;-webkit-mask-image:none}
+.feature-art{position:relative}.feature-art img{position:absolute;inset:0;height:100%;width:100%}
+
+/* A passport opens into a night chart. The dashboard is the daylight landing. */
+.journey-gate{background:radial-gradient(ellipse at 23% 42%,#eaf2eb 0,transparent 52%),#faf9f5}
+@keyframes island-float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-5px) rotate(-1deg)}}
+
+.atlas-night{color:#edf4ee;min-height:100svh;background:radial-gradient(ellipse at 48% 40%,#284d55 0,#173540 33%,#0e2634 58%,#091824 95%);position:relative;isolation:isolate;overflow:hidden}
+.atlas-night .journey-bar{position:relative;z-index:2;width:min(1320px,100%);min-height:64px;padding-top:10px;padding-bottom:10px}
+.atlas-night .journey-wordmark,.atlas-night .bar-actions>*{color:#e0ebe6}
+.atlas-night .journey-wordmark img{background:#faf4e6}
+.atlas-main.expedition{width:min(1240px,100%);padding:clamp(2px,1vh,14px) clamp(14px,4vw,53px) max(22px,env(safe-area-inset-bottom));margin:auto}
+.chart-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 12px}
+.chart-header p{font-size:12px;letter-spacing:.08em;margin:0 0 5px;color:#b0c9c6}
+.chart-header h1{font-size:clamp(25px,3vw,41px);font-weight:600;letter-spacing:-.045em;line-height:1.15;margin:0;color:#eff6ef;outline:none}
+.chart-header .replay{gap:8px;color:#d1e3dd;background:#e3f5ee0b;border:1px solid #cce6db30;border-radius:23px;padding:0 14px;font-size:13px}
+.replay svg{width:19px;height:19px}
+.island-chart{position:relative;width:100%;height:clamp(430px,62svh,670px);margin:0 auto;isolation:isolate}
+.chart-lines,.island-nodes{position:absolute;inset:0;width:100%;height:100%}.chart-lines{pointer-events:none}
+.island-chart .island-node{all:unset;position:absolute;left:var(--x);top:var(--y);width:var(--w);transform:translate(-50%,-50%);display:grid;justify-items:center;color:#dae8e6;cursor:pointer;touch-action:manipulation;text-align:center;border-radius:24px;min-height:44px;z-index:1;-webkit-tap-highlight-color:transparent}
+.node-art{position:relative;width:100%;aspect-ratio:1.55;display:block;transition:transform .36s cubic-bezier(.2,.8,.2,1);transform-origin:50% 78%}
+.island-chart .island-node img{position:relative;width:100%;height:100%;object-fit:contain;mix-blend-mode:normal;opacity:1;mask-image:none;-webkit-mask-image:none;pointer-events:none;filter:grayscale(1) brightness(.78) contrast(.95) drop-shadow(0 7px 5px #03101980)}
+.island-chart .destination-japan{z-index:3}
+.island-chart .destination-japan img{filter:drop-shadow(0 11px 9px #031724b8)}
+.island-chart .island-node:is(:focus-visible,:hover,.selected) .node-art{transform:translateY(-3px) scale(1.055)}
+.island-chart .closed:is(:focus-visible,:hover,.selected) img{filter:grayscale(1) brightness(1.03) drop-shadow(0 7px 5px #03101980)}
+.island-chart .island-node:focus-visible{outline:2px solid #f6ddaa;outline-offset:2px;box-shadow:none!important}
+.node-label{display:inline-flex;align-items:center;gap:4px;font-size:clamp(12px,1.05vw,16px);font-weight:550;line-height:1.2;text-shadow:0 1px 3px #102735;background:#102a345c;border-radius:9px;padding:2px 5px;max-width:100%;position:relative}
+.node-label svg{width:12px;height:12px;flex:none;color:#b7c9c6}.node-label i{width:6px;height:6px;background:#f9d985;border-radius:50%;box-shadow:0 0 8px #f1d18f}
+.island-chart .island-node small{font:500 10px/1.2 var(--ui);letter-spacing:.02em;color:#bfd1d0;margin-top:1px}
+.island-chart .destination-japan .node-label{font-size:clamp(17px,1.7vw,22px);color:#fae5b5;gap:8px}
+.node-ring{position:absolute;width:76%;height:32%;border-radius:50%;left:12%;top:47%;opacity:0;border:1px solid #f6d59783;box-shadow:0 0 10px #eed2921c,inset 0 0 28px #e6c57619}
+.selected .node-ring{opacity:1}.destination-japan .node-ring:after{content:'';position:absolute;inset:-8px;border:1px dashed #f5e2bf4c;border-radius:50%;animation:island-pulse 4s ease-out infinite}
+@keyframes island-pulse{from{opacity:0;transform:scale(.89)}35%{opacity:.85}to{opacity:0;transform:scale(1.17)}}
+.atlas-night.departing{pointer-events:none}
+.cstage:has(.dashboard-island){background:radial-gradient(ellipse at 27% 65%,#f4e8cf,#fbf6e9 56%,#faf6ec);overflow:hidden}
+.dashboard-island{position:relative;isolation:isolate}.dashboard-island img{mask-image:none;-webkit-mask-image:none;mix-blend-mode:normal;max-width:320px;filter:drop-shadow(0 12px 10px #947a4926);animation:island-land .65s cubic-bezier(.2,.65,.25,1) both}
+.arrival-stamp{position:absolute;bottom:2%;left:1%;width:52px;height:52px;border:3px double #af554497;color:#9e5047a8;border-radius:50%;display:grid;align-content:center;justify-items:center;font-weight:650;transform:rotate(-14deg);line-height:1.1;z-index:2}
+.arrival-stamp small{font-size:7px;letter-spacing:.12em;margin-top:3px}
+@keyframes island-land{from{transform:scale(1.12) translateY(-13px);opacity:.1}to{transform:none;opacity:1}}
+@media(max-width:740px){
+.atlas-night .journey-bar{min-height:54px;padding:5px 18px}.expedition .chart-header{padding:0 4px}.chart-header .replay{font-size:12px;padding:0 11px;gap:5px}
+.island-chart{height:clamp(435px,63svh,635px);margin-top:6px}.island-chart .island-node{left:var(--mx);top:var(--my);width:var(--mw)}
+.island-chart .closed .node-art{aspect-ratio:1.68}.island-chart .island-node small{font-size:9px}.island-chart .node-label{font-size:12px}.island-chart .destination-japan .node-label{font-size:17px}
+.atlas-main.expedition{padding:7px 12px max(17px,env(safe-area-inset-bottom))}
+.arrival-stamp{height:29px;width:29px;font-size:9px}.arrival-stamp small{font-size:4px}
+}
+@media(max-height:610px) and (max-width:740px){.island-chart{min-height:405px}}
+@media(min-width:741px) and (max-height:550px){.island-chart{height:420px}.atlas-night .journey-bar{min-height:50px}}
+@media(prefers-reduced-motion:reduce){.island-chart .destination-japan img,.destination-japan .node-ring:after,.dashboard-island img{animation:none}}
+/* A single painted model and its local weather move together. The button stays put. */
+.japan-scene{position:absolute;top:0;left:50%;translate:-50% 0;height:100%;aspect-ratio:754/627;max-width:100%;display:block}
+.japan-weather{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bay-wave,.atlas-petal{opacity:0}
+.bearing-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.bearing-thread{fill:none;stroke:#bb8050;stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1 1;opacity:0}
+.bearing-thread.visible{opacity:.78}
+.destination-japan .node-ring{width:94%;left:3%;top:47%;height:37%;border:0;box-shadow:none;opacity:1}
+.island-chart .destination-japan .node-ring:after{border-color:#c8a06065;inset:1% 2%}
+/* The ink sits on the chart. The aircraft flies above the highest island (3). */
+.atlas-flight{position:absolute;inset:0;z-index:4;width:100%;height:100%;overflow:visible;pointer-events:none;visibility:hidden}
+.atlas-flight.in-flight{visibility:visible}
+.flight-trail{stroke:#c88149;stroke-width:1.45;stroke-dasharray:11 110;opacity:.67}
+.mail-plane{filter:drop-shadow(1px 3px 1.5px #5c563c57)}
+.chart-propeller{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){
+ .chart-header h1{animation:chart-title-in .46s ease-out both}
+ .island-chart .node-art{animation:isle-emerge .65s cubic-bezier(.19,.85,.3,1) var(--arrival) backwards}
+ .island-chart .node-label{animation:chart-title-in .38s ease-out calc(var(--arrival) + 100ms) backwards}
+ .island-chart .closed:active .node-art{transform:translateY(1px) scale(.98)}
+ .japan-scene{animation:island-float 6.4s ease-in-out infinite}
+ .bay-wave{stroke-width:1.6;animation:bay-swell 3.5s ease-out infinite}
+ .wave-two{animation-delay:-1.3s}.wave-three{animation-delay:-2.5s}
+ .atlas-petal{animation:harbour-breeze 4.4s ease-in-out infinite}
+ .petal-two{animation-delay:-2.3s}.petal-three{animation-delay:-1.1s}
+ .chart-propeller{animation:propeller-spin .125s linear infinite alternate}
+ .island-chart .island-status:not([hidden]){animation:status-pop .22s ease-out both}
+ .atlas-night.departing .closed .node-art,.atlas-night.departing .closed .node-label{transition:opacity .3s,transform .45s;opacity:.26;transform:translateY(6px) scale(.96)}
+}
+@keyframes isle-emerge{from{opacity:0;translate:0 7px}to{opacity:1;translate:0 0}}
+@keyframes chart-title-in{from{opacity:0;translate:0 5px}to{opacity:1;translate:0 0}}
+@keyframes bay-swell{0%{opacity:0;transform:translate(-3px,0) scaleX(.99)}35%{opacity:.9}100%{opacity:0;transform:translate(3px,1.4px) scaleX(1.015)}}
+@keyframes harbour-breeze{0%{opacity:0;transform:translate(0,0)}20%{opacity:.9}65%{opacity:.9;transform:translate(10px,2px)}100%{opacity:0;transform:translate(18px,9px)}}
+@keyframes propeller-spin{from{transform:scaleY(.17)}to{transform:scaleY(1)}}
+@keyframes status-pop{from{opacity:0;transform:translateY(-3px) scale(.95)}to{opacity:1;transform:none}}
+@media(max-width:740px){.mail-plane{transform:scale(.70)}.flight-trail{stroke-width:1.15}}
+@media(prefers-reduced-motion:reduce){.atlas-flight,.japan-weather{display:none}.island-chart .node-art{transition:none}}
+.atlas-night.departing .chart-lines,.atlas-night.departing .chart-header,.atlas-night.departing .node-label{opacity:.18;transition:opacity .32s}
+.atlas-night.departing .destination-japan .node-art{transform:translateY(-5px) scale(1.11);transition:transform .34s ease-out}
+.atlas-night.departing .atlas-flight{animation:plane-touchdown .36s ease-in forwards}
+@keyframes plane-touchdown{0%,68%{opacity:1}100%{opacity:0}}
+.jp-cloud,.harbour-ferry{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .japan-scene>img{clip-path:url(#jp-sky-gaps)}
+ .jp-cloud,.harbour-ferry{display:block}
+ .cloud-west{animation:island-cloud-drift 8s ease-in-out -4s infinite alternate}
+ .cloud-north{animation:island-cloud-drift 11s ease-in-out -1s infinite alternate-reverse}
+ .harbour-ferry{animation:harbour-crossing 14s linear -5s infinite}
+ .ferry-rock{animation:ferry-heave 1.9s ease-in-out infinite alternate}
+ .ferry-wake{animation:wake-spread 1.5s ease-in-out infinite alternate}
+ .country-landing.just-arrived .cinfo2{animation:country-welcome .52s .12s cubic-bezier(.2,.8,.24,1) backwards}
+}
+@keyframes island-cloud-drift{0%{transform:translate(-7px,2px)}100%{transform:translate(11px,-2px)}}
+@keyframes harbour-crossing{0%{opacity:0;transform:translate(351px,202px)}9%{opacity:1}42%{transform:translate(309px,241px)}78%{transform:translate(257px,260px)}92%{opacity:1}100%{opacity:0;transform:translate(222px,266px)}}
+@keyframes ferry-heave{from{transform:translateY(-.6px) rotate(-2deg)}to{transform:translateY(.7px) rotate(2deg)}}
+@keyframes wake-spread{from{opacity:.5;transform:scaleX(.82)}to{opacity:1;transform:scaleX(1.14)}}
+@keyframes country-welcome{from{opacity:0;translate:9px 3px}to{opacity:1;translate:0 0}}
+.country-landing .dashboard-model{width:min(100%,345px);aspect-ratio:754/627;position:relative;transform-origin:0 0}
+.country-landing .dashboard-model .japan-scene{inset:0;width:100%;height:100%;translate:none;animation:none}
+.country-landing .dashboard-model img{display:block;height:100%;animation:none}
+.country-landing .dashboard-island{z-index:1;pointer-events:none}
+.country-landing .country-loading{min-height:44px}
+.country-loading[aria-busy="true"]:before{content:'';display:inline-block;vertical-align:top;border-radius:12px;width:min(76%,190px);height:42px;background:linear-gradient(95deg,#e7e3d6,#f2efe3 48%,#e7e3d6)}
+
+.country-landing .cinfo2 .act{flex-wrap:wrap}
+.country-landing .cinfo2 .act .btn{white-space:normal;line-height:1.15}
+@media(max-width:740px){.country-landing .cinfo2 .act{flex-direction:column}.country-landing .cinfo2 .act>.btn{width:100%}}
+
+
+/* Full-bleed sakura opening and account dialog. */
+.brand-opening{position:fixed;inset:0;z-index:80;background:#f8f5eb;color:#243b34;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:auto;opacity:1}
+.brand-mark{width:82px;height:82px;overflow:hidden;border-radius:22%;box-shadow:0 4px 18px #49402e12;animation:brand-arrive .48s ease-out both}
+.brand-mark svg{display:block;width:100%;height:100%}
+.brand-mark circle{animation:window-sunrise 1.58s cubic-bezier(.36,.06,.2,1) both}
+.brand-mark .window-twilight{opacity:0;animation:window-dawn 1.36s cubic-bezier(.3,.06,.26,1) both}
+@keyframes brand-arrive{from{opacity:.12}to{opacity:1}}
+@keyframes window-sunrise{from{transform:translateY(132px)}to{transform:translateY(0)}}
+@keyframes window-dawn{from{opacity:.62}to{opacity:0}}
+.game-title.journey-gate{
+ --paper:#fcfaf2;--ink:#243e38;--dim:#455b53;--leaf:#245d52;color-scheme:light;
+ position:relative;display:block;isolation:isolate;overflow:hidden;margin:0;padding:0;width:100%;height:100vh;height:100dvh;min-height:0;background:#264d53
+}
+.account-dialog{padding:0;border:0;border-radius:22px;color:var(--ink);background:transparent;max-width:none;max-height:calc(var(--view-height,100dvh) - 28px);width:min(386px,calc(100vw - 30px));overflow:auto;overscroll-behavior:contain;box-shadow:0 18px 72px #071e2e54}
+.account-dialog[open]{position:fixed;inset:auto;left:50%;top:calc(var(--view-top,0px) + var(--view-height,100dvh)/2);transform:translate(-50%,-50%);margin:0}
+.account-dialog::backdrop{background:#102a334c}
+.account-dialog[open] .account-pane{animation:account-emerge .2s ease-out both}
+@keyframes account-emerge{from{opacity:.8}to{opacity:1}}
+.account-pane{padding:32px 30px 20px;background:#fffcf2fa;position:relative}
+.account-close{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#53665d;cursor:pointer;font:400 26px/1 var(--ui)}
+.account-close:hover{background:#e9ecde}
+.journey-gate .card{width:100%;max-width:none;color:var(--ink);border:0;background:none;box-shadow:none}
+.journey-gate .card h1{font:650 clamp(25px,3vw,32px)/1.16 var(--ui);letter-spacing:.015em;text-align:left;color:var(--ink);margin:0 22px 22px 0}
+.game-title #account-heading:focus{outline:none}
+.journey-gate .sub,.journey-gate .password-help,.journey-gate .alt{color:var(--dim)}
+.journey-gate .sub{text-align:left;overflow-wrap:anywhere}
+.journey-gate .f{gap:14px}.journey-gate .f>#ts:empty{display:none}
+.journey-gate .fl{gap:6px}
+.journey-gate .fl>span{align-items:center;padding:0 2px;color:#2e473e;font-size:14px}
+.journey-gate .fl>span a{color:var(--leaf);text-decoration:none;position:relative}
+@media(pointer:coarse){
+  .journey-gate .fl>span a{min-height:44px;display:inline-flex;align-items:center}
+}
+.journey-gate .in{background:#fffdf4dd;border:1px solid #73938a98;border-radius:14px;box-shadow:none}
+.journey-gate .in:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px #2e806325}
+.journey-gate .in input,.journey-gate .in input:hover,.journey-gate .in input:focus{
+  height:48px;background:transparent;border-radius:inherit;color:#263c36;caret-color:var(--leaf);box-shadow:none
+}
+.journey-gate .in input::placeholder{color:#647b71}
+.journey-gate .in input[aria-invalid=true]{box-shadow:inset 0 0 0 2px #a44036}
+.journey-gate .in input:has(~ .eye){padding-right:52px}
+.journey-gate .eye{color:#536e62}.journey-gate .eye:hover{background:#e9eee4;color:var(--ink)}
+.journey-gate .err,.journey-gate .err a{color:#902d27}
+.journey-gate .btn.pri{
+  position:relative;margin-top:4px;min-height:50px;border:1px solid #316e60;border-radius:99px;
+  background:linear-gradient(135deg,#397767,#245d52);color:#fffdf1;
+  box-shadow:inset 0 1px 0 #ffffff38,0 4px 14px #3e614b27;font-weight:650;letter-spacing:.04em
+}
+.journey-gate .btn.pri:not(:disabled):after{
+  content:"";position:absolute;right:22px;width:7px;height:7px;border-right:2px solid currentColor;border-top:2px solid currentColor;transform:rotate(45deg)
+}
+.journey-gate .btn.pri:hover{background:#205548}
+.journey-gate .btn.ghost,.journey-gate .alt button,.journey-gate .linkb{color:var(--leaf)}
+.journey-gate .btn.ghost:hover{background:#d6e1ce80}
+.journey-gate .alt{text-align:center;margin:9px 0 0}
+.journey-gate :is(a,button):focus-visible{outline:2px solid var(--leaf);outline-offset:3px;box-shadow:none!important}
+.journey-gate .banner{background:#e9f2de;color:#253e37}.journey-gate .banner.warn{background:#f9e3cc;color:#54352d}
+.journey-gate .meter i{background-color:#cad4c6}
+@media(max-height:520px){
+ .account-pane{padding:19px 26px 10px}.game-title .card h1{font-size:26px;margin-bottom:12px}
+ .game-title .f{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.brand-opening>*,.brand-mark circle,.brand-mark .window-twilight,.account-dialog[open] .account-pane{animation:none}}
+/* A warm paper ground gives the islands a common surface and clear silhouettes. */
+.atlas-night,.country-landing{background:radial-gradient(ellipse at 49% 40%,#fffdf2 0%,#f6f2e6 64%,#eae5d7 100%)}
+.atlas-night{color:#29473f}
+.atlas-night .journey-bar{border-bottom:1px solid #acb3a745}
+.atlas-night .journey-wordmark,.atlas-night .bar-actions>*{color:#365148;text-shadow:none}
+.chart-header h1{color:#2e4c42;text-shadow:none}
+.chart-lines{opacity:.78}
+.island-chart .closed img{filter:grayscale(1) brightness(.96) drop-shadow(0 6px 5px #655f4828)}
+.island-chart .closed:is(:focus-visible,:hover,.selected) img{filter:grayscale(1) brightness(1.02) drop-shadow(0 7px 6px #655f4840)}
+.island-chart .destination-japan img{filter:drop-shadow(0 10px 9px #655f4840)}
+.island-chart .node-label{background:#f9f6eae0;color:#485951;padding:4px 9px;text-shadow:none}
+.island-chart .node-label svg{color:#657168}
+.island-chart .destination-japan .node-label{background:#34584c;color:#fff5d6}
+.island-chart .island-node:focus-visible{outline-color:#52775d}
+.country-landing .main{width:min(1100px,100%);margin:0 auto;background:transparent}
+.country-landing .cstage:has(.dashboard-island){border:0;box-shadow:none;min-height:clamp(350px,57svh,570px);background:transparent;overflow:visible}
+.country-landing .cinfo2{justify-self:start;text-align:left;background:linear-gradient(120deg,#fffaf1eb,#fffcf2db);border:1px solid #ffffffe0;border-radius:23px;padding:clamp(19px,3vw,42px);box-shadow:0 13px 35px #22445620;color:#1c333e;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.country-landing .dashboard-island img{width:100%;max-width:345px;filter:drop-shadow(0 12px 12px #254e652e)}
+.country-landing .cinfo2 .country-detail{margin:11px 0 19px}.country-landing .sect{padding:18px;border-radius:17px;background:#fffcf2eb}
+.country-landing .main>.btn.ghost{background:#fbfaf0d6;color:#20475a;margin:0!important;padding:0 12px}
+@media(min-width:901px){
+.country-landing.home{display:block}
+.country-landing .nav{position:relative;display:flex;flex-direction:row;align-items:center;height:auto;padding:10px max(24px,calc((100vw - 1230px)/2));background:#f9fcf6df;border:0;box-shadow:0 1px 0 #c3dbdb66;gap:5px}
+.country-landing .nav .brandmark{margin:0 auto 0 0;min-width:max-content;padding-right:20px}
+.country-landing .nav .it{width:auto;padding:0 12px;min-height:44px}.country-landing .nav .me{margin:0 0 0 5px;max-width:166px;overflow:hidden}.country-landing .nav .me b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:740px){
+.island-chart .node-label{padding:3px 7px}
+.country-landing .cstage:has(.dashboard-island){grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr);gap:4px;padding:15px 0;min-height:50svh}
+.country-landing .cinfo2{padding:14px 10px;border-radius:15px;width:100%}
+.country-landing .cinfo2 .country-detail{font-size:12px;margin:6px 0 12px}
+}
+
+.island-chart .island-status{position:absolute;top:100%;margin-top:2px;padding:2px 6px;border-radius:6px;background:#40594c;color:#fffaf0;white-space:nowrap}
+
+/* The live chart takes over each country only when its travelling silhouette touches down. */
+.dividing .orb-sky{opacity:0;transition:opacity 2.7s .24s cubic-bezier(.45,0,.32,1)}
+.dividing .orb-nav{z-index:1;pointer-events:none}
+.dividing .orb-nav span{opacity:0;transition:opacity .55s}
+.dividing .orb-nav button{pointer-events:auto;background:#1a354aab}
+.unfolding .island-node:not(.landed),.unfolding .journey-bar{visibility:hidden}
+.unfolding .destination-japan img{animation:none}
+.islands-settled .journey-bar{visibility:visible;animation:chart-appear .32s ease-out both}
+.islands-settled .orb-nav{opacity:0;transition:opacity .25s}
+.unfolding .chart-header,.unfolding .chart-lines{animation:chart-appear .75s 3.15s backwards}
+.unfolding .landed .node-label,.unfolding .landed.selected .node-ring,.unfolding .landed.destination-japan:before{animation:chart-appear .32s ease-out backwards}
+@keyframes chart-appear{from{opacity:0}}
+@media (max-height:550px) and (min-aspect-ratio:4/3){
+  .atlas-night .island-chart{height:clamp(210px,calc(100svh - 112px),420px)}
+  .island-chart .island-node{width:min(var(--w),calc((100svh - 106px)*.42))}
+  .island-chart .destination-japan{width:min(var(--w),calc((100svh - 92px)*.71))}
+}
+
+/* Soft, sunlit cloud decks sit below the models and graze the near edge. */
+/* the titles and the island names in Apple's own type (SF Pro; PingFang for Chinese), deep ink */
+.atlas-night,.country-landing{--atlas-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--atlas-title:#1b2a33}
+.atlas-night .chart-header{justify-content:center;text-align:center;padding:clamp(5px,1.6vh,18px) 0 0;position:relative;z-index:1}
+.atlas-night .chart-header h1,.country-landing .cinfo2 h1{font-family:var(--atlas-display);font-weight:700;letter-spacing:.02em;color:var(--atlas-title);text-shadow:0 1px 0 rgba(255,250,240,.6)}
+.atlas-night .chart-header h1{font-size:clamp(34px,4.15vw,64px);line-height:1.19}
+.atlas-night:lang(en) .chart-header h1,.country-landing:lang(en) .cinfo2 h1{letter-spacing:-.028em}
+/* Both the footprint and the caption must fit between neighbouring islands,
+   including on a wide window with very little height. */
+.atlas-night .island-chart{container-type:size;height:clamp(430px,66svh,720px);margin-top:clamp(24px,3vw,38px)}
+.atlas-night .island-chart .closed{width:min(var(--w),29cqh)}
+.atlas-night .island-chart .destination-japan{width:min(var(--w),64cqh)}
+.atlas-night .island-chart .island-node{row-gap:2px;left:var(--x);top:var(--y)}
+.atlas-night .island-chart .node-label{font:500 clamp(14px,1.1vw,17px)/1.2 var(--atlas-display);letter-spacing:-.01em;padding:2px 3px;white-space:nowrap;max-width:none;color:#3c464c;background:transparent;text-shadow:0 1px 3px #fff9e8,0 0 8px #fffaed;z-index:2}
+.atlas-night .island-chart .destination-japan .node-label{background:transparent;color:var(--atlas-title);font-size:clamp(20px,1.8vw,27px);font-weight:600;letter-spacing:-.015em}
+.destination-japan .node-label i{width:6px;height:6px;border-radius:1px;transform:rotate(45deg);background:#a67336;box-shadow:none}
+.atlas-night,.country-landing{background:#f5eee0 linear-gradient(125deg,#fff8ed30,#fff8ed55);isolation:isolate}
+.atlas-night:before,.country-landing:before{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(180deg,#fff9e852,transparent 42%,#fffaf129),url('scenery/morning-clouds.webp?v=a1e51874') center/cover no-repeat}
+.country-landing{position:relative}
+.atlas-night .journey-bar{border-bottom-color:transparent}
+.atlas-night .chart-lines{opacity:.34}
+.island-chart .closed img{filter:grayscale(1) contrast(.79) brightness(1.10) drop-shadow(0 4px 4px #574c3a23)}
+.island-chart .closed:is(:focus-visible,:hover,.selected) img{filter:grayscale(1) contrast(.88) brightness(1.09) drop-shadow(0 5px 4px #574c3a28)}
+.island-chart .island-node:is(:focus-visible,:hover,.selected) .node-art{transform:translateY(-2px) scale(1.022)}
+.island-chart .destination-japan .node-ring{display:none}
+.island-chart .node-art,.country-landing .cstage{position:relative;isolation:isolate}
+.island-chart .destination-japan .node-art:after,.country-landing .dashboard-island:after{content:'';position:absolute;left:10%;bottom:0;width:51%;height:18%;pointer-events:none;background:url('scenery/atlas-cloud-bank.webp?v=a1e51874') center/100% 100% no-repeat;mask-image:linear-gradient(90deg,transparent,#000 34%,#000 58%,transparent);opacity:.36;-webkit-mask-image:linear-gradient(90deg,transparent,#000 34%,#000 58%,transparent)}
+.country-landing .cstage{overflow:visible}
+.country-landing .dashboard-model{width:min(100%,410px)}
+.country-landing .dashboard-model img{max-width:none}
+.country-landing .cinfo2 h1{font-size:clamp(40px,5.3vw,72px);margin-bottom:7px;line-height:1.06;outline:none}
+.country-landing .cinfo2{background:linear-gradient(135deg,#fffaf0ed,#fffdf4e3);box-shadow:0 8px 28px #75604012;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-reduced-motion:no-preference){
+ .island-chart .node-art:after,.country-landing .dashboard-island:after{animation:cloud-lip-drift 12s ease-in-out infinite alternate}
+}
+@keyframes cloud-lip-drift{from{translate:-3% 2%}to{translate:5% -4%}}
+
+@media(max-width:740px){
+ .atlas-night .chart-header{padding-top:9px}
+ .atlas-night .island-chart .node-label{font-size:14px}
+ .atlas-night .island-chart .destination-japan .node-label{font-size:20px}
+}
+@media(max-width:550px) and (orientation:portrait){
+ .atlas-night .island-chart .island-node{left:var(--mx);top:var(--my)}
+ .atlas-night .island-chart{height:clamp(440px,70svh,690px);min-height:min(110vw,590px);margin-top:14px}
+ .atlas-night .island-chart .closed{width:min(var(--mw),23cqh)}
+ .atlas-night .island-chart .destination-japan{width:min(var(--mw),51cqh)}
+}
+@media(max-width:600px) and (orientation:portrait){
+ .country-landing .cstage:has(.dashboard-island){grid-template-columns:1fr;gap:6px;padding:10px 0 18px}
+ .country-landing .dashboard-island{width:min(72%,300px);justify-self:center}
+ .country-landing .dashboard-model{width:100%}
+ .country-landing .cinfo2{justify-self:center;text-align:center;width:min(100%,350px);padding:15px 16px 18px}
+ .country-landing .cinfo2 .act{flex-direction:row;justify-content:center;gap:7px}
+ .country-landing .cinfo2 .act>.btn{width:auto;min-width:0;flex:1 1 auto}
+ .country-landing .cinfo2 .stats{justify-content:center}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .atlas-night .chart-header{padding-top:0}.atlas-night .chart-header h1{font-size:31px}
+ .atlas-night .island-chart{min-height:320px;height:max(320px,calc(100svh - 180px))}
+ .atlas-night .island-chart .island-node{left:var(--x);top:var(--y)}
+ .atlas-night .island-chart .closed{width:min(var(--w),24cqh)}
+ .atlas-night .island-chart .destination-japan{width:min(var(--w),53cqh)}
+}
+
+.scenery-echo,.atlas-night.scenery-echo{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.atlas-night.scenery-echo .journey-bar,.atlas-night.scenery-echo .chart-header{visibility:hidden}
+.atlas-night.scenery-echo .node-art,.atlas-night.scenery-echo .node-label{animation:none}
+@media(prefers-reduced-motion:reduce){.scenery-echo{display:none}}
+
+.travel-sound{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer}
+.travel-sound svg{width:21px;height:21px}
+.travel-sound[aria-pressed="true"] .quiet,.travel-sound[aria-pressed="false"] .audible{display:none}
+.cover .travel-sound{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));color:#fffdf2;background:#153e422e}
+.travel-sound:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.game-title:has(dialog[open]) .travel-sound,.scenery-echo .travel-sound{visibility:hidden}
+
+.cover,.frame{position:absolute;inset:0;overflow:hidden}.cover{isolation:isolate;font:500 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203f3b}.frame{z-index:-1;pointer-events:none}
+.artboard{position:absolute;inset:0;width:100%;height:100%}.plate,.sky,.actors{position:absolute;inset:0;width:100%;height:100%}.plate{object-fit:cover}
+.sky{overflow:hidden}.sky img{position:absolute;height:auto;max-width:none;will-change:transform}
+.cover{--cloud-alpha:.91;--ribbon-alpha:.74}.cumulus{left:var(--cloud-x);top:var(--cloud-y);width:var(--cloud-w);opacity:var(--cloud-alpha);animation:bank-drift 44s ease-in-out -19s infinite alternate}
+.scud{left:var(--ribbon-x);top:var(--ribbon-y);width:var(--ribbon-w);opacity:var(--ribbon-alpha,.82);animation:scud-drift 26s ease-in-out -6s infinite alternate}
+@keyframes bank-drift{from{transform:translate(-6%,1%)}to{transform:translate(9%,-2%)}}
+@keyframes scud-drift{from{transform:translate(-14%,5%)}to{transform:translate(13%,-4%)}}
+.cover > h1{position:absolute;top:var(--title-y,52%);left:50%;transform:translate(-50%,-50%);width:min(66vw,128vh);margin:0;line-height:0}.cover > h1 img{width:100%;height:auto;filter:drop-shadow(0 1px 1px rgb(28 54 62 / 45%)) drop-shadow(0 3px 12px rgb(21 47 59 / 25%))}
+.cover .start{
+  display:inline-flex;align-items:center;justify-content:center;position:absolute;
+  bottom:max(5vh,env(safe-area-inset-bottom),16px);box-sizing:border-box;min-height:48px;
+  color:#1c3530;background:#f8f6ecf5;border:1px solid #fff9ee;box-shadow:0 2px 8px #132f3021;
+  touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent
+}
+.cover .start{
+  left:50%;transform:translateX(-50%);gap:13px;padding:0 20px 0 22px;border-radius:99px;
+  font:600 16px/1.15 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.018em;
+  white-space:nowrap;text-decoration:none;transition:background .18s,transform .18s,box-shadow .18s
+}
+.cover .start svg{flex:none;transition:transform .18s}
+@media(hover:hover){.cover .start:hover{background:#fffdf6;box-shadow:0 3px 12px #132f3033}.cover .start:hover svg{transform:translateX(2px)}}
+.cover .start:active{transform:translateX(-50%) scale(.97)}
+.cover .start:focus-visible{outline:2px solid #fff;outline-offset:4px;box-shadow:0 0 0 5px #233f3a}
+.actors>*{position:absolute}.boat,.packet,.rail{line-height:0}.boat img,.rail img,.packet img{width:100%;height:auto}.boat img{transform-origin:50% 94%;animation:boat-rock 5.4s ease-in-out -1s infinite alternate}
+.boat:before,.packet:before{content:'';position:absolute;bottom:4%;left:7%;width:100%;height:2%;background:#d3e4ce9e;border-radius:50%;transform:rotate(1deg)}
+.boat{left:var(--boat-x);bottom:var(--boat-bottom);width:var(--boat-w);animation:outward 78s linear -26s infinite}
+@keyframes outward{0%{transform:translate(165%,-4%) scale(.91);opacity:0}6%{opacity:1}95%{opacity:1}100%{transform:translate(-370%,4%) scale(1.04);opacity:0}}
+@keyframes boat-rock{from{transform:rotate(-1.5deg) translateY(-.5%)}to{transform:rotate(1.6deg) translateY(.6%)}}
+.rail{left:calc(0% - var(--train-w));bottom:var(--track);width:var(--train-w);animation:crossing var(--cross-time,54s) linear var(--start-time,-27s) infinite}
+.rail img{transform:translateY(8%)}
+@keyframes crossing{from{transform:translateX(0)}to{transform:translateX(var(--cross-pixels))}}
+.packet{left:10%;bottom:var(--packet-bottom);width:var(--packet-w);opacity:.82;animation:passage 72s linear -28s infinite}
+@keyframes passage{0%{transform:translateX(0);opacity:0}6%,94%{opacity:.82}100%{transform:translateX(var(--ferry-pixels));opacity:0}}
+.shoal{width:var(--fish-w);aspect-ratio:210/97;left:var(--fish-x);top:var(--fish-y);opacity:var(--fish-alpha);animation:current var(--swim-time) linear var(--delay) infinite}
+.shoal i{display:block;width:100%;height:100%;background:url(assets/shoal.webp) 0 0/800% 100% no-repeat;transform:rotate(var(--pitch));animation:kick 1.05s steps(8,end) var(--delay) infinite}
+@keyframes current{0%{transform:translate(calc(-.5 * var(--swim-pixels)),12%);opacity:0}10%,87%{opacity:var(--fish-alpha)}100%{transform:translate(calc(.5 * var(--swim-pixels)),-12%);opacity:0}}
+@keyframes kick{to{background-position:114.2857% 0}}
+.cover[data-offscreen] .artboard *,.cover[data-offscreen] .artboard *::after,.cover[data-offscreen] .artboard *::before{animation-play-state:paused!important}
+.cover[data-scene=b]{--title-y:64%;--cloud-alpha:.91;--ribbon-alpha:.66}.cover[data-scene=c]{--title-y:47%}
+@media(max-aspect-ratio:4/5){.cover > h1{width:83vw}.cover[data-scene=a]{--title-y:63%}.cover[data-scene=b]{--title-y:66%}.cover[data-scene=c]{--title-y:50%}.cover .start{bottom:max(5.2%,env(safe-area-inset-bottom),16px)}}
+@media(max-height:440px) and (orientation:landscape){.cover > h1{width:min(65vw,118vh)}.cover .start{bottom:max(12px,env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){.cover .start,.cover .start svg{transition:none}}
+
+
+.cover[data-scene=b] .sky{
+  -webkit-mask:var(--ridge-mask) center/100% 100% no-repeat;
+  mask:var(--ridge-mask) center/100% 100% no-repeat;
+}
+.cover[data-scene=b] .rail{--cross-time:58s;--start-time:-29s}
+.cover[data-scene=b] .rail img{filter:brightness(1.16) saturate(1.12) contrast(1.07)}
+.valley-weather{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;visibility:hidden;pointer-events:none}
+.artboard[data-weather] .valley-weather{visibility:visible}
+.cover[data-scene=b]{
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
+  --title-inset:max(7vw,env(safe-area-inset-left));gap:clamp(14px,2.9vh,30px);
+  padding:max(3.5vh,env(safe-area-inset-top),16px) 0 0 var(--title-inset);
+}
+.cover[data-scene=b] > h1{
+  position:static;transform:none;flex:none;width:min(32.5vw,77vh,655px);line-height:0;
+}
+.cover[data-scene=b] > h1 img{display:block;filter:drop-shadow(0 1px 1px #22476324)}
+.cover[data-scene=b] .start{position:static;transform:none;min-height:48px}
+.cover[data-scene=b] .start:active{transform:scale(.97)}
+@media(max-aspect-ratio:4/5){
+  .cover[data-scene=b]{padding-top:max(6.5vh,env(safe-area-inset-top),18px);gap:clamp(15px,2.5vh,24px)}
+  .cover[data-scene=b] > h1{width:min(71vw,50vh)}
+}
+@media(max-height:440px) and (orientation:landscape){
+  .cover[data-scene=b]{padding-top:max(10px,env(safe-area-inset-top));gap:10px}
+  .cover[data-scene=b] > h1{width:min(30vw,65vh)}
+  .cover[data-scene=b] .start{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cover .artboard *,.cover .artboard *::after{animation-play-state:paused!important}
+}
+.game-title:has(.account-dialog[open]) .cover > :is(h1,.start),
+.cover.scenery-echo > :is(h1,.start){visibility:hidden}
+
+.valley-air{position:absolute;inset:0;z-index:1;container-type:size;pointer-events:none;overflow:hidden}
+.valley-bird{position:absolute;left:0;top:0;width:clamp(24px,2.8cqw,55px);aspect-ratio:82/62}
+.valley-bird > i{display:block;width:100%;height:100%;background:var(--bird-cels) 0 var(--row,0%) / 3600% 300% no-repeat}
+.valley-bird.follower{--row:50%}.valley-bird.distant{--row:100%}
+.wind-leaf{position:absolute;left:0;top:0;width:clamp(3px,var(--leaf-size),17px);aspect-ratio:1.95;transform-origin:46% 52%;opacity:0}
+.wind-leaf::before,.wind-leaf::after{content:"";position:absolute;inset:0}
+.wind-leaf::before{background:var(--leaf-back);clip-path:polygon(0 73%,17% 58%,25% 31%,42% 17%,62% 18%,84% 23%,100% 10%,88% 43%,69% 72%,48% 88%,29% 86%,16% 69%,2% 79%)}
+.wind-leaf::after{background:var(--leaf-face);clip-path:polygon(18% 63%,26% 32%,43% 18%,63% 19%,83% 25%,99% 11%,74% 40%,48% 49%)}
+@media(prefers-reduced-motion:reduce){.valley-air{display:none}}
+
+/* Handset title screen and the alternate layout used in the review gallery. */
+.cover[data-phone-layout]{
+  --side:clamp(24px,6.6vw,28px);
+  --leading:max(var(--side),calc(env(safe-area-inset-left,0px) + 12px));
+  --trailing:max(var(--side),calc(env(safe-area-inset-right,0px) + 12px));
+  box-sizing:border-box;height:100%;overflow:hidden;
+  padding:max(clamp(34px,7.5dvh,66px),calc(env(safe-area-inset-top,0px) + 18px)) var(--trailing) 0 var(--leading);
+  gap:clamp(14px,2.1dvh,20px);
+}
+.cover[data-phone-layout] > h1{width:min(62.1vw,44vh);flex-shrink:0}
+.cover[data-phone-layout=a] > h1{width:min(67.69vw,47.96vh)}
+.cover[data-phone-layout] > h1 img{filter:none}
+.cover[data-phone-layout] .start{
+  box-sizing:border-box;height:54px;min-height:54px;color:#193c32;background:#faf7ed;
+  border:1px solid rgb(38 56 48 / 12%);box-shadow:none;font-size:16px;font-weight:600;
+  line-height:1.1;letter-spacing:-.018em;gap:11px;
+}
+.cover[data-phone-layout] .start:focus-visible{outline:2px solid #254f42;outline-offset:3px}
+.cover[data-phone-layout=a] .start{
+  position:absolute;left:0;right:0;margin-inline:auto;width:min(72vw,320px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 32px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + clamp(28px,4dvh,36px));
+  transform:none;
+}
+.cover[data-phone-layout=b] .start{position:static;width:auto;padding-inline:20px;min-width:145px}
+.cover[data-phone-layout] .start:active{background:#eeeade;transform:scale(.985)}
+.cover[data-phone-layout] .travel-sound{
+  right:max(12px,env(safe-area-inset-right,0px));top:max(12px,calc(env(safe-area-inset-top,0px) + 4px));
+  padding:0;width:44px;height:44px;min-width:44px;min-height:44px;
+  background:transparent;color:#254c52;box-shadow:none;z-index:2;
+}
+.cover[data-phone-layout=a] .travel-sound{background:rgb(27 67 63 / 7%);border-radius:50%}
+.cover[data-phone-layout] .travel-sound svg{width:18px;height:18px}
+.cover[data-phone-layout] .rail{left:var(--rail-entry);--cross-time:42s;--start-time:-20s}
+.cover[data-phone-layout] .wind-leaf{width:clamp(3px,calc(var(--leaf-size) * .83),13px)}
+.cover[data-phone-layout] .valley-bird{width:clamp(20px,3.5cqw,30px)}
+@media(orientation:landscape){
+  .cover[data-phone-layout]{padding-top:max(12px,calc(env(safe-area-inset-top,0px) + 6px));gap:9px}
+  .cover[data-phone-layout] > h1{width:min(26.3vw,57vh)}
+  .cover[data-phone-layout=a] > h1{width:min(28.67vw,62.13vh)}
+  .cover[data-phone-layout=b] .start{height:52px;min-height:52px}
+}
+
+.game-title .frame{background:#769589 url('data:image/webp;base64,UklGRgIEAABXRUJQVlA4IPYDAACQEgCdASpQAC0APrFEm0mnI6IhNVTcyOAWCWwAuzM9v/SNq126Q5EIDbh88xpuW9Df7m0wmr2qgxBqOyfeICk26YVU98+POS37R1OgzDsd9UTYfRoEuvzovHbg5YsjTfoM4N+p29XD3Q6XP5yWUrfO5+2iQwZrzD7QkTofhr/OPefUB1/gQVSMruAbx2k02TBWVWpMv0dwc4Fse2JcANfZWzzf4ePgRGN1auZvoyGyfryg2zpPhtGomTof/wG/kvBad/Tboi98zxRP/8If56mN6Z6YgDFHTW4CZeE8FYWWTdEuD+UjUcsa5Tg88yx3OTu/YiUKwXj2aKfk5r1JsXQQ7H3ASf6vk4Z5dI6bZj7OghS3wED3GWM/OxQJv1Gb5q993evxmrUt9Wljf0qko9wnWWAhH3DAhb3bXXJfCBp/XS05E4bj/m03aBz533+5XtSFYnJ+4z1u2wTUISYj/zvAf/KHMbMc1o/wUi1ovcTc3Er6/Vgo5TjOU7tl7m+/0l8XvFAM86ZNA3PiuyAr0gEBoNu+sXhUoYpVESnWwaOFmqIvAOG6yx4ub9wzcA0Ctjru+BC8K/iaMGV0/0QI4aAFdSvymewdSFDQgf/6/bQq7TV4C2RCdm4AZqlgAeVVtgnCjnRR0VfOijx/PGnDchBk+o7ovQnbuTPpFL/U4sAysn6ZRQgjz2na7pxurE2Vw6sXzedgP86jha0n48DMUUuTrITe/pYtoSS9/bmAqPGMKE4XfHgxKg1ZOOJ0I8GIdNyzlmjRtRxtANTvAZjWSN8ayqr9Y3i5/2qy3w4aaCZwSlNXzNPqm3R/XXaCXLS2i1YtuolTiVZU8mWpNIZSb34I1s3INeUPa/DZgT0pkVSARvejm/i1t9PE+sGy/pBShOuudxwZiNDAJTlbPPPOOj5596sYoUuXD1mZM9Vq7QS7vGzFfGzrQ/T1nnXAXZXnLhWdxWMYxR6bh01ECEjtifKIaTwrX8ERrJUKqWjMSlux/MzvVrinRGbhRYgbG87yPfJ8ftTvsxVQWD8/PSIiqKTdGZEHeH0mEwGDVzd9L7ZCW0ekN4lZ+c96tHeBsAtLX3JE6t8ftsIYjIY1SuqIG0Dk7oljoSh9RmL0VrqVGbZMk0vTTXmQY4J7OynkWh3ptTdHxxw3bNGn9tUbM+IWedcguf37uvHs6dypSpuoUF3R4BGVD9b5wVn+j1w4j9VToVlIB54dbhfZVNJ+F7YnzklDYegNuO765VRxoVRwcspqw3xNVV2iu3ZJlrowbH+fHGuFvj8220CQAIWVunPv6VAsr5BhYFJSK9mBzHSV1irM4eZGiBjb/BJF4p2FP3vkZ7dghDrAAAA=') center/cover no-repeat}
+@media(max-aspect-ratio:4/5){.game-title .frame{background:#769589 url('data:image/webp;base64,UklGRgYDAABXRUJQVlA4IPoCAABQDwCdASotAFAAPrVOnkonJKKpLvtqASAWiWwAuzM0PVfOeZPY+2JEO273PVWUfPr+bUR4omw1eB2p5aur23KgytZIjQxQYfc9Az0edIHWzzXLzgX5WztNQ8AR+uakoGLr03+b+WUywrQyRV0OmYa+POaK5qLNm3+uVvWAwnFJzgyBwADKqayya5Zr1Cmjf/G8OUinDv/+QYoagrRL1CinQOrKXHXH5XeUer56VsY+N9zPq1Cf/edZmf3O8+NJ7P5CuxiKD6KkvLLEwTySrva9u6dVgDv1JuwCBsI6iOPNJ+8UrAUVyCau+WQ6vT8fpPFwK55ILFUSDK57uZuRPoAtPfCuNfyp0KTb6WhxvZEUbGuf2cN97aiiIqrWkCWBwKL24cH/JV2NyU0dpoJbO6S9dwdb6Qp7oN6Ddna2W/kxDQUbKYK+Nj52+TokteSz65lGVqEMaPhFdgMKYSosaTAybnU47uz5oSNmd3rTDfEwMTZ4L6V4nGDFK23Y76ciBOVgO9v4PmFFWzl2aAX1L+yZVgjX2TRABN4UMB55xEcViXiCIDC71u105ABnGmFkdAOQQ7T4rL/fkNhyf13DE5q64R8fLKNE8bgwwlr6noWWZpUaJYG+rRpOuBnhL/2wP7MjYaKPRMBWIy+dq1x+z9qtz9CWsi2R69H+npksJFcJ1FUjwIgGc7G5WL+vk4r4v+9TGHCmunPDufHDshbZQ12rLyTMMh0xJL9Nl9EI4fxC3ZQJ4OsQnLtZiQ4g62zy0jlz7dctIRgh62+rc+dXelyB8ukDJvmy1QduU6eyF+lV4kqOVlAGbdsbUqOCfwR0Cu2HWymbOmgVdkFGBCiqUOeK/VJ+MLQY9e4Xc3QX5ggc2+9tNTAN4HkTwJxb+rFgW4oVPYUQ6ZF3Lep/sEqOc/am5i/N6sJMLvHK8VLkxcwJqvSqf3PhbzY1m7Qo4qIenq+neX7hL3beAFa8vY1j8g1eUJ+Nma8+KgbVOB8MeZk9VDHVUZB2nPjWAAA=') center/cover no-repeat}}
+/* ---------- one glass for every function key, the app's and the map's alike ----------
+   Apple's glass: a clear capsule that blurs and brightens what lies behind it, a bright rim along its top edge, a soft
+   shadow under it; the one main action of a screen in the same glass, tinted deep sea; round where it holds an icon.
+   Added last to both pages (build.js: the map; tools/build-account.cjs: the app), so it is the style that holds. */
+:root{
+  --g-fill:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.38));
+  --g-fill2:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.54));
+  --g-blur:blur(20px) saturate(1.8);
+  --g-rim:inset 0 1px 0 rgba(255,255,255,.92),inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 -1px 0 rgba(255,255,255,.2);
+  --g-drop:0 1px 2px rgba(10,24,40,.12),0 8px 22px rgba(10,24,40,.14);
+  --g-ink:#1d1d1f;
+  --g-tint:linear-gradient(180deg,rgba(42,98,116,.92),rgba(20,62,80,.95));
+  --g-tint-rim:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .5px rgba(255,255,255,.22);
+  --g-tint-drop:0 1px 2px rgba(12,44,58,.24),0 10px 24px rgba(12,44,58,.28);
+  --g-red:#c0392b;
+  --g-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* The app's keys: style B, "Apple Store" (Stella chose it on 2026-12-09 from three: A liquid glass, B Apple Store solid,
+   C frosted ivory). Each key keeps its own shape (the rounded squares stay rounded squares, the pills stay pills).
+   The second key: clean white with a hairline and a soft shadow; the main key: solid midnight blue with one fine
+   highlight along its top; no blur, crisp on any background. The tab bar below stays glass. */
+:is(.btn,.cover .start,.travel-sound,.account-close,.bar-actions button,.bar-actions a,.replay){
+  background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.06),0 6px 14px -8px rgba(0,0,0,.18)!important;
+  color:#1d1d1f!important;font-weight:600;letter-spacing:-.01em;text-shadow:none;
+  transition:transform .3s var(--g-spring),background-color .2s ease,box-shadow .2s ease,filter .2s ease}
+.btn,.bar-actions button,.bar-actions a,.replay{border-radius:12px!important}
+.btn.sm{border-radius:10px!important}
+.cover .start,.journey-gate .btn{border-radius:999px!important}
+@media (hover:hover){:is(.btn,.cover .start,.travel-sound,.account-close,.bar-actions button,.bar-actions a,.replay):not(.pri):not(.seal):hover{background:#f7f7f8!important;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.08),0 8px 18px -8px rgba(0,0,0,.22)!important}}
+:is(.btn,.cover .start,.travel-sound,.account-close,.bar-actions button,.bar-actions a,.replay):active:not([disabled]){transform:scale(.97)}
+/* the main action: solid midnight, one fine highlight along its top */
+:is(.btn.pri,.btn.seal),.journey-gate .btn.pri,.dashboard-island~div .btn.pri{
+  background:linear-gradient(180deg,#1c4257,#0f2d3e)!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 0 .5px rgba(0,0,0,.35),0 2px 4px rgba(8,28,40,.25),0 10px 20px -10px rgba(8,28,40,.55)!important}
+@media (hover:hover){:is(.btn.pri,.btn.seal):hover{filter:brightness(1.14)}}
+.btn.danger{color:var(--g-red)!important}
+.btn[disabled]{opacity:.5}
+/* the keys that hold only an icon are round */
+.travel-sound,.account-close,.bar-actions .account-control{width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important}
+.account-close{font-size:22px!important;line-height:1!important;right:12px!important;top:12px!important;width:34px!important;height:34px!important}
+.bar-actions{gap:10px}
+/* a switch of two or three (iOS's segmented control): a soft track, the chosen one raised white */
+.seg{background:rgba(118,118,128,.13)!important;border:0!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.04)}
+.seg button[aria-pressed=true]{background:#fff!important;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 1px 1px rgba(0,0,0,.04)!important;color:var(--g-ink)!important}
+/* the tab bar: one floating glass bar at the bottom of every page inside, the destinations too, on every screen;
+   the side bar and the desktop's row of links give way to it, a slim top bar keeps the name and the avatar */
+.home .nav{display:none!important}
+.home,.country-landing.home{display:block!important;padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+.home .mtop{display:flex!important;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20;
+  padding:calc(env(safe-area-inset-top) + 10px) max(18px,calc((100vw - 1180px)/2)) 10px!important;
+  background:rgba(250,248,243,.72)!important;-webkit-backdrop-filter:var(--g-blur)!important;backdrop-filter:var(--g-blur)!important;box-shadow:0 .5px 0 rgba(60,60,67,.16)!important}
+.home .mtop .brandmark{position:static}
+.home .main{margin-left:auto;margin-right:auto}
+.tabs{display:grid!important;grid-template-columns:repeat(5,1fr);gap:2px;position:fixed!important;z-index:40;left:50%!important;right:auto!important;transform:translateX(-50%);
+  bottom:max(14px,env(safe-area-inset-bottom))!important;width:min(500px,calc(100% - 24px));padding:6px!important;border-radius:30px!important;
+  background:var(--g-fill)!important;-webkit-backdrop-filter:var(--g-blur)!important;backdrop-filter:var(--g-blur)!important;box-shadow:var(--g-rim),var(--g-drop)!important}
+.tabs a{position:relative;display:flex!important;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px!important;border-radius:24px!important;
+  font:500 11px/1.1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif!important;letter-spacing:0;color:rgba(36,50,58,.56)!important;text-decoration:none!important;
+  transition:background .2s ease,color .2s ease,transform .3s var(--g-spring)}
+.tabs a svg{width:22px!important;height:22px!important}
+.tabs a:active{transform:scale(.94)}
+.tabs a[aria-current=page]{background:rgba(20,62,80,.09)!important;color:#174a5e!important;font-weight:600!important}
+@media (hover:hover){.tabs a:not([aria-current=page]):hover{background:rgba(20,62,80,.05)!important;color:rgba(36,50,58,.8)!important}}
+.tabs a em{position:absolute;top:3px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--g-red);color:#fff;font:700 10px/16px -apple-system,BlinkMacSystemFont,sans-serif;font-style:normal;text-align:center}
+/* on the destinations the islands keep clear of the bar */
+.atlas-shell.with-tabs .atlas-main.expedition{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+/* the toasts sit above the bar */
+.toast{bottom:calc(96px + env(safe-area-inset-bottom))!important}
+/* the avatar while its picture goes up */
+.av.busy{opacity:.45;animation:av-wait 1s ease-in-out infinite alternate}
+@keyframes av-wait{to{opacity:.8}}
+/* the iPhone's status bar and home indicator: nothing to read or press sits under them (the destinations' header and the
+   sign-in pages' header start below the status bar; the tab bar and toasts keep above the home indicator) */
+.journey-bar{padding-top:max(9px,calc(env(safe-area-inset-top) + 6px))!important}
+/* opened from the home screen, iOS lays the page out a status bar shorter than the screen (src/viewfit.js measures it
+   as --vgap): the full-screen layers reach the bottom and the floating keys keep their place above the home indicator */
+html.vgap :is(.atlas-shell,.atlas-night,.home,.journey-gate){min-height:var(--app-h)!important}
+html.vgap .world{height:var(--app-h)!important}
+html.vgap .tabs{top:calc(var(--app-h) - max(14px,env(safe-area-inset-bottom)))!important;bottom:auto!important;transform:translate(-50%,-100%)!important}   /* (by the screen's height: the same place whatever iOS reports) */
+html.vgap .toast{bottom:calc(96px + env(safe-area-inset-bottom) - var(--vgap))!important}
+/* the islands carry no CSS filter (Safari drew the layer of a filtered picture as a faint box round it): the grey of
+   the closed countries is in their pictures (islands/*-gray.webp) and no shadow is added under any of them */
+.island-chart .island-node img,.island-chart .closed img,.island-chart .destination-japan img,.dashboard-island img,.country-landing .dashboard-island img{filter:none!important}
+@media (hover:hover){.island-chart .closed:is(:hover,:focus-visible,.selected) img{filter:brightness(1.05)!important}}
+/* under the cloud sky, whatever lies past the page's own box is the sky's lowest colour, never a white band */
+html:has(.atlas-night),html:has(.country-landing){background:#b9a8a1}
+html:has(.atlas-night) body,html:has(.country-landing) body{background:transparent}
+/* Japan tapped in the world: the map is opening. The screen turns to the map's own sea at once (the map page starts on
+   the same sea), so nothing of the world stays up while the map loads; a ring says the tap was taken */
+html.leaving body::before{content:"";position:fixed;inset:0;z-index:9998;background:linear-gradient(180deg,#023c64 0%,#02607e 46%,#047a8c 100%)}
+html.leaving body::after{content:"";position:fixed;left:50%;top:50%;z-index:9999;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:3.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:leaving .8s linear infinite;pointer-events:none}
+@keyframes leaving{to{transform:rotate(360deg)}}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404 143" fill="#fff" fill-rule="evenodd">
+  <title>My Journey</title>
+  <g transform="translate(-2 -6)">
+    <path d="M3 67V9h16l15 22L49 9h16v58H48V35L34 54 20 35v32z"/>
+    <path d="M66 9h20l12 21 12-21h19l-23 38v20H89V47z"/>
+  </g>
+  <g transform="translate(-137 71)">
+    <path d="M148 9h38v37q0 22-24 22-14 0-23-9l9-12q5 6 12 6 9 0 9-10V24h-21z"/>
+    <path d="M221 8c20 0 31 13 31 30s-12 30-31 30-31-13-31-30 12-30 31-30zm0 15c-9 0-14 7-14 15s5 15 14 15 14-7 14-15-5-15-14-15z"/>
+    <path d="M256 9h17v32q0 12 11 12t11-12V9h17v34q0 25-28 25t-28-25z"/>
+    <path d="M318 9h27q24 0 24 20 0 12-12 18l16 20h-21l-14-18h-3v18h-17zm17 14v13h9q8 0 8-7 0-6-8-6z"/>
+    <path d="M374 67V9h16l24 30V9h17v58h-15l-25-31v31z"/>
+    <path d="M437 9h42l-3 14h-22v8h21v13h-21v9h25v14h-42z"/>
+    <path d="M478 9h19l12 21 12-21h18l-22 38v20h-17V47z"/>
+    <path fill="#f49a42" d="M148 9h25l-7 15h-18z"/>
+  </g>
+</svg>
