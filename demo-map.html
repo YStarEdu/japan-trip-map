@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '11f42aed7b', PAGE = 'map';
+  var BUILD = '14b2925ba5', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -918,7 +918,7 @@ body.hudin .rgn{animation:rgnPop .6s var(--spring) both;animation-delay:calc(.45
 .rgn b{flex:none;width:12px;height:12px;border-radius:50%;background:#fff5df;box-shadow:0 0 0 3px rgba(255,255,255,.28),0 1px 5px rgba(4,20,40,.65);transition:transform .35s var(--spring)}
 .rgn i{min-width:0;height:auto;padding:0;border-radius:0;background:none;color:rgba(255,255,255,.8);font:500 12px/1 var(--ui);letter-spacing:0;transform:none}
 .rgn:hover{box-shadow:none;scale:1.05;translate:0 0}
-.rgn:hover b{transform:scale(1.25)}
+.rgn b{transform:translateY(var(--dy,0px))}.rgn:hover b{transform:translateY(var(--dy,0px)) scale(1.25)}
 .rgn:hover i{transform:none}
 .rgn.flip{padding:4px 4px 4px 9px}.rgn.flip b{order:3}.rgn.flip i{order:2}
 @media (max-width:700px){.rgn{min-height:32px;padding:4px 8px 4px 4px;font-size:14px;box-shadow:none}.rgn i{min-width:0;height:auto;font-size:11px}.rgn b{width:11px;height:11px}}
@@ -1234,7 +1234,7 @@ html{background:#0d2944}
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=d23da3d4b7"></script>
+<script src="vendor/map3d.js?v=654158d8f3"></script>
 <script src="vendor/clouds3d.js?v=47765873db"></script>
 <script src="vendor/models3d.js?v=9e60e46ef4"></script>
 <script src="vendor/island3d.js?v=e3379972a4"></script>
@@ -2693,6 +2693,11 @@ function hideUnder(ids) { const k = ids.join(','); if (k !== hidKey) { hidKey = 
 function layoutRegions() {
   requestAnimationFrame(layoutRegions);
   const show = !!m3 && view === '3d' && !$('#intro') && !focusArea, far = show && m3.dist() > 190;
+  // The island is drawn with its own proportions (Tohoku about half its real length), so from closer in a city a few
+  // hundred kilometres away would stand right beside the one looked at - Sendai beside Tokyo (Stella 2026-12-10). Short of
+  // the whole-country view only the names within reach of the view's centre show, by real distance.
+  const dv = show ? m3.dist() : 0, ctr = show && dv < 1400 && m3.centerLL ? m3.centerLL() : null,
+    sb = $('#stage').getBoundingClientRect(), reach = Math.max(60, dv * .35 * Math.max(1, sb.width / Math.max(1, sb.height)));      // (a wide screen sees farther)
   rgEl.hidden = !show; if (!show) { hideUnder([]); return; }
   // (a city's way onto its own table stands at every height: it is that city's name on the map; a region of the trip's
   // places gives way to the places' own tags once one comes closer)
@@ -2700,9 +2705,12 @@ function layoutRegions() {
   const st = $('#stage').getBoundingClientRect(), hid = [];
   // the title pill and the dock are in the way too
   const placed = ['.bar', '.dock'].map(q => $(q)).filter(e => e && e.offsetParent).map(e => { const r = e.getBoundingClientRect(); return { x: r.left - st.left, y: r.top - st.top, w: r.width, h: r.height }; });
-  REG.map((g, i) => { const lift = m3.liftAt ? m3.liftAt(g.lat, g.lon, g.r / 1.45) : 0; return { g, i, lift, s: m3.screenAt(g.lat, g.lon, lift) }; }).sort((a, b) => b.g.n - a.g.n).forEach(({ i, s, lift }) => {
+  // (and Mount Fuji: no name lies on the mountain - its own stands over the summit)
+  const fb = m3.fujiBox ? m3.fujiBox() : null; if (fb) placed.push({ x: fb.x0 - st.left, y: fb.y0 - st.top, w: fb.x1 - fb.x0, h: fb.y1 - fb.y0 });
+  REG.map((g, i) => { const lift = m3.liftAt ? m3.liftAt(g.lat, g.lon, g.r / 1.45) : 0; return { g, i, lift, s: m3.screenAt(g.lat, g.lon, lift) }; }).sort((a, b) => b.g.n - a.g.n || (b.lift > 0) - (a.lift > 0)).forEach(({ i, s, lift }) => {      // (more places first; a landmark's name before a plain one)
     const b = rgEl.children[i]; if (!b) return;
     if (!far && !always(REG[i])) { b.style.visibility = 'hidden'; return; }
+    if (ctr && kmBetween(ctr, REG[i]) > reach) { b.style.visibility = 'hidden'; return; }
     // (each pin's size is measured once, not every frame: reading it after the last pin moved made the page lay itself
     // out again for every pin, every frame)
     if (!b._w || b._lang !== I18N.lang) { b._w = b.offsetWidth; b._h = b.offsetHeight; b._lang = I18N.lang; }
@@ -2711,11 +2719,15 @@ function layoutRegions() {
     // free place waits until you zoom in
     // the dot sits on the spot, its name to the right (or to the left, where that is taken); above a landmark the marker
     // stands over its top
-    const ax = s.x - st.left, ay = s.y - st.top, DX = 10, tries = lift > 0 ? [[ax - w / 2, ay - h - 4], [ax - DX, ay - h / 2], [ax - w + DX, ay - h / 2, 1], [ax - w / 2, ay + 10]] : [[ax - DX, ay - h / 2], [ax - w + DX, ay - h / 2, 1], [ax - DX, ay - h - 4], [ax - DX, ay + 6], [ax - w + DX, ay - h - 4, 1], [ax - w + DX, ay + 6, 1]];
-    const free = ([x0, y0]) => !placed.some(r => x0 < r.x + r.w + 6 && x0 + w + 6 > r.x && y0 < r.y + r.h + 2 && y0 + h + 2 > r.y);
+    const ax = s.x - st.left, ay = s.y - st.top, DX = 10, tries = lift > 0 ? [[ax - w / 2, ay - h - 4], [ax - DX, ay - h / 2], [ax - w + DX, ay - h / 2, 1], [ax - DX, ay - h - 4], [ax - w + DX, ay - h - 4, 1], [ax - w / 2, ay + 10]] : [[ax - DX, ay - h / 2], [ax - w + DX, ay - h / 2, 1], [ax - DX, ay - h - 4], [ax - DX, ay + 6], [ax - w + DX, ay - h - 4, 1], [ax - w + DX, ay + 6, 1]];
+    // (on level ground the dot is the place itself: when the name has to go above or below, the dot stays on the place
+    // and only the name moves - before, the dot moved with it, tens of kilometres off from the whole-country view)
+    // (a spot is free when no name is there and the whole name is on the screen: one cut by the edge goes to the other side)
+    const free = ([x0, y0]) => x0 >= -4 && y0 >= -4 && x0 + w <= st.width + 4 && y0 + h <= st.height + 4 && !placed.some(r => x0 < r.x + r.w + 6 && x0 + w + 6 > r.x && y0 < r.y + r.h + 2 && y0 + h + 2 > r.y);
     const spot = tries.find(free), [x, y, flip] = spot || tries[0];
     b.classList.toggle('flip', !!flip);
-    const off = !spot || s.behind || x < -w || y < -h || x > st.width || y > st.height;
+    b.style.setProperty('--dy', lift > 0 ? '0px' : (ay - (y + h / 2)).toFixed(1) + 'px');
+    const off = !spot || s.behind || ax < 0 || ay < 0 || ax > st.width || ay > st.height;
     b.style.visibility = off ? 'hidden' : ''; b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     if (!off) { placed.push({ x, y, w, h }); hid.push(...REG[i].ids); }
   });
