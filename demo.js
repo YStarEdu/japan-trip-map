@@ -1,5 +1,5 @@
 // Preview build only: answers every Supabase call in the page with sample data, so the app can be opened without a
-// server. Nothing leaves the page; changes live until the tab is closed. Not part of the real site.
+// server. Nothing leaves the page; changes live until the tab is closed (kept in sessionStorage). Not part of the real site.
 (function () {
   var mem = function () { var d = {}; return { getItem: function (k) { return k in d ? d[k] : null; }, setItem: function (k, v) { d[k] = String(v); }, removeItem: function (k) { delete d[k]; }, clear: function () { d = {}; }, key: function (i) { return Object.keys(d)[i] || null; }, get length() { return Object.keys(d).length; } }; };
   ['localStorage', 'sessionStorage'].forEach(function (n) { try { var s = window[n]; s.setItem('__t', '1'); s.removeItem('__t'); } catch (e) { try { Object.defineProperty(window, n, { value: mem(), configurable: true }); } catch (e2) { } } });
@@ -31,6 +31,9 @@
     trip_invites: [{ id: 'i1', trip_id: T1, email: 'mia@example.com', role: 'editor', max_uses: 1, uses: 0, expires_at: day(7) + 'T00:00:00Z', revoked_at: null, created_at: now }],
     trip_join_requests: [], trip_photos: [],
   };
+  // (what was changed stays while the tab is open, through reloads and between the app and the map: sessionStorage)
+  try { var kept = JSON.parse(sessionStorage.getItem('jtm-demo-db') || 'null'); if (kept && kept.v === 1 && kept.db) DB = kept.db; } catch (e) { }
+  var keep = function () { try { sessionStorage.setItem('jtm-demo-db', JSON.stringify({ v: 1, db: DB })); } catch (e) { } };
   var people = [{ user_id: UID, role: 'owner', display_name: 'Stella', avatar_url: null, avatar_preset: 'fuji', joined_at: now, is_me: true },
     { user_id: 'u2', role: 'editor', display_name: '小雨', avatar_url: null, avatar_preset: 'sakura', joined_at: now, is_me: false },
     { user_id: 'u3', role: 'viewer', display_name: 'Kevin', avatar_url: null, avatar_preset: 'deer', joined_at: now, is_me: false }];
@@ -80,11 +83,12 @@
       var list = [].concat(body || []).map(function (r) {
         var row = Object.assign({ id: uid(), created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, r);
         if (name === 'trips') Object.assign(row, { role: 'owner', created_by: UID, places: 0, members: 1, people: [P('Stella', 'fuji')], last_activity: row.created_at, legacy: false, country: row.country || 'JP' });
-        var key = name === 'trip_items' ? ['trip_id', 'item_id'] : name === 'saved_places' ? ['user_id', 'place_key'] : null, old = key && rows.find(function (x) { return key.every(function (k) { return x[k] === row[k]; }); });
+        var key = name === 'trip_items' ? ['trip_id', 'kind', 'item_id'] : name === 'saved_places' ? ['user_id', 'place_key'] : null, old = key && rows.find(function (x) { return key.every(function (k) { return x[k] === row[k]; }); });
         if (old) { Object.assign(old, r); return old; } rows.push(row); return row; });
       out = list;
     } else if (method === 'PATCH') { hit.forEach(function (r) { Object.assign(r, body || {}); }); }
     else if (method === 'DELETE') { DB[name] = rows.filter(function (r) { return hit.indexOf(r) < 0; }); }
+    if (method === 'POST' || method === 'PATCH' || method === 'DELETE') keep();
     var count = /count=exact/.test(prefer) ? { 'content-range': (out.length ? '0-' + (out.length - 1) : '*') + '/' + out.length } : null;
     if (method === 'HEAD') return new Response(null, { status: 200, headers: Object.assign({ 'content-type': 'application/json' }, count || {}) });
     if ((method === 'PATCH' || method === 'DELETE' || method === 'POST') && !/return=representation/.test(prefer) && !single) return json(null, 204, count);
