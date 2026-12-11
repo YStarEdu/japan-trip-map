@@ -5837,7 +5837,7 @@ reflectedLight.directDiffuse *= cloudShade(vWPos.xz);`)},_s.customProgramCacheKe
             vec2 dv = vWPos.xz - rp.xy; float rr = length(dv) + 1e-4;
             float xx = (rr - rAge * rp.w * 1.15) / (rp.w * .42);
             float env = exp(-xx * xx * .7) * (1. - rAge / 2.4) * smoothstep(0., .12, rAge);
-            wn = normalize(wn + vec3(dv.x, 0., dv.y) / rr * sin(xx * 3.14159) * env * .7);
+            wn = normalize(wn + vec3(dv.x, 0., dv.y) / rr * sin(xx * 3.14159) * env * .7 * (.4 + .6 * uDay));      // (bent less after dark: the bend catches the lamps' glints as a second ring)
             ripW += env * sin(xx * 3.14159 + 1.2);
           }
         }
@@ -5869,7 +5869,7 @@ reflectedLight.directDiffuse *= cloudShade(vWPos.xz);`)},_s.customProgramCacheKe
             outgoingLight += hcol * cg * (.035 + .8 * st * st * st) * uLights * (.6 + .4 * fres);
           }
         }
-        outgoingLight = mix(outgoingLight, uFoam, clamp(ripW * .3, 0., .35)) * (1. - clamp(-ripW, 0., 1.) * .12);
+        outgoingLight = mix(outgoingLight, uFoam * (.3 + .7 * uDay), clamp(ripW * .3, 0., .35) * (.7 + .3 * uDay)) * (1. - clamp(-ripW, 0., 1.) * .12);      // (after dark: foam in the dark, not a white light)
         outgoingLight *= 1. - (1. - cShade) * .45;
         // surf: white water at the shore and breakers rolling in over the shallows, broken into lace by a foam texture;
         // far out a few whitecaps come and go
@@ -5900,7 +5900,7 @@ reflectedLight.directDiffuse *= cloudShade(vWPos.xz);`)},_s.customProgramCacheKe
             vec2 dv = vWPos.xz - rp.xy; float rr = length(dv) + 1e-4;
             float xx = (rr - rAge * rp.w * 1.15) / (rp.w * .42);
             float env = exp(-xx * xx * .7) * (1. - rAge / 2.4) * smoothstep(0., .12, rAge);
-            wn = normalize(wn + vec3(dv.x, 0., dv.y) / rr * sin(xx * 3.14159) * env * .7);
+            wn = normalize(wn + vec3(dv.x, 0., dv.y) / rr * sin(xx * 3.14159) * env * .7 * (.4 + .6 * uDay));      // (bent less after dark: the bend catches the lamps' glints as a second ring)
             ripW += env * sin(xx * 3.14159 + 1.2);
           }
         }
@@ -5942,7 +5942,7 @@ reflectedLight.directDiffuse *= cloudShade(vWPos.xz);`)},_s.customProgramCacheKe
           float rst = cldNoise(vec2(vWPos.x * 1.7 + uTime * .2, vWPos.z * 1.7 + uTime * .45));
           outgoingLight += vec3(1., .43, .1) * lr * (.08 + .55 * rst * rst) * uNight * (1. - smoothstep(600., 1500., wDist));
         }`:""}
-        outgoingLight = mix(outgoingLight, uFoam, clamp(ripW * .38, 0., .45)) * (1. - clamp(-ripW, 0., 1.) * .16);
+        outgoingLight = mix(outgoingLight, uFoam * (.3 + .7 * uDay), clamp(ripW * .38, 0., .45) * (.7 + .3 * uDay)) * (1. - clamp(-ripW, 0., 1.) * .16);      // (after dark: foam in the dark, not a white light - at full white the glow smeared it into a bright double ring, 2026-12-11)
         // a faint sheen of crests out at sea, and cloud shadows that darken the reflection too
         outgoingLight += uGlintCol * wnet * (1. - clear) * .03 * mix(.25, 1., uDay) * (1. - smoothstep(450., 1500., wDist));
         outgoingLight *= 1. - (1. - cShade) * .5;

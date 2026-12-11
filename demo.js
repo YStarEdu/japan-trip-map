@@ -7,21 +7,21 @@
   var CFG = window.JTM_CONFIG || {}, SB = CFG.url || 'https://mdyekcudiwutxludehwv.supabase.co';
   var UID = '11111111-2222-4333-8444-555555555555', now = new Date().toISOString();
   var day = function (n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-  var user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'stella@example.com', email_confirmed_at: now, last_sign_in_at: now,
-    app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: { display_name: 'Stella' }, identities: [{ id: 'i1', provider: 'email' }], created_at: now };
+  var user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'mika@example.com', email_confirmed_at: now, last_sign_in_at: now,
+    app_metadata: { provider: 'email', providers: ['email'] }, user_metadata: { display_name: 'Mika' }, identities: [{ id: 'i1', provider: 'email' }], created_at: now };
   var session = function () { return { access_token: 'demo.eyJzdWIiOiJkZW1vIn0.demo', token_type: 'bearer', expires_in: 86400, expires_at: Math.floor(Date.now() / 1000) + 86400 * 30, refresh_token: 'demo', user: user }; };
   var P = function (n, pr) { return { name: n, avatar: null, preset: pr }; };
   var T1 = '0a1b2c3d-0000-4000-8000-000000000001', T2 = '0a1b2c3d-0000-4000-8000-000000000002', T3 = '0a1b2c3d-0000-4000-8000-000000000003';
   var DB = {
     trips: [
       { id: T1, title: '春天 · 东京京都', subtitle: '看樱花，吃一兰', start_date: day(110), end_date: day(119), cover: { preset: 'sakura' }, map_state: { region: '东京' }, legacy: false, country: 'JP', role: 'owner', created_by: UID,
-        created_at: now, updated_at: now, places: 18, members: 3, people: [P('Stella', 'fuji'), P('小雨', 'sakura'), P('Kevin', 'deer')], last_activity: now },
+        created_at: now, updated_at: now, places: 18, members: 3, people: [P('Mika', 'fuji'), P('小雨', 'sakura'), P('Kevin', 'deer')], last_activity: now },
       { id: T2, title: '北海道看雪', subtitle: null, start_date: day(43), end_date: day(49), cover: { preset: 'snow' }, map_state: { region: '北海道' }, legacy: false, country: 'JP', role: 'owner', created_by: UID,
-        created_at: now, updated_at: now, places: 7, members: 1, people: [P('Stella', 'fuji')], last_activity: now },
+        created_at: now, updated_at: now, places: 7, members: 1, people: [P('Mika', 'fuji')], last_activity: now },
       { id: T3, title: '冲绳海岛五日', subtitle: null, start_date: day(214), end_date: day(218), cover: { preset: 'sea' }, map_state: { region: '京都' }, legacy: false, country: 'JP', role: 'editor', created_by: 'u4',
-        created_at: now, updated_at: now, places: 11, members: 4, people: [P('Amy', 'wave'), P('Stella', 'fuji'), P('Leo', 'daruma'), P('Mia', 'onigiri')], last_activity: now },
+        created_at: now, updated_at: now, places: 11, members: 4, people: [P('Amy', 'wave'), P('Mika', 'fuji'), P('Leo', 'daruma'), P('Mia', 'onigiri')], last_activity: now },
     ],
-    profiles: [{ id: UID, display_name: 'Stella', avatar_url: null, avatar_preset: 'fuji', locale: 'zh-CN', home_city: '多伦多', prefs: {}, last_trip_id: T1 }],
+    profiles: [{ id: UID, display_name: 'Mika', avatar_url: null, avatar_preset: 'fuji', locale: 'zh-CN', home_city: '多伦多', prefs: {}, last_trip_id: T1 }],
     saved_places: [
       { id: 's1', user_id: UID, place_key: 'a', place: { n: '一兰拉面 涩谷店', cat: 'food', area: '东京', ja: '一蘭 渋谷店' }, note: null, created_at: now },
       { id: 's2', user_id: UID, place_key: 'b', place: { n: '伏见稻荷大社', cat: 'sight', area: '京都' }, note: null, created_at: now },
@@ -34,7 +34,7 @@
   // (what was changed stays while the tab is open, through reloads and between the app and the map: sessionStorage)
   try { var kept = JSON.parse(sessionStorage.getItem('jtm-demo-db') || 'null'); if (kept && kept.v === 1 && kept.db) DB = kept.db; } catch (e) { }
   var keep = function () { try { sessionStorage.setItem('jtm-demo-db', JSON.stringify({ v: 1, db: DB })); } catch (e) { } };
-  var people = [{ user_id: UID, role: 'owner', display_name: 'Stella', avatar_url: null, avatar_preset: 'fuji', joined_at: now, is_me: true },
+  var people = [{ user_id: UID, role: 'owner', display_name: 'Mika', avatar_url: null, avatar_preset: 'fuji', joined_at: now, is_me: true },
     { user_id: 'u2', role: 'editor', display_name: '小雨', avatar_url: null, avatar_preset: 'sakura', joined_at: now, is_me: false },
     { user_id: 'u3', role: 'viewer', display_name: 'Kevin', avatar_url: null, avatar_preset: 'deer', joined_at: now, is_me: false }];
 
@@ -82,7 +82,7 @@
     if (method === 'POST') {
       var list = [].concat(body || []).map(function (r) {
         var row = Object.assign({ id: uid(), created_at: new Date().toISOString(), updated_at: new Date().toISOString() }, r);
-        if (name === 'trips') Object.assign(row, { role: 'owner', created_by: UID, places: 0, members: 1, people: [P('Stella', 'fuji')], last_activity: row.created_at, legacy: false, country: row.country || 'JP' });
+        if (name === 'trips') Object.assign(row, { role: 'owner', created_by: UID, places: 0, members: 1, people: [P('Mika', 'fuji')], last_activity: row.created_at, legacy: false, country: row.country || 'JP' });
         var key = name === 'trip_items' ? ['trip_id', 'kind', 'item_id'] : name === 'saved_places' ? ['user_id', 'place_key'] : null, old = key && rows.find(function (x) { return key.every(function (k) { return x[k] === row[k]; }); });
         if (old) { Object.assign(old, r); return old; } rows.push(row); return row; });
       out = list;

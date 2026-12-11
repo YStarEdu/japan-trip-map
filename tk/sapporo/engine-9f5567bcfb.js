@@ -4945,7 +4945,7 @@ vSw=sw;`),E.fragmentShader=`varying float vSw;
     return a;
   }
   // ---------- Mount Fuji beside 富士河口湖 (CITY.fuji from data/fuji-board.json: measured relief, tools/fuji-board.py) ----------
-  // The table is the town's own land, and the mountain - its summit about 2 km past the town's edge - was not on it (Stella
+  // The table is the town's own land, and the mountain - its summit about 2 km past the town's edge - was not on it (the owner
   // 2026-12-10). It is raised here from the measured relief, at the table's own height scale (the table's ground is 0.152
   // + 1.322 a kilometre of height: measured against the same relief over the town), out to CITY.fuji.r km round the
   // summit, and over the rest of the town's box (Fujiyoshida beside it: past the measured raster, the table's own ground).
@@ -4974,7 +4974,7 @@ vSw=sw;`),E.fragmentShader=`varying float vSw;
       let e = HM[k] || NaN;
       if (!(e > 0) && inBox(la, lo)) e = (WB(x, zz) - Y0) / YK * 1000;
       if (!(e > 0)) { P[k * 3] = x; P[k * 3 + 2] = zz; continue; }
-      // (true to the measure, at the table's own height scale like everything on it - the town, the lakes: Stella asked for
+      // (true to the measure, at the table's own height scale like everything on it - the town, the lakes: the owner asked for
       // the real mountain, 2026-12-11)
       let y = Y0 + YK * e / 1000 - LOW;
       // (the town's land reaches up the north flank in a strip: low down the table shows it, from 1,950 m - and anywhere
@@ -6066,7 +6066,9 @@ vSw=sw;`),E.fragmentShader=`varying float vSw;
   function report(st, S, busy, now) {
     const T = controls.target, lat = latOf(T.z), lon = lonOf(T.x), perPx = S / stage.clientWidth;
     const near = current.name && Math.hypot(current.x - T.x, current.z - T.z) < Math.max(.1, Math.min(S * .65, 1.8));
-    const name = near ? current.name : st.street || (S < 30 ? townAt(T.x, T.z) : '') || (CITY.street || (lat > 35 ? '东京本土' : '东京离岛'));
+    // (the district before the street: while the table is moved the street under its centre changes several times a second and
+    // the name in the header flickered through them - 桜田通り, 内堀通り, 国道246号 - the owner's recording of 2026-12-11)
+    const name = near ? current.name : (S < 30 ? townAt(T.x, T.z) : '') || st.street || (CITY.street || (lat > 35 ? '东京本土' : '东京离岛'));
     const r = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100].filter(n => n / perPx < (narrow() ? 46 : 72)).pop() || .001;
     const v = { t: 'view', name, lat: +lat.toFixed(4), lon: +lon.toFixed(4), span: +S.toFixed(3), az: +controls.getAzimuthalAngle().toFixed(3), scale: r < 1 ? Math.round(r * 1e3) + ' m' : r + ' km', scalePx: Math.round(r / perPx), busy: !!busy, mainland: lat > 35 };
     const sig = JSON.stringify(v);
@@ -6412,7 +6414,7 @@ vSw=sw;`),E.fragmentShader=`varying float vSw;
     }
     const T = controls.target, S = span();
     // the middle of the view stays within a third of a view's width of the land: dragged out to sea the table had slid
-    // nearly off the screen, half of it empty water (Stella's recording, 2026-12-11)
+    // nearly off the screen, half of it empty water (the owner's recording, 2026-12-11)
     if (LANDBOX && !flight) { const $s_m_54 = S * .3, B = LANDBOX, cx = clamp(T.x, B.min.x - $s_m_54, B.max.x + $s_m_54), cz = clamp(T.z, B.min.z - $s_m_54, B.max.z + $s_m_54); if (cx !== T.x || cz !== T.z) { camera.position.x += cx - T.x; camera.position.z += cz - T.z; T.x = cx; T.z = cz; moved = true; } }
     if (moved) {
       if (!flight && S < 5 && !(FUJI.h && !onLand(T.x, T.z) && FUJI.h(T.x, T.z) != null)) { const h = groundY(T.x, T.z); camera.position.y += h - T.y; T.y = h; }      // (on the mountain the view keeps the height it was flown at: the slope under the middle of the view is not where the place is)

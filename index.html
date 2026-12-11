@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '9a258469b4', PAGE = 'app';
+  var BUILD = 'fde4e208b0', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -70,6 +70,8 @@
   }
   function typing() {
     var a = document.activeElement;
+    // (a field of the map in its frame is a field being typed in too: taking the frame out of the layout would close the keyboard)
+    try { while (a && a.tagName === 'IFRAME' && a.contentDocument && a.contentDocument.activeElement) a = a.contentDocument.activeElement; } catch (e) { }
     return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable));
   }
   // the tallest the page has been, this session, held this way (kept across the app's pages: sessionStorage)
@@ -111,8 +113,12 @@
     // (scroll positions are kept: a box taken out of the layout forgets them)
     var keep = [], all = document.body.getElementsByTagName('*'), y = window.scrollY;
     for (var i = 0; i < all.length; i++) if (all[i].scrollTop || all[i].scrollLeft) keep.push([all[i], all[i].scrollTop, all[i].scrollLeft]);
-    var b = document.body, d = b.style.display;
-    b.style.display = 'none'; void b.offsetHeight; b.style.display = d; void b.offsetHeight;
+    // (while the map shows over the app - its frame is a child of the body - the first tries take only the app's own, unseen,
+    // page out and back: taking the body out blanks the map for a moment, 2026-12-11)
+    var b = document.body, inmap = root.classList.contains('inmap'), own = inmap && heals <= 2 ? document.getElementById('root') : null;
+    if (own) b = own;
+    var d = b.style.display;
+    b.style.setProperty('display', 'none', 'important'); void b.offsetHeight; b.style.display = d; void b.offsetHeight;
     for (var k = 0; k < keep.length; k++) { keep[k][0].scrollTop = keep[k][1]; keep[k][0].scrollLeft = keep[k][2]; }
     if (y) window.scrollTo(0, y);
     setTimeout(function () { if (!short()) { heals = 0; fit(true); } }, 300);
@@ -667,7 +673,7 @@ html.space,html.space body{background:#040a19;overscroll-behavior:none}
 .world.space .wstats span,.world.space .wnext span{color:rgba(214,224,240,.66)}
 .world.space .wnext em{color:#f3c56b}
 </style>
-<link rel="stylesheet" href="app/journey-0bb9c65775.css">
+<link rel="stylesheet" href="app/journey-5a4ea2cdd5.css">
 <script>window.JTM_CONFIG = { url: 'https://mdyekcudiwutxludehwv.supabase.co' || location.origin, key: 'sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO', site: 'https://ystaredu.github.io/japan-trip-map/', turnstile: '', sandbox: '', map: 'map.html' };</script>
 </head>
 <body>
@@ -715,7 +721,7 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
   opening.dataset.started=String(performance.now());
   // (on the home-screen app the opening covers the whole screen from the first picture and its logo stands at the screen's
   // own middle: while the page is still taking its size there, iOS draws it 62 points short for a moment - the foot of the
-  // screen showed another colour, and the logo, centred in the shorter page, dropped 31 points when it grew; Stella's
+  // screen showed another colour, and the logo, centred in the shorter page, dropped 31 points when it grew; the owner's
   // recording, 2026-12-11. The launch picture before it is the same paper colour.)
   if (navigator.standalone && screen.height > screen.width) { opening.style.setProperty('--scr', screen.height + 'px'); opening.classList.add('screen-fixed'); }
   document.body.append(opening);
@@ -728,6 +734,6 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
 }
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app/app-f96be405dd.js" defer></script>
+<script src="app/app-9c8c47c5b8.js" defer></script>
 </body>
 </html>
