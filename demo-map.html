@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '39f476ecd9', PAGE = 'map';
+  var BUILD = '6f82a65905', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -1259,7 +1259,7 @@ html{background:#0d2944}
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=219a6b0909"></script>
+<script src="vendor/map3d.js?v=32919c58ca"></script>
 <script src="vendor/clouds3d.js?v=47765873db"></script>
 <script src="vendor/models3d.js?v=9e60e46ef4"></script>
 <script src="vendor/island3d.js?v=e3379972a4"></script>
