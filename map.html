@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '6f82a65905', PAGE = 'map';
+  var BUILD = '3d507b2b71', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -1252,7 +1252,7 @@ html{background:#0d2944}
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=32919c58ca"></script>
+<script src="vendor/map3d.js?v=f8360ff99d"></script>
 <script src="vendor/clouds3d.js?v=47765873db"></script>
 <script src="vendor/models3d.js?v=9e60e46ef4"></script>
 <script src="vendor/island3d.js?v=e3379972a4"></script>
@@ -2981,7 +2981,7 @@ function openTokyo(o = {}) {
     // way in flown and rests the islands a moment later, as before.) If the page did close while a table was being laid,
     // the next table on this device is laid lighter (crumb, below).
     crumb({ t: 'table', id: st.id });
-    if (phoneMem() && m3 && view === '3d') { m3.stop(); if (m3.rest) TKY.rested = m3.rest(); }
+    if (phoneMem() && m3 && view === '3d') { m3.stop(); if (m3.rest) TKY.rested = m3.rest(true); }
     f.src = st.page + I18N.lang + (LITE.on ? '&pr=1.25' : '');
     setTimeout(() => { if (TKY.on && TKY.cur === st && !TKY.ready && m3 && view === '3d') m3.stop(); }, 1600);
   }
