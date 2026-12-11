@@ -5773,7 +5773,16 @@ vSw=sw;`),C.fragmentShader=`varying float vSw;
                   }
                   float lit = mix(meanB, mix(meanF, on * bri, each), floors) * smoothstep(.05, .6, uLamps);
                   float tkFar = 1. - smoothstep(1.2, 5., min(px.x, px.y));                     // (1 where a pane is a pixel or so)
-                  lit = mix(lit, meanB * smoothstep(.05, .6, uLamps), tkFar * .75); lc = mix(lc, vec3(1., .8, .54), tkFar * .6); lcF = mix(lcF, vec3(1., .8, .54), tkFar * .6);
+                  // (from the middle distance a front was one even glow - a tower a plain grey-beige block, "过于简单的灰蓝色体块":
+                  // there it now keeps its build. Its light stands in stretches - on offices a run of bays a storey or
+                  // more tall, lit, half lit or dark; on flats a household or a few - each stretch never smaller than about
+                  // three pixels, so nothing flickers; from over the whole city a face is a few such stretches. The wall's
+                  // light as a whole stays what it was.)
+                  float tkLod = exp2(ceil(log2(max(1., 2.8 / max(min(px.x, px.y), 1e-3)))));
+                  vec2 tkCc = floor(c / vec2(tkLod * (office > .5 ? 5. : 2.), tkLod));
+                  float tkHc = tkH(tkCc + bh * 37.7), tkHd = tkH(tkCc * 1.9 + bh * 11.3 + 3.);
+                  float tkBand = (office > .5 ? (tkHc < .36 ? 2. : (tkHc < .64 ? .85 : .12)) : (tkHc < .5 ? 1.7 : .3)) * (.84 + .32 * tkHd);
+                  lit = mix(lit, meanB * tkBand * smoothstep(.05, .6, uLamps), tkFar * .75); lc = mix(lc, vec3(1., .8, .54), tkFar * .6); lcF = mix(lcF, vec3(1., .8, .54), tkFar * .6);
                   totalEmissiveRadiance += mix(lcF, lc, each) * lit * pane * gain * mix(.66, .46, tkFar) * (.3 + .7 * uLamps) * (.36 + .46 * mix(.5, f.y, crisp) + .16 * hp2) / .67;
                   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3, .59, .11))) * vec3(.8, .86, 1.), pane * uNight * .7) * (1. - pane * .55 * uLamps);
                 }
@@ -5786,7 +5795,7 @@ vSw=sw;`),C.fragmentShader=`varying float vSw;
             }
           }`);
     };
-    mat.customProgramCacheKey = () => 'tk-plain-8'; mat.needsUpdate = true;
+    mat.customProgramCacheKey = () => 'tk-plain-9'; mat.needsUpdate = true;
   }
 
   // The model's own blocks and towers (what one sees from over the whole city): panes on their sides after dark, a floor

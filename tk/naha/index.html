@@ -183,19 +183,19 @@ if (window.parent === window && !/[?&]solo\b/.test(location.search)) location.re
 <script>
 (async () => {
   // the engine is large: fetched with its progress shown, then run
-  const el = document.getElementById('load'), ring = el.querySelector('i'), TOTAL = 3190122;
+  const el = document.getElementById('load'), ring = el.querySelector('i'), TOTAL = 3191117;
   // Already on this device (kept by the trip map's service worker), the engine is loaded as a script of its own: the browser
   // can then keep what it has compiled of it and reuse it the next time, instead of reading it again from a copy made on the
   // page (v15.15; its first time it comes through the stream below, with the ring showing how far it has come).
   try {
-    const own = new URL('engine-99dab29f9f.js', location.href).href;
+    const own = new URL('engine-58f0f8cb28.js', location.href).href;
     if ('caches' in window && await caches.match(own, { ignoreVary: true })) {
       await new Promise((ok, no) => { const tag = document.createElement('script'); tag.src = own; tag.onload = ok; tag.onerror = no; document.body.appendChild(tag); });
       return;
     }
   } catch (e) { }
   try {
-    const r = await fetch('engine-99dab29f9f.js'); if (!r.ok || !r.body) throw new Error('engine ' + r.status);
+    const r = await fetch('engine-58f0f8cb28.js'); if (!r.ok || !r.body) throw new Error('engine ' + r.status);
     const rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; ring.style.setProperty('--p', Math.min(99, got / TOTAL * 100).toFixed(1)); }
     const tag = document.createElement('script'); tag.src = URL.createObjectURL(new Blob(parts, { type: 'text/javascript' }));
