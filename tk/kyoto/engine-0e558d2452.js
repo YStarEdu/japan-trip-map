@@ -4341,6 +4341,11 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     }
     return false;
   }
+  // Mount Fuji beside 富士河口湖's town (fujiSetup, below): its ground where the town's own land ends. A place stands on the
+  // table where either is; its height is the town's ground on the town, the mountain's on the mountain.
+  const FUJI = { h: null, mesh: null, wall: null, lake: null };
+  const landAt = (x, zz) => onLand(x, zz) || !!(FUJI.h && FUJI.h(x, zz) != null);
+  const groundY = (x, zz) => { if (FUJI.h && !onLand(x, zz)) { const h = FUJI.h(x, zz); if (h != null) return h; } return Z1(x, zz); };
   // Is this spot under water? The model's own lakes, ponds, moats and rivers (its inland-water shapes, holes and islands
   // as they are drawn), asked triangle by triangle - nothing that grows on land is planted there.
   let INL = null; const PONDS = new Map;          // (the street cells' own waters, by cell, in the model's kilometres: a pond is one cell's shape but lies under its neighbours' trees too)
@@ -4939,12 +4944,94 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     }
     return a;
   }
+  // ---------- Mount Fuji beside 富士河口湖 (CITY.fuji from data/fuji-board.json: measured relief, tools/fuji-board.py) ----------
+  // The table is the town's own land, and the mountain - its summit about 2 km past the town's edge - was not on it (Stella
+  // 2026-12-10). It is raised here from the measured relief, at the table's own height scale (the table's ground is 0.152
+  // + 1.322 a kilometre of height: measured against the same relief over the town), out to CITY.fuji.r km round the
+  // summit, and over the rest of the town's box (Fujiyoshida beside it: past the measured raster, the table's own ground).
+  // Where the town's own land is, the table draws it and the mountain's ground lies a little under it - but high up, where
+  // the cone stands taller than the town's ground, the mountain lies over the town's strip and upper woods.
+  // Bare ground painted by height: woods, the dark belt of conifers, red-brown scoria, the snow cap; its lake (Yamanaka)
+  // takes the water's material; round its rim the table's cliff down to the sea.
+  function fujiSetup() {
+    const F = CITY.fuji; if (!F) return;
+    const NX = F.nx, NY = F.ny, q = Uint8Array.from(atob(F.q), c => c.charCodeAt(0)), wb = Uint8Array.from(atob(F.w), c => c.charCodeAt(0)), wat = k => (wb[k >> 3] >> (7 - (k & 7))) & 1;
+    const Y0 = .1523, YK = 1.322, LOW = .03, kmE = 111.32 * Math.cos(F.c[0] * Math.PI / 180);
+    const lonAt = i => F.g[1] + (F.g[3] - F.g[1]) * i / (NX - 1), latAt = j => F.g[2] - (F.g[2] - F.g[0]) * j / (NY - 1);
+    const inBox = (la, lo) => la >= F.box[0] && la <= F.box[2] && lo >= F.box[1] && lo <= F.box[3];
+    const inC = (la, lo) => Math.hypot((lo - F.c[1]) * kmE, (la - F.c[0]) * 111.32) <= F.r;
+    // each sample: its height on the table, its elevation (measured; past the raster, inside the town's box, the table's own
+    // ground), and whether it is the town's land the table shows (low on the mountain) or the mountain lies over it (high up:
+    // the town's strip up to the summit and its upper woods - the cone there stands taller than the town's own ground)
+    const Y = new Float32Array(NX * NY), E = new Float32Array(NX * NY), P = new Float32Array(NX * NY * 3), OK = new Uint8Array(NX * NY), SHOW = new Uint8Array(NX * NY);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const k = j * NX + i, la = latAt(j), lo = lonAt(i), [x, zz] = ug(lo, la), town = onLand(x, zz);
+      let e = q[k] ? F.e0 + (q[k] - 1) * F.st : NaN;
+      if (!(e > 0) && inBox(la, lo)) e = (Z1(x, zz) - Y0) / YK * 1000;
+      if (!(e > 0)) { P[k * 3] = x; P[k * 3 + 2] = zz; continue; }
+      // (the cone stands taller than measured - by two thirds above 2,000 m, eased in - as a sand-table's mountain does: seen
+      // from the side, as from the lakes, it reads as Fuji; lower down it keeps the measured height that meets the town's)
+      const up = e > 2000 ? (e - 2000) * .65 * smooth(2000, 2600, e) : 0;
+      let y = Y0 + YK * (e + up) / 1000 - LOW;
+      if (town) { if (e < 1950) { y = Math.min(y, Z1(x, zz) - LOW * 2); SHOW[k] = 1; } else y = Math.max(y, Z1(x, zz) + .04); }
+      OK[k] = 1; E[k] = e; Y[k] = y; P[k * 3] = x; P[k * 3 + 1] = y; P[k * 3 + 2] = zz;
+    }
+    // a cell of the mountain's ground: its four samples have ground, it lies in the round or in the town's box; the town's
+    // own land is left to the table where all four are the town's shown land
+    const foot = (i, j) => i >= 0 && j >= 0 && i < NX - 1 && j < NY - 1 && OK[j * NX + i] && OK[j * NX + i + 1] && OK[(j + 1) * NX + i] && OK[(j + 1) * NX + i + 1]
+      && (inC(latAt(j + .5), lonAt(i + .5)) || inBox(latAt(j + .5), lonAt(i + .5)));
+    const townCell = (i, j) => SHOW[j * NX + i] && SHOW[j * NX + i + 1] && SHOW[(j + 1) * NX + i] && SHOW[(j + 1) * NX + i + 1];
+    const cellOk = (i, j) => foot(i, j) && !townCell(i, j);
+    const idx = [], lakeP = [], wallP = [], wallC = [];
+    for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
+      if (!cellOk(i, j)) continue;
+      const a = j * NX + i, b2 = a + 1, c = a + NX, d = c + 1;
+      idx.push(a, c, d, a, d, b2);
+      if (wat(a) && wat(b2) && wat(c) && wat(d)) for (const v of [a, c, d, a, d, b2]) lakeP.push(P[v * 3], P[v * 3 + 1] + LOW + 2e-3, P[v * 3 + 2]);
+      // the rim: where the next cell is off the mountain's ground altogether, the cliff goes down to the sea
+      for (const [ni, nj, v0, $s_v1_3] of [[i - 1, j, a, c], [i + 1, j, d, b2], [i, j - 1, b2, a], [i, j + 1, c, d]]) {
+        if (foot(ni, nj)) continue;
+        for (const [v, top] of [[v0, 1], [$s_v1_3, 1], [$s_v1_3, 0], [v0, 1], [$s_v1_3, 0], [v0, 0]]) { wallP.push(P[v * 3], top ? P[v * 3 + 1] : SEA_Y - .01, P[v * 3 + 2]); const t = top ? 1 : .78; wallC.push(.74 * t, .6 * t, .53 * t); }
+      }
+    }
+    const g = new P1; g.setAttribute('position', new ZA(P, 3)); g.setAttribute('aE', new ZA(E, 1)); g.setIndex(new R1(new Uint32Array(idx), 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+    // (its colours are worked out where each pixel is, not at the samples 150 m apart: woods mottled in two greens, the dark
+    // belt of conifers, red-brown scoria, snow from about 2,800 m down its gullies - crisp close up as from afar)
+    const mat = new Fg({ color: 0xffffff });
+    mat.onBeforeCompile = sh => {
+      sh.vertexShader = 'attribute float aE; varying float vFjE; varying vec3 vFjW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vFjE = aE; vFjW = (modelMatrix * vec4(transformed, 1.)).xyz;');
+      sh.fragmentShader = `varying float vFjE; varying vec3 vFjW;
+        float fjH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float fjN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fjH(i), fjH(i + vec2(1., 0.)), f.x), mix(fjH(i + vec2(0., 1.)), fjH(i + vec2(1., 1.)), f.x), f.y); }
+        ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        { vec2 p = vFjW.xz; float n1 = fjN(p * 1.7), n2 = fjN(p * 6.3 + 7.1), n3 = fjN(p * 23. + 3.3), n4 = fjN(p * 70. + 9.7), nz = n1 * .5 + n2 * .28 + n3 * .14 + n4 * .08 - .5;
+          vec3 nW = normalize(cross(dFdx(vFjW), dFdy(vFjW))); float steep = smoothstep(.93, .7, abs(nW.y)), e = vFjE;
+          float dark = smoothstep(1150., 1950., e + nz * 520.), scoria = smoothstep(2250., 2600., e + nz * 380.), snow = smoothstep(-25., 25., e - 2820. + nz * 520. + (n4 - .5) * 90.);
+          vec3 wood = mix(vec3(.2, .36, .12), vec3(.3, .47, .17), smoothstep(.3, .7, n2 * .6 + n4 * .4)), conifer = mix(vec3(.1, .22, .1), vec3(.16, .3, .13), n3);
+          vec3 rock = mix(vec3(.42, .26, .21), vec3(.55, .37, .29), n3 * .6 + n4 * .4), col = mix(wood, conifer, dark);
+          col = mix(col, rock, max(scoria, steep * .5 * (1. - dark * .5)));
+          diffuseColor.rgb = mix(col, mix(vec3(.97, .975, .99), vec3(.82, .86, .93), steep * .6), snow); }`);
+    };
+    mat.customProgramCacheKey = () => 'tk-fuji-1';
+    FUJI.mesh = new v1(g, mat); FUJI.mesh.castShadow = FUJI.mesh.receiveShadow = true; scene.add(FUJI.mesh);
+    const gw = new P1; gw.setAttribute('position', new ZA(wallP, 3)); gw.setAttribute('color', new ZA(wallC, 3)); gw.computeVertexNormals();
+    FUJI.wall = new v1(gw, new Fg({ vertexColors: true, side: h1 })); FUJI.wall.receiveShadow = true; scene.add(FUJI.wall);
+    if (lakeP.length) { const gl = new P1; gl.setAttribute('position', new ZA(lakeP, 3)); gl.computeVertexNormals(); FUJI.lake = new v1(gl, WATER); FUJI.lake.receiveShadow = true; FUJI.lake.renderOrder = .5; scene.add(FUJI.lake); }
+    // the ground's height at a spot on the mountain (null off it): the grid's own, between its four samples
+    FUJI.h = (x, zz) => {
+      const fi = (lonOf(x) - F.g[1]) / (F.g[3] - F.g[1]) * (NX - 1), fj = (F.g[2] - latOf(zz)) / (F.g[2] - F.g[0]) * (NY - 1), i = Math.floor(fi), j = Math.floor(fj);
+      if (!cellOk(i, j)) return null;
+      const u = fi - i, v = fj - j, k = j * NX + i, y = (Y[k] * (1 - u) + Y[k + 1] * u) * (1 - v) + (Y[k + NX] * (1 - u) + Y[k + NX + 1] * u) * v;
+      return wat(k) && wat(k + 1) && wat(k + NX) && wat(k + NX + 1) ? y + LOW + 2e-3 : y;
+    };
+  }
   const COAST = { W: 0, H: 0, x0: 0, z0: 0, step: 1, d: null };
   function coastSetup() {
     const land = model.parent.children[0], inland = model.parent.children[3]; land.geometry.computeBoundingBox();
-    const b = land.geometry.boundingBox, M = 270 / UK + 1.4, x0 = b.min.x - M, x1 = b.max.x + M, z0 = b.min.z - M;
+    const b = land.geometry.boundingBox.clone(); if (FUJI.mesh) { FUJI.mesh.geometry.computeBoundingBox(); b.union(FUJI.mesh.geometry.boundingBox); }
+    const M = 270 / UK + 1.4, x0 = b.min.x - M, x1 = b.max.x + M, z0 = b.min.z - M;
     const W = narrow() ? 1280 : 2048, step = (x1 - x0) / W, H = Math.ceil((b.max.z + M - z0) / step), z1 = z0 + H * step;
-    const seed = landMask([land], (inland && inland.isMesh ? [inland] : []).concat(WPATCH ? [WPATCH] : []), x0, z0, x1, z1, W, H);
+    const seed = landMask([land].concat(FUJI.mesh ? [FUJI.mesh] : []), (inland && inland.isMesh ? [inland] : []).concat(WPATCH ? [WPATCH] : [], FUJI.lake ? [FUJI.lake] : []), x0, z0, x1, z1, W, H);
     const dist = edt(seed, W, H), shut = soften(seed, W, H, Math.max(2, Math.round(.42 / step))), data = new Uint8Array(W * H * 2), k = step * UK;
     // (a water point right at the shore counts as the shore: the land's edge is finer than this chart)
     for (let i = 0; i < W * H; i++) { data[i * 2] = Math.round(Math.sqrt(Math.min(1, Math.max(0, dist[i] - 1) * k / 270)) * 255); data[i * 2 + 1] = Math.round(shut[i] * 255); }
@@ -4964,12 +5051,12 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   const islandNear = (x, zz) => ISLES.some(s => Math.hypot(x - s.x, zz - s.z) < s.e * .8);
   function islandsSetup(group) {
     const meshes = group.children.filter(o => o.isMesh && o.geometry && o.geometry.index && o.geometry.type !== 'PlaneGeometry').slice(0, NISL);
-    const $s_T_3 = narrow() ? 160 : 320, AW = $s_T_3 * ISL_N, atlas = new Uint8Array(AW * AW).fill(255), U = SEAU.uIsl.value;
+    const $s_T_4 = narrow() ? 160 : 320, AW = $s_T_4 * ISL_N, atlas = new Uint8Array(AW * AW).fill(255), U = SEAU.uIsl.value;
     meshes.forEach((m, n) => {
       m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, e = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
-      const mg = clamp(3.6 * e, 1.2, 12), R = e + mg, step = 2 * R / $s_T_3, k = step * 270 / mg;
-      const dist = edt(landMask([m], [], cx - R, cz - R, cx + R, cz + R, $s_T_3, $s_T_3), $s_T_3, $s_T_3), ox = n % ISL_N * $s_T_3, oy = Math.floor(n / ISL_N) * $s_T_3;
-      for (let j = 0; j < $s_T_3; j++) for (let i = 0; i < $s_T_3; i++) atlas[(oy + j) * AW + ox + i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, dist[j * $s_T_3 + i] - 1) * k / 270)) * 255);
+      const mg = clamp(3.6 * e, 1.2, 12), R = e + mg, step = 2 * R / $s_T_4, k = step * 270 / mg;
+      const dist = edt(landMask([m], [], cx - R, cz - R, cx + R, cz + R, $s_T_4, $s_T_4), $s_T_4, $s_T_4), ox = n % ISL_N * $s_T_4, oy = Math.floor(n / ISL_N) * $s_T_4;
+      for (let j = 0; j < $s_T_4; j++) for (let i = 0; i < $s_T_4; i++) atlas[(oy + j) * AW + ox + i] = Math.round(Math.sqrt(Math.min(1, Math.max(0, dist[j * $s_T_4 + i] - 1) * k / 270)) * 255);
       U[n * 4] = cx; U[n * 4 + 1] = cz; U[n * 4 + 2] = 1 / (2 * R); U[n * 4 + 3] = n; ISLES.push({ x: cx, z: cz, e });
     });
     const t = new Ew(atlas, AW, AW, 1028 /* one channel */, 1009); t.magFilter = t.minFilter = 1006; t.unpackAlignment = 1; t.needsUpdate = true;
@@ -5000,7 +5087,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     const polar = to.polar ?? (over ? .7 : .94), az = to.az ?? (over ? .03 : FEATURED.length && to.id === FEATURED[0][0] ? -.55 : .53), dir = new T().setFromSphericalCoords(90, polar, az);
     // (off: where the middle of the view should lie from the place, in pixels - so the place stands clear of an open card)
     const off = to.off || [0, 0], k = S / Math.max(1, stage.clientWidth), tx = x + Math.cos(az) * off[0] * k + Math.sin(az) * off[1] * k / Math.cos(polar), tz = zz - Math.sin(az) * off[0] * k + Math.cos(az) * off[1] * k / Math.cos(polar);
-    const target = new T(tx, Z1(tx, tz), tz);
+    const target = new T(tx, groundY(x, zz), tz);      // (at the place's own height: on a mountain the ground beside it lies far lower)
     current = { id: to.id || '', name: to.name || '', x: tx, z: tz }; const zoomTo = 96 / S;
     if (instant || reduce || !ready) { flight = null; controls.target.copy(target); camera.position.copy(target).add(dir); camera.zoom = zoomTo; camera.updateProjectionMatrix(); controls.update(); }
     else {
@@ -5010,7 +5097,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     dirty = true; return true;
   }
   function zoomBy(k) { flight = null; camera.zoom = T1.clamp(camera.zoom * k, controls.minZoom, controls.maxZoom); camera.updateProjectionMatrix(); controls.update(); dirty = true; }
-  function north() { flight = null; const $s_T_4 = controls.target, a = controls.getAzimuthalAngle(), to = Math.abs(a) < .02 ? .53 : 0; camera.position.copy($s_T_4).add(tmp.setFromSphericalCoords(90, controls.getPolarAngle(), to)); controls.update(); dirty = true; return to; }
+  function north() { flight = null; const $s_T_5 = controls.target, a = controls.getAzimuthalAngle(), to = Math.abs(a) < .02 ? .53 : 0; camera.position.copy($s_T_5).add(tmp.setFromSphericalCoords(90, controls.getPolarAngle(), to)); controls.update(); dirty = true; return to; }
 
   function init() {
     scene = new Dw; scene.background = new KA('#0b3d7a');
@@ -5034,7 +5121,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     new fw().load(BASE + (CITY.wn || 'waternormals.webp'), t => { t.wrapS = t.wrapT = 1000; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = 1008; t.needsUpdate = true; SEAU.uSeaN.value = t; dirty = true; });
     model = Vt(); const isles = Wt(); scene.add(model.parent, isles.parent);
     const old = isles.parent.children[0]; if (old && old.isMesh && old.geometry && old.geometry.type === 'PlaneGeometry') old.visible = false;
-    try { waters(); coastSetup(); ships(); } catch (e) { console.warn('sea', e); }
+    try { waters(); try { fujiSetup(); } catch (e) { console.warn('fuji', e); } coastSetup(); ships(); } catch (e) { console.warn('sea', e); }
     try { movers(); } catch (e) { console.warn('movers', e); }
     setTimeout(() => { try { islandsSetup(isles.parent); } catch (e) { console.warn('islands', e); } }, 500);
     planSetup(); try { woods(); } catch (e) { console.warn('woods', e); } try { turfSetup(); } catch (e) { console.warn('turf', e); } materials(); sheetSetup(); postSetup();
@@ -5269,29 +5356,29 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   }
   // (planted over the view and a margin; planted again when the view leaves that, or comes to another scale)
   function turfFrame(S) {
-    const $s_T_5 = TURF, M = $s_T_5.mesh; if (!M) return;
+    const $s_T_6 = TURF, M = $s_T_6.mesh; if (!M) return;
     const on = S < .17 && PLANU.tkPlanRect.value[2] > 0 && PLAN.on;
-    PLANU.uTurf.value = on ? 1 - T1.smoothstep(S, .115, .17) : 0; M.visible = on; if (!on) { $s_T_5.rect = null; return; }
+    PLANU.uTurf.value = on ? 1 - T1.smoothstep(S, .115, .17) : 0; M.visible = on; if (!on) { $s_T_6.rect = null; return; }
     const c = [groundAt(-1, -1), groundAt(1, -1), groundAt(1, 1), groundAt(-1, 1)], cx = (c[0].x + c[1].x + c[2].x + c[3].x) / 4, cz = (c[0].z + c[1].z + c[2].z + c[3].z) / 4;
     const inQuad = (Q, x, zz) => { for (let i = 0; i < 4; i++) { const a = Q[i], b = Q[(i + 1) % 4]; if ((b[0] - a[0]) * (zz - a[1]) - (b[1] - a[1]) * (x - a[0]) > 0 !== Q.turn) return false; } return true; };
     // (the lattice opens as the view does - .52 m, .7 m, .95 m - and wider still rather than plant more tufts than there are)
     let step = S < .09 ? .00052 : S < .125 ? .0007 : .00095; const K = 1.22;
-    { let area = 0; for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; area += p.x * q.z - q.x * p.z; } area = Math.abs(area) / 2 * K * K; while (area / (step * step) > $s_T_5.cap * .94) step *= 1.19; }
-    if ($s_T_5.rect && step === $s_T_5.step && c.every(p => inQuad($s_T_5.rect, p.x, p.z))) return;
+    { let area = 0; for (let i = 0; i < 4; i++) { const p = c[i], q = c[(i + 1) % 4]; area += p.x * q.z - q.x * p.z; } area = Math.abs(area) / 2 * K * K; while (area / (step * step) > $s_T_6.cap * .94) step *= 1.19; }
+    if ($s_T_6.rect && step === $s_T_6.step && c.every(p => inQuad($s_T_6.rect, p.x, p.z))) return;
     const Q = c.map(p => [cx + (p.x - cx) * K, cz + (p.z - cz) * K]); Q.turn = (Q[1][0] - Q[0][0]) * (Q[2][1] - Q[1][1]) - (Q[1][1] - Q[0][1]) * (Q[2][0] - Q[1][0]) > 0;
     const xs = Q.map(p => p[0]), zs = Q.map(p => p[1]), x0 = Math.min(...xs), x1_ = Math.max(...xs), z0 = Math.min(...zs), z1_ = Math.max(...zs);
-    $s_T_5.rect = Q; $s_T_5.step = step; PLANU.uTurfK.value = 1.22 * Math.pow(step / .00052, .6);
+    $s_T_6.rect = Q; $s_T_6.step = step; PLANU.uTurfK.value = 1.22 * Math.pow(step / .00052, .6);
     // (the ground's height on a coarse net, read between its knots)
     const G = .003, gx = Math.ceil((x1_ - x0) / G) + 1, gz = Math.ceil((z1_ - z0) / G) + 1, hs = new Float32Array((gx + 1) * (gz + 1));
     for (let j = 0; j <= gz; j++) for (let i = 0; i <= gx; i++) hs[j * (gx + 1) + i] = Z1(x0 + i * G, z0 + j * G);
     const a = M.instanceMatrix.array, i0 = Math.floor(x0 / step), i1 = Math.ceil(x1_ / step), j0 = Math.floor(z0 / step), j1 = Math.ceil(z1_ / step); let n = 0;
-    for (let j = j0; j < j1 && n < $s_T_5.cap; j++) for (let i = i0; i < i1 && n < $s_T_5.cap; i++) {
+    for (let j = j0; j < j1 && n < $s_T_6.cap; j++) for (let i = i0; i < i1 && n < $s_T_6.cap; i++) {
       const x = (i + hash2(i * .731, j * 1.379)) * step, zz = (j + hash2(j * .913 + 7.1, i * 1.117)) * step;
       if (x < x0 || zz < z0 || x >= x1_ || zz >= z1_ || !inQuad(Q, x, zz)) continue;
       const u = (x - x0) / G, v = (zz - z0) / G, iu = Math.floor(u), iv = Math.floor(v), fu = u - iu, fv = v - iv, o = iv * (gx + 1) + iu;
       a[n * 16 + 12] = x; a[n * 16 + 13] = mix(mix(hs[o], hs[o + 1], fu), mix(hs[o + gx + 1], hs[o + gx + 2], fu), fv) - .00003; a[n * 16 + 14] = zz; n++;
     }
-    M.count = $s_T_5.n = n; M.instanceMatrix.needsUpdate = true;
+    M.count = $s_T_6.n = n; M.instanceMatrix.needsUpdate = true;
   }
 
   function woods() {
@@ -5383,15 +5470,15 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   // room's floor, its back wall or a side wall (interior mapping: no room is built); who is in, and by what light,
   // goes by the building's use; curtains are part drawn; from far off a room is only its average.
   function walls() {
-    const kit = Nt(), day = kit.mat.map.image, S = day.width, $s_T_6 = S / 4;
+    const kit = Nt(), day = kit.mat.map.image, S = day.width, $s_T_7 = S / 4;
     kit.outline.opacity = .26; kit.outline.color.set('#55606c');           // (the drawn outlines stay, lighter: a model, not a map)
     const can = document.createElement('canvas'); can.width = can.height = S; const g = can.getContext('2d', { willReadFrequently: true });
     // where the panes are: the kit's fronts painted once more with every window lit, less the day's
     const was = { night: J8.night, litShare: J8.litShare }; J8.night = true; J8.litShare = 2;
     try {
       for (let t = 0; t < 12; t++) {
-        g.save(); g.translate(t % 4 * $s_T_6, Math.floor(t / 4) * $s_T_6); g.beginPath(); g.rect(0, 0, $s_T_6, $s_T_6); g.clip();
-        const E = t === 4 ? 3.3 : 6.2; g.scale($s_T_6 / 10, $s_T_6 / E); Jt(g, B7[t], R8[t], 5 + t, t === 4, 10, E); g.restore();
+        g.save(); g.translate(t % 4 * $s_T_7, Math.floor(t / 4) * $s_T_7); g.beginPath(); g.rect(0, 0, $s_T_7, $s_T_7); g.clip();
+        const E = t === 4 ? 3.3 : 6.2; g.scale($s_T_7 / 10, $s_T_7 / E); Jt(g, B7[t], R8[t], 5 + t, t === 4, 10, E); g.restore();
       }
     } finally { J8.night = was.night; J8.litShare = was.litShare; }
     const a = day.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, S, S).data, im = g.getImageData(0, 0, S, S), b = im.data;
@@ -5402,7 +5489,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     g.putImageData(im, 0, 0);
     // (the kit has no lit set for its glass towers and office bands: their panes, on the same grid)
     const panes = (t, bays, rows, x0, x1, y0, y1) => {
-      const ox = t % 4 * $s_T_6, oy = Math.floor(t / 4) * $s_T_6, bw = $s_T_6 / bays, rh = $s_T_6 / rows; g.fillStyle = '#fff';
+      const ox = t % 4 * $s_T_7, oy = Math.floor(t / 4) * $s_T_7, bw = $s_T_7 / bays, rh = $s_T_7 / rows; g.fillStyle = '#fff';
       for (let r = 0; r < rows; r++) for (let c = 0; c < bays; c++) g.fillRect(ox + (c + x0) * bw, oy + (r + y0) * rh, (x1 - x0) * bw, (y1 - y0) * rh);
     };
     const tiles = B7.map((st, t) => t === 4 ? [2, 1] : st === 'glass' ? [5, 2] : st === 'office' ? [3, 2] : st === 'timber' ? [4, 2] : [3, 2]);
@@ -5808,15 +5895,21 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   const HERO_BOX = {}, HERO_NAME = CITY.heroes ? Object.fromEntries(Object.entries(CITY.heroes).map(([k, v]) => [k, Array.isArray(v) ? (window.I18N && window.I18N.lang === 'ja' && v[1] ? v[1] : v[0]) : v])) : { tower: '东京塔', skytree: '东京晴空塔', station: '东京站 · 丸之内站舍', temple: '浅草寺', gov: '东京都厅', bridge: '彩虹桥' };
   if (window.I18N) for (const k in HERO_NAME) HERO_NAME[k] = window.I18N.T(HERO_NAME[k]);      // (in the reader's language, before any label is measured)
   function setTrip(list) {
-    TRIP = (list || []).filter(p => isFinite(p.lat) && isFinite(p.lon)).map(p => { const [x, zz] = ug(p.lon, p.lat), off = !onLand(x, zz); return Object.assign({}, p, { x, z: zz, h: (off ? SEA_Y : Z1(x, zz)) + 9e-4, trip: true, off }); });
+    TRIP = (list || []).filter(p => isFinite(p.lat) && isFinite(p.lon)).map(p => { const [x, zz] = ug(p.lon, p.lat), off = !landAt(x, zz); return Object.assign({}, p, { x, z: zz, h: (off ? SEA_Y : groundY(x, zz)) + 9e-4, trip: true, off }); });
     dirty = true;
   }
   // (off: [x, y] pixels from the middle of the view to where the places should stand - clear of a list over the map's foot
   // or at its side, which leaves them that much less of it)
   function fitTrip(instant, ms, off) {
     const ps = TRIP.filter(p => (CITY.mainLat == null || p.lat > CITY.mainLat) && !p.off); if (!ps.length) return fly('overview', instant);
-    const o = off || [0, 0], xs = ps.map(p => p.x), zs = ps.map(p => p.z), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...zs) - Math.min(...zs), asp = Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) / Math.max(1, stage.clientHeight - 2 * Math.abs(o[1]));
-    return fly({ id: 'trip', name: '', lon: lonOf((Math.max(...xs) + Math.min(...xs)) / 2), lat: latOf((Math.max(...zs) + Math.min(...zs)) / 2 - h * .04), span: clamp(Math.max(w, h * .62 * asp) * (narrow() ? 1.5 : 1.42) * stage.clientWidth / Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) + 2.4, 3.9, 70), ms, off: o }, instant);
+    // (on 富士河口湖's table the mountain is in the first view of the trip's places too: the lakes' places are seen with it)
+    const pts = ps.map(p => [p.x, p.z]); if (CITY.fuji) pts.push(ug(CITY.fuji.c[1], CITY.fuji.c[0]));
+    // (measured across and along the view as it will be turned - az .53 - not along north and east: places far apart on a
+    // slant were left at the screen's edges)
+    const az = .53, ca = Math.cos(az), sa = Math.sin(az), us = pts.map(p => p[0] * ca - p[1] * sa), vs = pts.map(p => p[0] * sa + p[1] * ca);
+    const w = Math.max(...us) - Math.min(...us), h = Math.max(...vs) - Math.min(...vs), uc = (Math.max(...us) + Math.min(...us)) / 2, vc = (Math.max(...vs) + Math.min(...vs)) / 2 - h * .04;
+    const o = off || [0, 0], asp = Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) / Math.max(1, stage.clientHeight - 2 * Math.abs(o[1])), cx = uc * ca + vc * sa, cz = -uc * sa + vc * ca;
+    return fly({ id: 'trip', name: '', lon: lonOf(cx), lat: latOf(cz), az, span: clamp(Math.max(w, h * .62 * asp) * (narrow() ? 1.5 : 1.42) * stage.clientWidth / Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) + 2.4, 3.9, 70), ms, off: o }, instant);
   }
   function pick(p) {
     if (!p) return;
@@ -5854,7 +5947,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       if (S >= 18) {
         // from far off: the districts one can drop into
         for (const id of AREAS) {
-          const g = PLACES.get(id); if (!g) continue; const [gx, gz] = ug(g[2], g[3]), [x, y, d] = scr(gx, Z1(gx, gz) + 9e-4, gz), name = g[1].split(' · ')[0], w = textW(name, false) + 30;
+          const g = PLACES.get(id); if (!g) continue; const [gx, gz] = ug(g[2], g[3]), [x, y, d] = scr(gx, groundY(gx, gz) + 9e-4, gz), name = g[1].split(' · ')[0], w = textW(name, false) + 30;
           if (d < -1 || d > 1 || !inside(x, y, w) || !free(x, y - 21, w, 28)) continue;
           out.push({ p: { area: id }, x, y, cls: 'lb area', html: '<span>' + esc(name) + '</span>', label: name }); boxes.push([x, y - 21, w, 28]);
         }
@@ -5891,9 +5984,9 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   let lastView = '', lastSent = 0, frames = 0;
   function townAt(x, zz) { let best = null, bd = 1e9; for (const t of TOWNS) { const d = (t[5] - x) ** 2 + (t[6] - zz) ** 2; if (d < bd) { bd = d; best = t; } } return best && bd < 36 ? best[1] : ''; }
   function report(st, S, busy, now) {
-    const $s_T_7 = controls.target, lat = latOf($s_T_7.z), lon = lonOf($s_T_7.x), perPx = S / stage.clientWidth;
-    const near = current.name && Math.hypot(current.x - $s_T_7.x, current.z - $s_T_7.z) < Math.max(.1, Math.min(S * .65, 1.8));
-    const name = near ? current.name : st.street || (S < 30 ? townAt($s_T_7.x, $s_T_7.z) : '') || (CITY.street || (lat > 35 ? '东京本土' : '东京离岛'));
+    const $s_T_8 = controls.target, lat = latOf($s_T_8.z), lon = lonOf($s_T_8.x), perPx = S / stage.clientWidth;
+    const near = current.name && Math.hypot(current.x - $s_T_8.x, current.z - $s_T_8.z) < Math.max(.1, Math.min(S * .65, 1.8));
+    const name = near ? current.name : st.street || (S < 30 ? townAt($s_T_8.x, $s_T_8.z) : '') || (CITY.street || (lat > 35 ? '东京本土' : '东京离岛'));
     const r = [.001, .002, .005, .01, .02, .05, .1, .2, .5, 1, 2, 5, 10, 20, 50, 100].filter(n => n / perPx < (narrow() ? 46 : 72)).pop() || .001;
     const v = { t: 'view', name, lat: +lat.toFixed(4), lon: +lon.toFixed(4), span: +S.toFixed(3), az: +controls.getAzimuthalAngle().toFixed(3), scale: r < 1 ? Math.round(r * 1e3) + ' m' : r + ' km', scalePx: Math.round(r / perPx), busy: !!busy, mainland: lat > 35 };
     const sig = JSON.stringify(v);
@@ -5979,9 +6072,9 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       // the wake: a ribbon of foam from the stern, widening and fading with age
       const sx = x - ux * L * .46, sz = zz - uz * L * .46;
       if (!b.last || Math.hypot(sx - b.last[0], sz - b.last[1]) > L * .3) { b.trail.unshift([sx, sz, -uz, ux]); b.last = [sx, sz]; if (b.trail.length > NW - 1) b.trail.pop(); }
-      const P = b.wake.geometry.attributes.position.array, C = b.wake.geometry.attributes.color.array, $s_T_8 = [[sx, sz, -uz, ux], ...b.trail], w0 = b.wd * L * .42;
+      const P = b.wake.geometry.attributes.position.array, C = b.wake.geometry.attributes.color.array, $s_T_9 = [[sx, sz, -uz, ux], ...b.trail], w0 = b.wd * L * .42;
       for (let j = 0; j < NW; j++) {
-        const q = $s_T_8[Math.min(j, $s_T_8.length - 1)], age = j / (NW - 1), w = w0 * (1 + age * 5.5), al = j < $s_T_8.length ? .62 * (1 - age) * (1 - age) * smooth(0, .08, age + .03) : 0;
+        const q = $s_T_9[Math.min(j, $s_T_9.length - 1)], age = j / (NW - 1), w = w0 * (1 + age * 5.5), al = j < $s_T_9.length ? .62 * (1 - age) * (1 - age) * smooth(0, .08, age + .03) : 0;
         P[j * 6] = q[0] + q[2] * w; P[j * 6 + 1] = SEA_Y + 5e-4; P[j * 6 + 2] = q[1] + q[3] * w; P[j * 6 + 3] = q[0] - q[2] * w; P[j * 6 + 4] = SEA_Y + 5e-4; P[j * 6 + 5] = q[1] - q[3] * w;
         for (let v = 0; v < 2; v++) { C[j * 8 + v * 4] = C[j * 8 + v * 4 + 1] = C[j * 8 + v * 4 + 2] = 1; C[j * 8 + v * 4 + 3] = al; }
       }
@@ -6001,7 +6094,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       if (used[n] || lines[n].length < 4) continue; used[n] = 1; const pts = []; for (let q = 0; q < lines[n].length; q += 2) pts.push([lines[n][q], lines[n][q + 1]]);
       for (let pass = 0; pass < 2; pass++) {
         for (;;) {
-          const $s_T_9 = pts[pts.length - 1], U = pts[pts.length - 2], dx = $s_T_9[0] - U[0], dz = $s_T_9[1] - U[1], dl = Math.hypot(dx, dz) || 1, cands = ends.get(key($s_T_9[0], $s_T_9[1])) || [];
+          const $s_T_10 = pts[pts.length - 1], U = pts[pts.length - 2], dx = $s_T_10[0] - U[0], dz = $s_T_10[1] - U[1], dl = Math.hypot(dx, dz) || 1, cands = ends.get(key($s_T_10[0], $s_T_10[1])) || [];
           let best = -1, bd = cands.length === 2 ? -.2 : .55, be = 0;
           for (const [m, e] of cands) { if (used[m] || lines[m].length < 4) continue; const l = lines[m], qx = e ? l[l.length - 4] - l[l.length - 2] : l[2] - l[0], qz = e ? l[l.length - 3] - l[l.length - 1] : l[3] - l[1], d = (dx * qx + dz * qz) / (dl * (Math.hypot(qx, qz) || 1)); if (d > bd) { bd = d; best = m; be = e; } }
           if (best < 0) break; used[best] = 1; const l = lines[best];
@@ -6187,15 +6280,15 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   // the view does (which cells are in, the shadows, the names) is seen to when it does.
   let lastDraw = 0;
   function seaFrame(S, dt) {
-    const $s_T_10 = controls.target, asp = stage.clientHeight / Math.max(1, stage.clientWidth), d = S * asp / .536;    // (the eye of a 30-degree lens that would see this much)
-    SEAU.uEye.value.copy(camera.position).sub($s_T_10).normalize().multiplyScalar(d).add($s_T_10);
+    const $s_T_11 = controls.target, asp = stage.clientHeight / Math.max(1, stage.clientWidth), d = S * asp / .536;    // (the eye of a 30-degree lens that would see this much)
+    SEAU.uEye.value.copy(camera.position).sub($s_T_11).normalize().multiplyScalar(d).add($s_T_11);
     // (the trip map never comes nearer its sea than 14 of its units: from there on a finer set of waves takes over,
     // step by step; and ripples some twenty pixels long ride on the swell once the view is a few kilometres wide)
     const l = Math.max(0, Math.log2(14 / (d * UK))), i = Math.floor(l); SEAU.uOct.value = [2 ** i, l - i];
     const lf = Math.log2(110 / (S * UK)), fi = Math.floor(Math.max(0, lf)); SEAU.uFine.value = [2 ** fi, Math.max(0, lf) - fi, .6 * smooth(0, 1.2, lf)];
-    const bm = SEAU.uBeam.value, k = Math.min(1, dt * 2.4); bm[0] += ($s_T_10.x * UK - bm[0]) * k; bm[1] += ($s_T_10.z * UK - bm[1]) * k; bm[2] += (clamp(d * UK * .74, 60, 1300) - bm[2]) * k;
+    const bm = SEAU.uBeam.value, k = Math.min(1, dt * 2.4); bm[0] += ($s_T_11.x * UK - bm[0]) * k; bm[1] += ($s_T_11.z * UK - bm[1]) * k; bm[2] += (clamp(d * UK * .74, 60, 1300) - bm[2]) * k;
     SEAU.uSurf.value = smooth(3.2, 11, S);
-    seaMesh.position.set($s_T_10.x, SEA_Y, $s_T_10.z); seaMesh.scale.setScalar(S * (2.4 + 6 * asp) + 4);
+    seaMesh.position.set($s_T_11.x, SEA_Y, $s_T_11.z); seaMesh.scale.setScalar(S * (2.4 + 6 * asp) + 4);
   }
   // The landmarks answer the pointer: the one under it rises a little (and a tap flies to it).
   let HOVER = '', TAP = null, hoverAt = 0; const HK = {};
@@ -6237,23 +6330,23 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       camera.zoom = Math.exp(l0 + (l1 - l0) * a - hop * Math.sin(Math.PI * a)); camera.updateProjectionMatrix(); controls.update();
       if (p === 1) flight = null;
     }
-    const $s_T_11 = controls.target, S = span();
+    const $s_T_12 = controls.target, S = span();
     if (moved) {
-      if (!flight && S < 5) { const h = Z1($s_T_11.x, $s_T_11.z); camera.position.y += h - $s_T_11.y; $s_T_11.y = h; }
+      if (!flight && S < 5 && !(FUJI.h && !onLand($s_T_12.x, $s_T_12.z) && FUJI.h($s_T_12.x, $s_T_12.z) != null)) { const h = groundY($s_T_12.x, $s_T_12.z); camera.position.y += h - $s_T_12.y; $s_T_12.y = h; }      // (on the mountain the view keeps the height it was flown at: the slope under the middle of the view is not where the place is)
       // (the depth of the picture is kept as shallow as the view allows: what lies a hand's breadth over the ground stays over it)
       // (measured from where the eye really is: zooming toward the pointer moves the eye along its own line of sight, and a
       // depth counted from a fixed distance then cut the near half of the picture away)
-      { const R = clamp(S * 3, 8, 9000), dC = camera.position.distanceTo($s_T_11), nr = dC - R, fr = dC + R; if (Math.abs(camera.far - fr) > Math.max(.25, R * .02) || Math.abs(camera.near - nr) > Math.max(.25, R * .02)) { camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); } }
+      { const R = clamp(S * 3, 8, 9000), dC = camera.position.distanceTo($s_T_12), nr = dC - R, fr = dC + R; if (Math.abs(camera.far - fr) > Math.max(.25, R * .02) || Math.abs(camera.near - nr) > Math.max(.25, R * .02)) { camera.near = nr; camera.far = fr; camera.updateProjectionMatrix(); } }
       camera.updateMatrixWorld();
       model.context.visible = S >= 3.8; model.skyline.visible = S >= 16; model.streetMix.value = 1 - T1.smoothstep(S, 1.3, 5.1);
-      const flying = !!flight, more = model.detail.update(viewBounds(), $s_T_11, flying ? Math.max(S, 4) : S);
+      const flying = !!flight, more = model.detail.update(viewBounds(), $s_T_12, flying ? Math.max(S, 4) : S);
       if (more) dirty = true;
-      const st = model.detail.stats, D = Math.max(.11, Math.min(72, S * 1.1)), q = D * .12, key = [Math.round($s_T_11.x / q), Math.round($s_T_11.z / q), D.toFixed(2), st.revision].join('/');
+      const st = model.detail.stats, D = Math.max(.11, Math.min(72, S * 1.1)), q = D * .12, key = [Math.round($s_T_12.x / q), Math.round($s_T_12.z / q), D.toFixed(2), st.revision].join('/');
       if (!flying && key !== shadowKey) {
         // the sun (or the moon) stands where the trip map has it: high at noon, low and long-shadowed toward dusk
-        shadowKey = key; sun.target.position.copy($s_T_11);
+        shadowKey = key; sun.target.position.copy($s_T_12);
         const n = Math.max(1.4, D * 2.5), alt = clamp(LIGHT.alt, .42, 1.25), f = 1 / Math.tan(alt);
-        sun.position.set($s_T_11.x + Math.sin(SUN_AZ) * n * f, $s_T_11.y + n, $s_T_11.z + Math.cos(SUN_AZ) * n * f);
+        sun.position.set($s_T_12.x + Math.sin(SUN_AZ) * n * f, $s_T_12.y + n, $s_T_12.z + Math.cos(SUN_AZ) * n * f);
         Object.assign(sun.shadow.camera, { left: -D, right: D, top: D, bottom: -D, near: .02, far: n * (1.6 + f) });
         sun.shadow.camera.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true;
       }
@@ -6297,12 +6390,14 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       case 'go': if (m.fit) fitTrip(m.instant, m.ms, m.off); else if (m.id && PLACES.has(m.id)) fly(m.id, m.instant); else {
         // (a place off the model's land - an airport in Chiba, say - is shown with the way to it from the middle of Tokyo)
         let lon = m.lon, lat = m.lat, sp = m.span; const [x, zz] = ug(lon, lat);
-        if (isFinite(x) && !onLand(x, zz)) { const [cx, cz] = ug(CITY.center[0], CITY.center[1]), d = Math.hypot(x - cx, zz - cz); if (d > 6) { lon = lonOf((x * 2 + cx) / 3); lat = latOf((zz * 2 + cz) / 3); sp = clamp(d * 1.15, 12, 120); } }
+        if (isFinite(x) && !landAt(x, zz)) { const [cx, cz] = ug(CITY.center[0], CITY.center[1]), d = Math.hypot(x - cx, zz - cz); if (d > 6) { lon = lonOf((x * 2 + cx) / 3); lat = latOf((zz * 2 + cz) / 3); sp = clamp(d * 1.15, 12, 120); } }
+        // (high on the mountain a street's view is all snow: there it opens wide enough to see the mountain)
+        if (isFinite(x) && FUJI.h && !onLand(x, zz) && groundY(x, zz) > 3.4) sp = Math.max(sp || 0, 5);
         fly({ id: m.id || '', name: m.name || '', lon, lat, span: sp, az: m.az, polar: m.polar, off: m.off, ms: m.ms }, m.instant); } break;
       case 'zoom': zoomBy(m.k > 0 ? 1.55 : 1 / 1.55); break;
       case 'north': post({ t: 'north', to: north() }); break;
       case 'places': setTrip(m.list); break;
-      case 'draft': if (isFinite(m.lat) && isFinite(m.lon)) { const [x, zz] = ug(m.lon, m.lat), off = !onLand(x, zz); DRAFT = { x, z: zz, h: (off ? SEA_Y : Z1(x, zz)) + 9e-4 }; if (m.fly) handle({ t: 'go', id: 'draft', name: '', lat: m.lat, lon: m.lon, span: Math.min(.5, Math.max(.3, span())), off: m.off }); } else DRAFT = null; dirty = true; break;
+      case 'draft': if (isFinite(m.lat) && isFinite(m.lon)) { const [x, zz] = ug(m.lon, m.lat), off = !landAt(x, zz); DRAFT = { x, z: zz, h: (off ? SEA_Y : groundY(x, zz)) + 9e-4 }; if (m.fly) handle({ t: 'go', id: 'draft', name: '', lat: m.lat, lon: m.lon, span: Math.min(.5, Math.max(.3, span())), off: m.off }); } else DRAFT = null; dirty = true; break;
       case 'sel': SEL = m.id || null; if (!m.osm) PICK = null; dirty = true; break;
       case 'show': Object.assign(SHOW, m.k || {}); dirty = true; break;
       case 'light': applyLight(m.k || NOON); break;
@@ -6317,16 +6412,16 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   window.__sandbox = { fly, zoomBy, north, setTrip, fitTrip, applyLight: L => applyLight(L), span: () => span(), stats: () => model.detail.stats, handle, places: PLACES,
     // (is this spot on the table's own land? tools/board-land.mjs asks it over a grid, so the trip map knows which places
     // this table can show where they are - the rest stay on the islands)
-    land(lon, lat) { const [x, zz] = ug(lon, lat); return onLand(x, zz); },
+    land(lon, lat) { const [x, zz] = ug(lon, lat); return landAt(x, zz); },
     // (for looking into the model while it is being made)
-    showKit(names, wide) { const $s_T_12 = controls.target, g = new m1; names.forEach((n, i) => { const geo = kitGeometry(n, { wide: wide || 2 }); if (!geo) return; const m = new v1(geo, Nt().untextured); m.position.set($s_T_12.x + (i - (names.length - 1) / 2) * .004, Z1($s_T_12.x, $s_T_12.z) + .0008, $s_T_12.z); m.scale.setScalar(.001); m.castShadow = true; g.add(m); }); const ar = new v1(new fg(.0006, .0006, .003), new vQ({ color: 0xff0000 })); ar.position.set($s_T_12.x - (names.length + 1) / 2 * .004, Z1($s_T_12.x, $s_T_12.z) + .001, $s_T_12.z + .0015); g.add(ar); scene.add(g); dirty = true; return Object.keys(KIT || {}).length; },
+    showKit(names, wide) { const $s_T_13 = controls.target, g = new m1; names.forEach((n, i) => { const geo = kitGeometry(n, { wide: wide || 2 }); if (!geo) return; const m = new v1(geo, Nt().untextured); m.position.set($s_T_13.x + (i - (names.length - 1) / 2) * .004, Z1($s_T_13.x, $s_T_13.z) + .0008, $s_T_13.z); m.scale.setScalar(.001); m.castShadow = true; g.add(m); }); const ar = new v1(new fg(.0006, .0006, .003), new vQ({ color: 0xff0000 })); ar.position.set($s_T_13.x - (names.length + 1) / 2 * .004, Z1($s_T_13.x, $s_T_13.z) + .001, $s_T_13.z + .0015); g.add(ar); scene.add(g); dirty = true; return Object.keys(KIT || {}).length; },
     cam() { return { d: +camera.position.distanceTo(controls.target).toFixed(3), near: +camera.near.toFixed(3), far: +camera.far.toFixed(3), span: +span().toFixed(4), y: +controls.target.y.toFixed(4) }; },
     turf() { return { n: TURF.n, step: TURF.step, fade: +PLANU.uTurf.value.toFixed(3), on: !!(TURF.mesh && TURF.mesh.visible), err: TURF.err || 0 }; },
     net() { return { cells: NET.cells.size, pieces: NET.pieces.length, roads: NET.roads.length, rails: NET.rails.length, linked: NET.pieces.filter(q => q.nx[0] || q.nx[1]).length, both: NET.pieces.filter(q => q.nx[0] && q.nx[1]).length, cars: NET.cars.length, trains: NET.trains.length, kmR: +NET.kmR.toFixed(2), kmT: +NET.kmT.toFixed(2), woods: WOODS.cells.size }; },
     houses(lon, lat, r = .3, minH = 30) { const [x, zz] = ug(lon, lat), out = []; for (let j = Math.floor((zz - r) / XB); j <= Math.floor((zz + r) / XB); j++) for (let i = Math.floor((x - r) / XB); i <= Math.floor((x + r) / XB); i++) { const raw = C7(i, j); if (!raw) continue; for (const h of D7(raw).houses) if ((h.h || 0) >= minH) { const p = h.rings[0][0]; out.push([h.name || '', h.k, Math.round(h.h), lonOf(i * XB + p[0] * .001).toFixed(4), latOf(j * XB + p[1] * .001).toFixed(4)].join('|')); } } return out.join('\n'); },
     kinds(lon, lat, r = 1) { const [x, zz] = ug(lon, lat), n = {}; for (let j = Math.floor((zz - r) / XB); j <= Math.floor((zz + r) / XB); j++) for (let i = Math.floor((x - r) / XB); i <= Math.floor((x + r) / XB); i++) { const raw = C7(i, j); if (!raw) continue; for (const h of D7(raw).houses) { const t = (h.h || 0) >= 60 ? 'h60' : (h.h || 0) >= 30 ? 'h30' : (h.h || 0) >= 15 ? 'h15' : 'low', k = 'k' + h.k + ' ' + t; n[k] = (n[k] || 0) + 1; } } return Object.keys(n).sort().map(k => k + ': ' + n[k]).join('\n'); },
     trains() { const out = []; for (const m of MOVE.trains) for (let i = 0; i < Math.min(m.count, 3); i++) { const a = m.instanceMatrix.array, x = a[i * 16 + 12], y = a[i * 16 + 13], zz = a[i * 16 + 14]; out.push([lonOf(x).toFixed(5), latOf(zz).toFixed(5), ((y - Z1(x, zz)) * 1000).toFixed(2), raisedAt(x, zz) ? 'raised' : 'ground', Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]).toExponential(2)].join(' ')); } return out.join(' | '); },
-    probe(lon, lat) { const [x, zz] = ug(lon, lat), r = new lw(new T(x, 20, zz), new T(0, -1, 0)), out = { x: +x.toFixed(3), z: +zz.toFixed(3), ground: +Z1(x, zz).toFixed(5), water: waterAt(x, zz) }; model.parent.children.slice(0, 4).forEach((o, i) => { if (o.isMesh) { const h = r.intersectObject(o, false)[0]; out['P' + i] = h ? +h.point.y.toFixed(5) : null; } }); return out; },
+    probe(lon, lat) { const [x, zz] = ug(lon, lat), r = new lw(new T(x, 20, zz), new T(0, -1, 0)), out = { x: +x.toFixed(3), z: +zz.toFixed(3), ground: +Z1(x, zz).toFixed(5), fuji: FUJI.h ? FUJI.h(x, zz) : null, water: waterAt(x, zz) }; model.parent.children.slice(0, 4).forEach((o, i) => { if (o.isMesh) { const h = r.intersectObject(o, false)[0]; out['P' + i] = h ? +h.point.y.toFixed(5) : null; } }); return out; },
     coastImage() { const C = COAST, c = document.createElement('canvas'); c.width = C.W; c.height = C.H; const g = c.getContext('2d'), im = g.createImageData(C.W, C.H); for (let i = 0; i < C.W * C.H; i++) { im.data[i * 4] = C.d[i * 2]; im.data[i * 4 + 1] = C.d[i * 2 + 1]; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); return c.toDataURL('image/png'); },
     // triangles by group in the frame last drawn (visible meshes; a mesh is named by itself or its nearest named parent,
     // else by its material's type and its size), with how much of each throws a shadow - for the audit

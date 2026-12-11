@@ -66,3 +66,4 @@ If you post pocket cities made with it, please credit Pocket City
 Shown inside 日本旅行地图 (a non-commercial trip map) by the trip map's stage (src/tokyo/stage.js), which stands in for the page script; the data and the renderer are as received.
 The sea uses the water normal map of three.js (examples/textures/waternormals.jpg, MIT, three.js authors); the ships are Kenney's Watercraft Pack and the cars Kenney's Car Kit (CC0 1.0, https://kenney.nl); the street lamps are Kenney's City Kit models as they come in
 Kenney's Starter Kit City Builder (MIT License, Copyright (c) 2025 Kenney; the models themselves CC0 1.0).
+Mount Fuji beside the town is raised from measured relief: SRTM 1 arc-second (NASA/USGS, public domain), the Fuji sample raster of github.com/bjlittle/geovista-data.
