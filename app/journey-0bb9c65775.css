@@ -389,6 +389,13 @@ body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkM
 .cover .travel-sound{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));color:#fffdf2;background:#153e422e}
 .travel-sound:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .game-title:has(dialog[open]) .travel-sound,.scenery-echo .travel-sound{visibility:hidden}
+/* the first screen's language key, beside the music key; under the sign-in and sign-up forms the map without an account and
+   the other language (2026-12-11: usable by someone who knows nothing of computers) */
+.travel-lang{display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;border:0;border-radius:999px;cursor:pointer;font:600 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans SC",system-ui,sans-serif}
+.cover .travel-lang{position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 54px);top:max(14px,env(safe-area-inset-top))}
+.game-title:has(dialog[open]) .travel-lang,.scenery-echo .travel-lang{visibility:hidden}
+.journey-gate .guestgo{display:block;width:calc(100% - 52px);margin:14px 26px 0}      /* (as wide as the form's own keys: the form is padded 26 px) */
+.journey-gate .lngline{margin-top:4px}
 
 /* the Japan map, kept in a frame of this page (app.js, mapFrame): fetched ahead unseen, shown over the app when Japan is
    tapped; once it covers the screen the app's own page under it is put away (its scenes stop) until the map's back key */
@@ -551,7 +558,7 @@ html.inmap-done #root,html.inmap-done .toast{display:none!important}
    C frosted ivory). Each key keeps its own shape (the rounded squares stay rounded squares, the pills stay pills).
    The second key: clean white with a hairline and a soft shadow; the main key: solid midnight blue with one fine
    highlight along its top; no blur, crisp on any background. The tab bar below stays glass. */
-:is(.btn,.cover .start,.travel-sound,.account-close,.bar-actions button,.bar-actions a,.replay){
+:is(.btn,.cover .start,.travel-sound,.travel-lang,.account-close,.bar-actions button,.bar-actions a,.replay){
   background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none;border:0!important;
   box-shadow:0 0 0 .5px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.06),0 6px 14px -8px rgba(0,0,0,.18)!important;
   color:#1d1d1f!important;font-weight:600;letter-spacing:-.01em;text-shadow:none;
@@ -559,8 +566,8 @@ html.inmap-done #root,html.inmap-done .toast{display:none!important}
 .btn,.bar-actions button,.bar-actions a,.replay{border-radius:12px!important}
 .btn.sm{border-radius:10px!important}
 .cover .start,.journey-gate .btn{border-radius:999px!important}
-@media (hover:hover){:is(.btn,.cover .start,.travel-sound,.account-close,.bar-actions button,.bar-actions a,.replay):not(.pri):not(.seal):hover{background:#f7f7f8!important;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.08),0 8px 18px -8px rgba(0,0,0,.22)!important}}
-:is(.btn,.cover .start,.travel-sound,.account-close,.bar-actions button,.bar-actions a,.replay):active:not([disabled]){transform:scale(.97)}
+@media (hover:hover){:is(.btn,.cover .start,.travel-sound,.travel-lang,.account-close,.bar-actions button,.bar-actions a,.replay):not(.pri):not(.seal):hover{background:#f7f7f8!important;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.08),0 8px 18px -8px rgba(0,0,0,.22)!important}}
+:is(.btn,.cover .start,.travel-sound,.travel-lang,.account-close,.bar-actions button,.bar-actions a,.replay):active:not([disabled]){transform:scale(.97)}
 /* the main action: solid midnight, one fine highlight along its top */
 :is(.btn.pri,.btn.seal),.journey-gate .btn.pri,.dashboard-island~div .btn.pri{
   background:linear-gradient(180deg,#1c4257,#0f2d3e)!important;color:#fff!important;
@@ -569,7 +576,7 @@ html.inmap-done #root,html.inmap-done .toast{display:none!important}
 .btn.danger{color:var(--g-red)!important}
 .btn[disabled]{opacity:.5}
 /* the keys that hold only an icon are round */
-.travel-sound,.account-close,.bar-actions .account-control{width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important}
+.travel-sound,.travel-lang,.account-close,.bar-actions .account-control{width:42px!important;height:42px!important;min-width:0!important;min-height:0!important;padding:0!important;border-radius:50%!important}
 .account-close{font-size:22px!important;line-height:1!important;right:12px!important;top:12px!important;width:34px!important;height:34px!important}
 .bar-actions{gap:10px}
 /* a switch of two or three (iOS's segmented control): a soft track, the chosen one raised white */

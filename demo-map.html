@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '2b4ff6e8bb', PAGE = 'map';
+  var BUILD = '5951976d7a', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -1219,6 +1219,12 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
   body.tokyo .attr{right:6px;bottom:calc(4px + var(--sa-b));padding:2px 7px;font-size:8.5px;max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
 </style>
+<style id="reach">
+/* (the small round keys take a finger anywhere within 44 px: an invisible ring round each, the keys look as before) */
+.quick button::before,.jback::before,.ctop button::before,.lx::before,.attri::before,#rback::before{content:'';position:absolute;inset:-4px;border-radius:999px}
+.jback,.lx,#rback,.ctop button{position:relative}      /* (.attri and .quick buttons are positioned already) */
+@media (max-width:700px){.quick button::before{inset:-3px}.jback::before{inset:-5px}.ctop button::before,.lx::before{inset:-7px}.attri::before{inset:-8px}}
+</style>
 <style id="jrnl">
 /* the journal (v15.16): been there and when, why, how it was, where it was found; the list's search; 待整理; export */
 .jrnl{display:grid;gap:8px;margin-top:14px}
@@ -2350,6 +2356,8 @@ scrim.onclick = () => toggleList(false);
 const card = $('#card'), cbody = $('#cbody'), addp = $('#addp');
 // ---------- hand-drawn place maps (Pocket City by April Zhu, non-commercial use; map data (c) OpenStreetMap contributors) ----------
 const PCS = ["arashiyama","chureito","dotonbori","fushimi","hirokawa","kiyomizu","nara","osakajo","sensoji","teamlab","tokyostation"];
+// (Stella 2026-12-11, of the hand-drawn town page over the map: "这种不要出现" - it no longer opens by itself after a place is
+// visited, and the card has no 小城 key. openPC stays for now; the pages under pc/ are no longer reached from the map)
 addEventListener('DOMContentLoaded', () => { const b = $('#pcback'); if (b) b.onclick = closePC; });
 let pcURL = null;
 async function pcSrc(id) {
@@ -2419,7 +2427,6 @@ function cardHTML(p) {
     <a class="act pri" href="https://www.google.com/maps/dir/?api=1&destination=${gdest(p)}&travelmode=transit" target="_blank" rel="noopener">${IC.dir}<span>路线</span></a>
     <a class="act" href="${esc(gmap(p))}" target="_blank" rel="noopener">${IC.map}<span>地图</span></a>
     ${site ? `<a class="act" href="${esc(site[1])}" target="_blank" rel="noopener">${IC.web}<span>${p.bk.lv !== 'none' ? '预约' : '官网'}</span></a>` : ''}
-    ${PCS.includes(p.id) ? `<button type="button" class="act" id="pcgo">${IC.town}<span>小城</span></button>` : ''}
     ${!TKY.on && staged(p) ? `<button type="button" class="act" id="tkgo">${IC.block}<span>街区</span></button>` : ''}
   </div>
   ${jrnlHTML(p)}
@@ -2503,7 +2510,6 @@ function visit(p) {
   m3.visit(p, () => {
     if (my !== visiting) return;
     select(p, false);
-    if (PCS.includes(p.id)) setTimeout(() => { if (my === visiting && sel === p) openPC(p, true); }, 250);
   });
 }
 function select(p, fly = true) {
@@ -2695,6 +2701,51 @@ async function osmSearch(q, signal) {
   await Promise.all(tasks);
   return out;
 }
+// simplified Chinese → the kanji Japan writes its place names in, for the characters that differ (and the traditional forms
+// OSM's Chinese names use): 金阁寺 → 金閣寺, 涩谷 → 渋谷, 一兰 → 一蘭. Used to search again and to judge which results carry the name.
+const JK = (() => { const m = {}; ('东東 阁閣 涩渋 澀渋 兰蘭 场場 岛島 馆館 园園 汤湯 铁鉄 鐵鉄 驿駅 驛駅 站駅 乐楽 樂楽 泽沢 澤沢 滨浜 濱浜 广広 廣広 关関 關関 桥橋 观観 觀観 厅庁 廳庁 '
+  + '门門 宫宮 风風 龙竜 龍竜 鸟鳥 鱼魚 鳗鰻 饭飯 书書 图図 圖図 发発 發発 县県 縣県 冈岡 钟鐘 银銀 华華 圣聖 稻稲 见見 贝貝 车車 电電 线線 叶葉 樱桜 櫻桜 岚嵐 仓倉 间間 淺浅 '
+  + '面麺 麵麺 荞蕎 麦麦 烧焼 燒焼 艺芸 藝芸 剧劇 户戸 传伝 傳伝 历歴 歷歴 点点 黑黒 黒黒 濑瀬 瀨瀬 栉櫛 汉漢 漢漢 节節 節節 处処 處処 号号 號号 横横 滝滝 泷滝 瀧滝 竞競 競競 '
+  + '马馬 马馬 鲁魯 庙廟 坛壇 壇壇 灯灯 燈灯 楼楼 樓楼 圆円 圓円 塔塔 宝宝 寶宝 实実 實実 写写 寫写 区区 區区 医医 醫医 会会 會会 国国 國国 学学 學学 气気 氣気 边辺 邊辺 亚亜 亞亜 恶悪 惡悪')
+  .split(' ').forEach(p => { const [a, b] = [...p]; if (a && b) m[a] = b; }); return m; })();
+const toKanji = q => [...String(q || '')].map(c => JK[c] || c).join('');
+const HANC = /[㐀-鿿]/;
+// does a result carry the name searched for? (half the name's characters in its names; for words in Latin letters, one word)
+function fits(q, x) {
+  const name = toKanji([x.n, x.ja].filter(Boolean).join(' ')).normalize('NFKC').toLowerCase();
+  const han = [...toKanji(q)].filter(c => HANC.test(c));
+  if (han.length) return han.filter(c => name.includes(c)).length >= Math.max(1, Math.ceil(han.length / 2));
+  const words = String(q).normalize('NFKC').toLowerCase().split(/[^a-z0-9\u3040-\u30ff]+/).filter(w => w.length >= 3);
+  return !words.length || words.some(w => name.includes(w));
+}
+// other ways to ask: a share's title without its tags and boasts ("【东京必吃】一兰拉面 涩谷店 汤头浓到哭" → "一兰拉面 涩谷店"), its
+// first words, the name in Japanese kanji
+function searchVariants(q) {
+  const base = q.replace(/[【\[（(「『][^】\]）)」』]{1,16}[】\]）)」』]/g, ' ').replace(/[#＃][^\s#＃]+/g, ' ').replace(/[|｜/／!！?？~～。，,、:：;；"“”'‘’…·•]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const words = base.split(' ').filter(w => [...w].length >= 2), two = words.slice(0, 2).join(' ');
+  const out = [];
+  if (words.length > 2) out.push(two);
+  if (two && toKanji(two) !== two) out.push(toKanji(two));
+  if (words.length > 1) out.push(words[0]);
+  if (base && base !== q) out.push(base);
+  if (!words.length || words.length === 1) { const k = toKanji(base || q); if (k !== q) out.push(k); }
+  return [...new Set(out)].filter(v => v && v !== q).slice(0, 3);
+}
+// the map's own search, asked again the other ways while the results carry none of the name (Nominatim: one request a
+// second at most, for the whole site); results that carry it come first
+async function osmSearchBest(q, signal) {
+  const tries = [q, ...searchVariants(q)]; let first = null;
+  for (let i = 0; i < tries.length; i++) {
+    if (i && navigator.onLine === false) break;      // (offline: asking again the other ways would only make one wait)
+    if (i) await new Promise(r => setTimeout(r, 1100));
+    if (signal && signal.aborted) throw Object.assign(new Error('cancelled'), { code: 'cancelled' });
+    const list = await osmSearch(tries[i], signal);
+    if (list.length && !first) first = list;
+    const good = list.filter(x => fits(q, x) || fits(tries[i], x));
+    if (good.length) return [...good, ...list.filter(x => !good.includes(x))];
+  }
+  return first || [];
+}
 async function claudeSearch(q, g, signal) {
   const prompt = `你是日本旅行地点查询助手。根据用户输入，找出日本境内对应的真实地点（店铺、景点、酒店等）。
 用户输入：「${q.slice(0, 300)}」${g ? `\n用户给的 Google 地图坐标（准确）：${g.lat}, ${g.lon}${g.name ? '，名称：' + g.name : ''}` : ''}
@@ -2735,7 +2786,7 @@ $('#sform').onsubmit = async e => {
   let list = [], msg = '';
   try {
     if (sampleFn) list = await claudeSearch(q, g, signal);
-    else if (!g || g.name) list = await osmSearch(g && g.name ? g.name : q, signal);
+    else if (!g || g.name) list = await osmSearchBest(g && g.name ? g.name : q, signal);
   } catch (err) {
     if (err && err.code === 'cancelled' || signal.aborted) { sres.innerHTML = ''; return; }
     msg = ERR[err && err.code] || '这次没找到，可以再试一次或换个说法。';
@@ -3427,6 +3478,8 @@ window.__tripMap.j = { ALL: () => ALL, USER: () => USER, BEEN: () => BEEN, NOTE:
   setBeen, setNote, addSource, addCapture, pull, flush, exportCSV, exportJSON, placeCapture, visit, setSheet };
 setInterval(() => { if (view === '3d' && m3) $('#oki').hidden = m3.inView(26.4, 127.9); }, 900);
 
+// (opened without an account - "先不注册，直接打开地图" - the back key leads to the app's first screen, not its sign-in)
+if (!ACC.on) { let signed = false; try { signed = !!localStorage.getItem('jtm-auth'); } catch (e) { } if (!signed) $('#jback').href = './#/title'; }
 // ---------- boot ----------
 rebuild(); tick(); setInterval(tick, 15000); startRemote();
 if (has3D) setView('3d', false);
