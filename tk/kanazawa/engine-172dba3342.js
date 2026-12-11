@@ -5811,10 +5811,12 @@ vSw=sw;`),e.fragmentShader=`varying float vSw;
     TRIP = (list || []).filter(p => isFinite(p.lat) && isFinite(p.lon)).map(p => { const [x, zz] = vg(p.lon, p.lat), off = !onLand(x, zz); return Object.assign({}, p, { x, z: zz, h: (off ? SEA_Y : ZB(x, zz)) + 9e-4, trip: true, off }); });
     dirty = true;
   }
-  function fitTrip(instant, ms) {
+  // (off: [x, y] pixels from the middle of the view to where the places should stand - clear of a list over the map's foot
+  // or at its side, which leaves them that much less of it)
+  function fitTrip(instant, ms, off) {
     const ps = TRIP.filter(p => (CITY.mainLat == null || p.lat > CITY.mainLat) && !p.off); if (!ps.length) return fly('overview', instant);
-    const xs = ps.map(p => p.x), zs = ps.map(p => p.z), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...zs) - Math.min(...zs), asp = stage.clientWidth / Math.max(1, stage.clientHeight);
-    return fly({ id: 'trip', name: '', lon: lonOf((Math.max(...xs) + Math.min(...xs)) / 2), lat: latOf((Math.max(...zs) + Math.min(...zs)) / 2 - h * .04), span: clamp(Math.max(w, h * .62 * asp) * (narrow() ? 1.5 : 1.42) + 2.4, 3.9, 70), ms }, instant);
+    const o = off || [0, 0], xs = ps.map(p => p.x), zs = ps.map(p => p.z), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...zs) - Math.min(...zs), asp = Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) / Math.max(1, stage.clientHeight - 2 * Math.abs(o[1]));
+    return fly({ id: 'trip', name: '', lon: lonOf((Math.max(...xs) + Math.min(...xs)) / 2), lat: latOf((Math.max(...zs) + Math.min(...zs)) / 2 - h * .04), span: clamp(Math.max(w, h * .62 * asp) * (narrow() ? 1.5 : 1.42) * stage.clientWidth / Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) + 2.4, 3.9, 70), ms, off: o }, instant);
   }
   function pick(p) {
     if (!p) return;
@@ -6292,7 +6294,7 @@ vSw=sw;`),e.fragmentShader=`varying float vSw;
   const queue = [];
   function handle(m) {
     switch (m.t) {
-      case 'go': if (m.fit) fitTrip(m.instant, m.ms); else if (m.id && PLACES.has(m.id)) fly(m.id, m.instant); else {
+      case 'go': if (m.fit) fitTrip(m.instant, m.ms, m.off); else if (m.id && PLACES.has(m.id)) fly(m.id, m.instant); else {
         // (a place off the model's land - an airport in Chiba, say - is shown with the way to it from the middle of Tokyo)
         let lon = m.lon, lat = m.lat, sp = m.span; const [x, zz] = vg(lon, lat);
         if (isFinite(x) && !onLand(x, zz)) { const [cx, cz] = vg(CITY.center[0], CITY.center[1]), d = Math.hypot(x - cx, zz - cz); if (d > 6) { lon = lonOf((x * 2 + cx) / 3); lat = latOf((zz * 2 + cz) / 3); sp = clamp(d * 1.15, 12, 120); } }
@@ -6313,6 +6315,9 @@ vSw=sw;`),e.fragmentShader=`varying float vSw;
     if (ready) handle(m); else queue.push(m);
   });
   window.__sandbox = { fly, zoomBy, north, setTrip, fitTrip, applyLight: L => applyLight(L), span: () => span(), stats: () => model.detail.stats, handle, places: PLACES,
+    // (is this spot on the table's own land? tools/board-land.mjs asks it over a grid, so the trip map knows which places
+    // this table can show where they are - the rest stay on the islands)
+    land(lon, lat) { const [x, zz] = vg(lon, lat); return onLand(x, zz); },
     // (for looking into the model while it is being made)
     showKit(names, wide) { const T = controls.target, g = new TB; names.forEach((n, i) => { const geo = kitGeometry(n, { wide: wide || 2 }); if (!geo) return; const m = new uB(geo, Ni().untextured); m.position.set(T.x + (i - (names.length - 1) / 2) * .004, ZB(T.x, T.z) + .0008, T.z); m.scale.setScalar(.001); m.castShadow = true; g.add(m); }); const ar = new uB(new lg(.0006, .0006, .003), new uw({ color: 0xff0000 })); ar.position.set(T.x - (names.length + 1) / 2 * .004, ZB(T.x, T.z) + .001, T.z + .0015); g.add(ar); scene.add(g); dirty = true; return Object.keys(KIT || {}).length; },
     cam() { return { d: +camera.position.distanceTo(controls.target).toFixed(3), near: +camera.near.toFixed(3), far: +camera.far.toFixed(3), span: +span().toFixed(4), y: +controls.target.y.toFixed(4) }; },

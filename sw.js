@@ -1,12 +1,13 @@
 // The phone keeps the map's heavy files itself (Cache Storage), so a second opening reads them from the phone instead of
 // the network: the island model (vendor/island-<fingerprint>.bin), the 3D engine and the other scripts (vendor/x.js?v=<..>),
-// the app's own script and style (app/app-<..>.js), the street sand-tables' engines (tk/<city>/engine-<..>.js).
+// the app's own script and style (app/app-<..>.js), the street sand-tables' engines (tokyo/engine-<..>.js - left out until
+// v15.12, the biggest of them - and tk/<city>/engine-<..>.js).
 // Only files whose names carry their content's fingerprint are kept: such a file never changes, so a kept copy is always
 // right, and a new build asks for new names. Pages, version.json, the sand-tables' cells and everything else go to the
 // network as before (the pages' own updater, src/updater.js, stays in charge of updates). One copy per file: when a new
 // fingerprint of a file is kept, the old one is dropped. build.js copies this file to the site's top (scope: the site).
 const CACHE = 'jtm-files-1';
-const FIXED = /\/(?:vendor|app|tk\/[a-z]+)\/[^/?]+(?:-[0-9a-f]{10}\.[a-z0-9]+|\?v=[0-9a-f]{6,})$/;
+const FIXED = /\/(?:vendor|app|tokyo|tk\/[a-z]+)\/[^/?]+(?:-[0-9a-f]{10}\.[a-z0-9]+|\?v=[0-9a-f]{6,})$/;
 const family = u => new URL(u).pathname.replace(/-[0-9a-f]{10}(\.[a-z0-9]+)$/, '$1');
 const fixed = u => { const x = new URL(u, self.registration.scope); return x.origin === self.location.origin && FIXED.test(x.pathname + x.search) ? x : null; };
 

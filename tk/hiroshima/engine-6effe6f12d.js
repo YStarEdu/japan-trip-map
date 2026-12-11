@@ -5811,10 +5811,12 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     TRIP = (list || []).filter(p => isFinite(p.lat) && isFinite(p.lon)).map(p => { const [x, zz] = oQ(p.lon, p.lat), off = !onLand(x, zz); return Object.assign({}, p, { x, z: zz, h: (off ? SEA_Y : bB(x, zz)) + 9e-4, trip: true, off }); });
     dirty = true;
   }
-  function fitTrip(instant, ms) {
+  // (off: [x, y] pixels from the middle of the view to where the places should stand - clear of a list over the map's foot
+  // or at its side, which leaves them that much less of it)
+  function fitTrip(instant, ms, off) {
     const ps = TRIP.filter(p => (CITY.mainLat == null || p.lat > CITY.mainLat) && !p.off); if (!ps.length) return fly('overview', instant);
-    const xs = ps.map(p => p.x), zs = ps.map(p => p.z), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...zs) - Math.min(...zs), asp = stage.clientWidth / Math.max(1, stage.clientHeight);
-    return fly({ id: 'trip', name: '', lon: lonOf((Math.max(...xs) + Math.min(...xs)) / 2), lat: latOf((Math.max(...zs) + Math.min(...zs)) / 2 - h * .04), span: clamp(Math.max(w, h * .62 * asp) * (narrow() ? 1.5 : 1.42) + 2.4, 3.9, 70), ms }, instant);
+    const o = off || [0, 0], xs = ps.map(p => p.x), zs = ps.map(p => p.z), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...zs) - Math.min(...zs), asp = Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) / Math.max(1, stage.clientHeight - 2 * Math.abs(o[1]));
+    return fly({ id: 'trip', name: '', lon: lonOf((Math.max(...xs) + Math.min(...xs)) / 2), lat: latOf((Math.max(...zs) + Math.min(...zs)) / 2 - h * .04), span: clamp(Math.max(w, h * .62 * asp) * (narrow() ? 1.5 : 1.42) * stage.clientWidth / Math.max(1, stage.clientWidth - 2 * Math.abs(o[0])) + 2.4, 3.9, 70), ms, off: o }, instant);
   }
   function pick(p) {
     if (!p) return;
@@ -6292,7 +6294,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   const queue = [];
   function handle($s_m_42) {
     switch ($s_m_42.t) {
-      case 'go': if ($s_m_42.fit) fitTrip($s_m_42.instant, $s_m_42.ms); else if ($s_m_42.id && PLACES.has($s_m_42.id)) fly($s_m_42.id, $s_m_42.instant); else {
+      case 'go': if ($s_m_42.fit) fitTrip($s_m_42.instant, $s_m_42.ms, $s_m_42.off); else if ($s_m_42.id && PLACES.has($s_m_42.id)) fly($s_m_42.id, $s_m_42.instant); else {
         // (a place off the model's land - an airport in Chiba, say - is shown with the way to it from the middle of Tokyo)
         let lon = $s_m_42.lon, lat = $s_m_42.lat, sp = $s_m_42.span; const [x, zz] = oQ(lon, lat);
         if (isFinite(x) && !onLand(x, zz)) { const [cx, cz] = oQ(CITY.center[0], CITY.center[1]), d = Math.hypot(x - cx, zz - cz); if (d > 6) { lon = lonOf((x * 2 + cx) / 3); lat = latOf((zz * 2 + cz) / 3); sp = clamp(d * 1.15, 12, 120); } }
@@ -6313,6 +6315,9 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     if (ready) handle($s_m_43); else queue.push($s_m_43);
   });
   window.__sandbox = { fly, zoomBy, north, setTrip, fitTrip, applyLight: L => applyLight(L), span: () => span(), stats: () => model.detail.stats, handle, places: PLACES,
+    // (is this spot on the table's own land? tools/board-land.mjs asks it over a grid, so the trip map knows which places
+    // this table can show where they are - the rest stay on the islands)
+    land(lon, lat) { const [x, zz] = oQ(lon, lat); return onLand(x, zz); },
     // (for looking into the model while it is being made)
     showKit(names, wide) { const T = controls.target, g = new yB; names.forEach((n, i) => { const geo = kitGeometry(n, { wide: wide || 2 }); if (!geo) return; const $s_m_44 = new UB(geo, xE().untextured); $s_m_44.position.set(T.x + (i - (names.length - 1) / 2) * .004, bB(T.x, T.z) + .0008, T.z); $s_m_44.scale.setScalar(.001); $s_m_44.castShadow = true; g.add($s_m_44); }); const ar = new UB(new FQ(.0006, .0006, .003), new Ug({ color: 0xff0000 })); ar.position.set(T.x - (names.length + 1) / 2 * .004, bB(T.x, T.z) + .001, T.z + .0015); g.add(ar); scene.add(g); dirty = true; return Object.keys(KIT || {}).length; },
     cam() { return { d: +camera.position.distanceTo(controls.target).toFixed(3), near: +camera.near.toFixed(3), far: +camera.far.toFixed(3), span: +span().toFixed(4), y: +controls.target.y.toFixed(4) }; },

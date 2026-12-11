@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'c80e687abc', PAGE = 'app';
+  var BUILD = '58ccd83dfb', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -142,7 +142,7 @@ var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location
   if (!old()) addEventListener('hashchange', function (e) { if (old()) e.stopImmediatePropagation(); }); })();
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f2eee6">
+<meta name="theme-color" content="#f8f5eb">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>My Journey</title>
@@ -704,12 +704,15 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
   opening.querySelector('circle').before(dawn);
   opening.dataset.started=String(performance.now());
   document.body.append(opening);
+  // (under the opening, the page's own ground is the opening's paper too: an edge the opening does not reach - an iPhone's
+  // band at the foot - is the same colour, not a light or dark strip that comes and goes; the app's colour is the same)
+  document.documentElement.style.backgroundColor='#f8f5eb';
   const portrait=matchMedia('(max-aspect-ratio: 4/5)').matches;
   const hint=document.createElement('link');hint.rel='preload';hint.as='image';
   hint.href='app/valley/b-'+(portrait?'tall':'wide')+'.webp';document.head.append(hint);
 }
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app/app-0135a75c24.js" defer></script>
+<script src="app/app-f306f8ee3a.js" defer></script>
 </body>
 </html>
