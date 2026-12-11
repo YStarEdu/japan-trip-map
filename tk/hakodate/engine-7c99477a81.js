@@ -4343,7 +4343,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   }
   // Mount Fuji beside 富士河口湖's town (fujiSetup, below): its ground where the town's own land ends. A place stands on the
   // table where either is; its height is the town's ground on the town, the mountain's on the mountain.
-  const FUJI = { h: null, mesh: null, wall: null, lake: null };
+  const FUJI = { h: null, mesh: null, core: null, wall: null, lake: null };
   const landAt = (x, zz) => onLand(x, zz) || !!(FUJI.h && FUJI.h(x, zz) != null);
   const groundY = (x, zz) => { if (FUJI.h && !onLand(x, zz)) { const h = FUJI.h(x, zz); if (h != null) return h; } return TB(x, zz); };
   // Is this spot under water? The model's own lakes, ponds, moats and rivers (its inland-water shapes, holes and islands
@@ -4949,42 +4949,57 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   // 2026-12-10). It is raised here from the measured relief, at the table's own height scale (the table's ground is 0.152
   // + 1.322 a kilometre of height: measured against the same relief over the town), out to CITY.fuji.r km round the
   // summit, and over the rest of the town's box (Fujiyoshida beside it: past the measured raster, the table's own ground).
-  // Where the town's own land is, the table draws it and the mountain's ground lies a little under it - but high up, where
-  // the cone stands taller than the town's ground, the mountain lies over the town's strip and upper woods.
+  // Where the town's own land is, the table draws it and the mountain's ground lies a little under it. The cone itself has a
+  // finer mesh (50 m) for its ridges, gullies and crater.
   // Bare ground painted by height: woods, the dark belt of conifers, red-brown scoria, the snow cap; its lake (Yamanaka)
   // takes the water's material; round its rim the table's cliff down to the sea.
   function fujiSetup() {
     const F = CITY.fuji; if (!F) return;
-    const NX = F.nx, NY = F.ny, q = Uint8Array.from(atob(F.q), c => c.charCodeAt(0)), wb = Uint8Array.from(atob(F.w), c => c.charCodeAt(0)), wat = k => (wb[k >> 3] >> (7 - (k & 7))) & 1;
+    // (heights to the metre, row by row: the first whole in two bytes, then each the step from the one before in a signed
+    // byte, -128 meaning the height follows whole - tools/fuji-board.py)
+    const unpack = (b64, w, h) => { const b = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), out = new Float32Array(w * h);
+      for (let j = 0, o = 0; j < h; j++) { let v = b[o] | b[o + 1] << 8; o += 2; out[j * w] = v; for (let i = 1; i < w; i++) { const d = b[o++]; if (d === 128) { v = b[o] | b[o + 1] << 8; o += 2; } else v += d > 127 ? d - 256 : d; out[j * w + i] = v; } }
+      return out; };
+    const NX = F.nx, NY = F.ny, HM = unpack(F.h, NX, NY), wb = Uint8Array.from(atob(F.w), c => c.charCodeAt(0)), wat = k => (wb[k >> 3] >> (7 - (k & 7))) & 1;
     const Y0 = .1523, YK = 1.322, LOW = .03, kmE = 111.32 * Math.cos(F.c[0] * Math.PI / 180);
     const lonAt = i => F.g[1] + (F.g[3] - F.g[1]) * i / (NX - 1), latAt = j => F.g[2] - (F.g[2] - F.g[0]) * j / (NY - 1);
     const inBox = (la, lo) => la >= F.box[0] && la <= F.box[2] && lo >= F.box[1] && lo <= F.box[3];
-    const inC = (la, lo) => Math.hypot((lo - F.c[1]) * kmE, (la - F.c[0]) * 111.32) <= F.r;
+    const inC = (la, lo) => Math.hypot((lo - F.c[1]) * kmE, (la - F.c[0]) * 111.32) <= F.r, nearTop = (la, lo) => Math.hypot((lo - F.c[1]) * kmE, (la - F.c[0]) * 111.32) < 7.5;
     // each sample: its height on the table, its elevation (measured; past the raster, inside the town's box, the table's own
     // ground), and whether it is the town's land the table shows (low on the mountain) or the mountain lies over it (high up:
     // the town's strip up to the summit and its upper woods - the cone there stands taller than the town's own ground)
     const Y = new Float32Array(NX * NY), E = new Float32Array(NX * NY), P = new Float32Array(NX * NY * 3), OK = new Uint8Array(NX * NY), SHOW = new Uint8Array(NX * NY);
     for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
       const k = j * NX + i, la = latAt(j), lo = lonAt(i), [x, zz] = ig(lo, la), town = onLand(x, zz);
-      let e = q[k] ? F.e0 + (q[k] - 1) * F.st : NaN;
+      let e = HM[k] || NaN;
       if (!(e > 0) && inBox(la, lo)) e = (TB(x, zz) - Y0) / YK * 1000;
       if (!(e > 0)) { P[k * 3] = x; P[k * 3 + 2] = zz; continue; }
-      // (the cone stands taller than measured - by two thirds above 2,000 m, eased in - as a sand-table's mountain does: seen
-      // from the side, as from the lakes, it reads as Fuji; lower down it keeps the measured height that meets the town's)
-      const up = e > 2000 ? (e - 2000) * .65 * smooth(2000, 2600, e) : 0;
-      let $s_y_11 = Y0 + YK * (e + up) / 1000 - LOW;
-      if (town) { if (e < 1950) { $s_y_11 = Math.min($s_y_11, TB(x, zz) - LOW * 2); SHOW[k] = 1; } else $s_y_11 = Math.max($s_y_11, TB(x, zz) + .04); }
+      // (true to the measure, at the table's own height scale like everything on it - the town, the lakes: Stella asked for
+      // the real mountain, 2026-12-11)
+      let $s_y_11 = Y0 + YK * e / 1000 - LOW;
+      // (the town's land reaches up the north flank in a strip: low down the table shows it, from 1,950 m - and anywhere
+      // within 7.5 km of the summit - the mountain lies over it: a lone patch of the table's own ground at about 1,750 m,
+      // 5 km from the top, had stood out on the mountain as a pale square)
+      if (town) { if (e < 1950 && !nearTop(la, lo)) { $s_y_11 = Math.min($s_y_11, TB(x, zz) - LOW * 2); SHOW[k] = 1; } else $s_y_11 = Math.max($s_y_11, TB(x, zz) + .04); }
       OK[k] = 1; E[k] = e; Y[k] = $s_y_11; P[k * 3] = x; P[k * 3 + 1] = $s_y_11; P[k * 3 + 2] = zz;
     }
+    // how hollow each sample lies: metres under the mean of its four neighbours (+ in a gully or valley, - on a ridge) - the
+    // snow lies longer in the gullies and the woods are darker in them, ridges stand out bare and lighter
+    const CV = new Float32Array(NX * NY);
+    for (let j = 1; j < NY - 1; j++) for (let i = 1; i < NX - 1; i++) { const k = j * NX + i; if (OK[k] && OK[k - 1] && OK[k + 1] && OK[k - NX] && OK[k + NX]) CV[k] = Math.max(-60, Math.min(60, (E[k - 1] + E[k + 1] + E[k - NX] + E[k + NX]) / 4 - E[k])); }
     // a cell of the mountain's ground: its four samples have ground, it lies in the round or in the town's box; the town's
     // own land is left to the table where all four are the town's shown land
     const foot = (i, j) => i >= 0 && j >= 0 && i < NX - 1 && j < NY - 1 && OK[j * NX + i] && OK[j * NX + i + 1] && OK[(j + 1) * NX + i] && OK[(j + 1) * NX + i + 1]
       && (inC(latAt(j + .5), lonAt(i + .5)) || inBox(latAt(j + .5), lonAt(i + .5)));
     const townCell = (i, j) => SHOW[j * NX + i] && SHOW[j * NX + i + 1] && SHOW[(j + 1) * NX + i] && SHOW[(j + 1) * NX + i + 1];
     const cellOk = (i, j) => foot(i, j) && !townCell(i, j);
+    // the cone up close (CITY.fuji.core): a block of these cells about the summit, each cut 3 x 3 - 50 m - from the measured
+    // relief to the metre (packed as steps of a byte); its edge follows the coarse cells' edges exactly, so they meet seamlessly
+    const CO = F.core, CI0 = CO ? CO.i0 : -1, CJ0 = CO ? CO.j0 : -1, CN = CO ? CO.n : 0, SUB = CO ? CO.sub : 1;
+    const inCore = (i, j) => CO && i >= CI0 && j >= CJ0 && i < CI0 + CN && j < CJ0 + CN;
     const idx = [], lakeP = [], wallP = [], wallC = [];
     for (let j = 0; j < NY - 1; j++) for (let i = 0; i < NX - 1; i++) {
-      if (!cellOk(i, j)) continue;
+      if (!cellOk(i, j) || inCore(i, j)) continue;
       const a = j * NX + i, b2 = a + 1, c = a + NX, d = c + 1;
       idx.push(a, c, d, a, d, b2);
       if (wat(a) && wat(b2) && wat(c) && wat(d)) for (const v of [a, c, d, a, d, b2]) lakeP.push(P[v * 3], P[v * 3 + 1] + LOW + 2e-3, P[v * 3 + 2]);
@@ -4994,41 +5009,106 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
         for (const [v, top] of [[v0, 1], [v1, 1], [v1, 0], [v0, 1], [v1, 0], [v0, 0]]) { wallP.push(P[v * 3], top ? P[v * 3 + 1] : SEA_Y - .01, P[v * 3 + 2]); const t = top ? 1 : .78; wallC.push(.74 * t, .6 * t, .53 * t); }
       }
     }
-    const g = new hB; g.setAttribute('position', new ZA(P, 3)); g.setAttribute('aE', new ZA(E, 1)); g.setIndex(new KB(new Uint32Array(idx), 1)); g.computeVertexNormals(); g.computeBoundingSphere();
-    // (its colours are worked out where each pixel is, not at the samples 150 m apart: woods mottled in two greens, the dark
-    // belt of conifers, red-brown scoria, snow from about 2,800 m down its gullies - crisp close up as from afar)
+    const g = new hB; g.setAttribute('position', new ZA(P, 3)); g.setAttribute('aE', new ZA(E, 1)); g.setAttribute('aC', new ZA(CV, 1)); g.setIndex(new KB(new Uint32Array(idx), 1)); g.computeVertexNormals(); g.computeBoundingSphere();
+    let gc = null, CY = null, CNV = 0, CSHOW = null;
+    if (CO) {
+      CNV = CN * SUB + 1; const CE = unpack(CO.h, CNV, CNV), CP = new Float32Array(CNV * CNV * 3); CY = new Float32Array(CNV * CNV); CSHOW = new Uint8Array(CNV * CNV);
+      const edge = (ci, cj) => { // (on the block's rim: the coarse edge's own straight line between its two samples)
+        const oi = CI0 + ci / SUB, oj = CJ0 + cj / SUB, i = Math.floor(oi), j = Math.floor(oj), fu = oi - i, fv = oj - j;
+        const at = (a, b) => Y[Math.min(NY - 1, b) * NX + Math.min(NX - 1, a)];
+        return fu > 0 ? at(i, j) * (1 - fu) + at(i + 1, j) * fu : fv > 0 ? at(i, j) * (1 - fv) + at(i, j + 1) * fv : at(i, j); };
+      const bil = (A, oi, oj) => { const i = Math.min(NX - 2, Math.floor(oi)), j = Math.min(NY - 2, Math.floor(oj)), u = oi - i, v = oj - j, k = j * NX + i;
+        return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + NX] * (1 - u) + A[k + NX + 1] * u) * v; };
+      const CC = new Float32Array(CNV * CNV), CEa = new Float32Array(CNV * CNV), hol = (k, r) => (CE[k - r] + CE[k + r] + CE[k - r * CNV] + CE[k + r * CNV]) / 4 - CE[k];
+      for (let cj = 0; cj < CNV; cj++) for (let ci = 0; ci < CNV; ci++) {
+        const k = cj * CNV + ci, la = latAt(CJ0 + cj / SUB), lo = lonAt(CI0 + ci / SUB), [x, zz] = ig(lo, la), e = CE[k], rim = ci === 0 || cj === 0 || ci === CNV - 1 || cj === CNV - 1;
+        let $s_y_12 = rim ? edge(ci, cj) : Y0 + YK * e / 1000 - LOW;
+        if (!rim && onLand(x, zz)) { if (e < 1950 && !nearTop(la, lo)) { $s_y_12 = Math.min($s_y_12, TB(x, zz) - LOW * 2); CSHOW[k] = 1; } else $s_y_12 = Math.max($s_y_12, TB(x, zz) + .04); }
+        CY[k] = $s_y_12; CP[k * 3] = x; CP[k * 3 + 1] = $s_y_12; CP[k * 3 + 2] = zz;
+        // (colour's own measures: within a few samples of the rim they ease into the outer grid's, so its colours meet the
+        // outer mesh's without a seam)
+        const m = Math.min(ci, cj, CNV - 1 - ci, CNV - 1 - cj), wgt = Math.min(1, m / 9), oi = CI0 + ci / SUB, oj = CJ0 + cj / SUB;
+        const fine = m >= 3 ? Math.max(-60, Math.min(60, hol(k, 3) + .8 * hol(k, 1))) : 0;
+        CC[k] = bil(CV, oi, oj) * (1 - wgt) + fine * wgt; CEa[k] = bil(E, oi, oj) * (1 - wgt) + e * wgt;
+      }
+      const ci2 = [];
+      for (let cj = 0; cj < CNV - 1; cj++) for (let ci = 0; ci < CNV - 1; ci++) {
+        const a = cj * CNV + ci, b2 = a + 1, c = a + CNV, d = c + 1;
+        if (CSHOW[a] && CSHOW[b2] && CSHOW[c] && CSHOW[d]) continue;                 // (the town's own land: the table draws it)
+        ci2.push(a, c, d, a, d, b2);
+      }
+      gc = new hB; gc.setAttribute('position', new ZA(CP, 3)); gc.setAttribute('aE', new ZA(CEa, 1)); gc.setAttribute('aC', new ZA(CC, 1)); gc.setIndex(new KB(new Uint32Array(ci2), 1)); gc.computeVertexNormals(); gc.computeBoundingSphere();
+    }
+    // its colours are worked out where each pixel is, from the measured height and how hollow the ground lies there (the
+    // samples' own, eased between them): mottled broadleaf woods low down, dark subalpine conifers above, a ragged treeline
+    // with fingers up the gullies, a band of larch scrub, then bare red-brown scoria going grey toward the top - and snow from
+    // about 2,700 m, reaching far down the gullies and leaving the ridges bare in streaks that run from the summit, as on
+    // the real mountain in spring; the crater's walls and cliffs too steep for it to stay
+    const [FCX, FCZ] = ig(F.c[1], F.c[0]), f3 = v => v.toFixed(4);
     const mat = new Pg({ color: 0xffffff });
     mat.onBeforeCompile = sh => {
-      sh.vertexShader = 'attribute float aE; varying float vFjE; varying vec3 vFjW;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vFjE = aE; vFjW = (modelMatrix * vec4(transformed, 1.)).xyz;');
-      sh.fragmentShader = `varying float vFjE; varying vec3 vFjW;
+      sh.vertexShader = 'attribute float aE; attribute float aC; varying float vFjE; varying float vFjC; varying vec3 vFjW; varying vec3 vFjN;\n' + sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n vFjE = aE; vFjC = aC; vFjW = (modelMatrix * vec4(transformed, 1.)).xyz; vFjN = mat3(modelMatrix) * objectNormal;');
+      sh.fragmentShader = `varying float vFjE; varying float vFjC; varying vec3 vFjW; varying vec3 vFjN;
         float fjH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float fjN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(fjH(i), fjH(i + vec2(1., 0.)), f.x), mix(fjH(i + vec2(0., 1.)), fjH(i + vec2(1., 1.)), f.x), f.y); }
+        float fjCrown(vec2 p) { vec2 i = floor(p), f = fract(p); float d = 1.;
+          for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)), o = vec2(fjH(i + g), fjH(i + g + 19.7)); vec2 r = g + o * .8 + .1 - f; d = min(d, dot(r, r)); }
+          return 1. - clamp(d * 1.8, 0., 1.); }
         ` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float fjWood = 0.;
         { vec2 p = vFjW.xz; float n1 = fjN(p * 1.7), n2 = fjN(p * 6.3 + 7.1), n3 = fjN(p * 23. + 3.3), n4 = fjN(p * 70. + 9.7), nz = n1 * .5 + n2 * .28 + n3 * .14 + n4 * .08 - .5;
-          vec3 nW = normalize(cross(dFdx(vFjW), dFdy(vFjW))); float steep = smoothstep(.93, .7, abs(nW.y)), e = vFjE;
-          float dark = smoothstep(1150., 1950., e + nz * 520.), scoria = smoothstep(2250., 2600., e + nz * 380.), snow = smoothstep(-25., 25., e - 2820. + nz * 520. + (n4 - .5) * 90.);
-          vec3 wood = mix(vec3(.2, .36, .12), vec3(.3, .47, .17), smoothstep(.3, .7, n2 * .6 + n4 * .4)), conifer = mix(vec3(.1, .22, .1), vec3(.16, .3, .13), n3);
-          vec3 rock = mix(vec3(.42, .26, .21), vec3(.55, .37, .29), n3 * .6 + n4 * .4), col = mix(wood, conifer, dark);
-          col = mix(col, rock, max(scoria, steep * .5 * (1. - dark * .5)));
-          diffuseColor.rgb = mix(col, mix(vec3(.97, .975, .99), vec3(.82, .86, .93), steep * .6), snow); }`);
+          float up = abs(normalize(vFjN).y), e = vFjE, c = vFjC;
+          float wall = smoothstep(.36, .58, 1. - up);                                     // (steeper than about 50 degrees as drawn)
+          vec2 rel = p - vec2(${f3(FCX)}, ${f3(FCZ)}); float R = length(rel); vec2 dir = rel / max(R, 1e-3);
+          float s1 = fjN(dir * 24. + vec2(R * .45, -R * .35)), s2 = fjN(dir * 61. + vec2(-R * .8, R * .65) + 5.), streak = (s1 * .6 + s2 * .4 - .5) * smoothstep(8., 2.5, R), nzs = n1 * .62 + n2 * .38 - .5;
+          float crown = fjN(p * 38. + 1.3) * .55 + fjN(p * 110. + 4.1) * .45;
+          vec3 broad = mix(vec3(.09, .17, .06), vec3(.18, .27, .1), smoothstep(.2, .8, n2 * .45 + crown * .55));
+          vec3 conif = mix(vec3(.05, .12, .065), vec3(.11, .19, .09), smoothstep(.15, .85, crown));
+          vec3 woods = mix(broad, conif, smoothstep(1450., 1900., e + nz * 300.)) * (1. - clamp(c * .012, -.22, .3));
+          float tl = 2380. + nz * 260. + c * 7. + streak * 160.;
+          vec3 scrub = mix(vec3(.22, .22, .12), vec3(.3, .27, .16), crown);
+          vec3 scor = mix(vec3(.33, .21, .17), vec3(.25, .205, .195), smoothstep(2700., 3500., e)) * (.84 + .32 * (s1 * .5 + n3 * .5)) * (1. - clamp(c * .016, -.3, .38));
+          fjWood = 1. - smoothstep(tl - 40., tl + 120., e);
+          vec3 col = mix(woods, scrub, smoothstep(tl - 70., tl + 10., e));
+          col = mix(col, scor, smoothstep(tl + 40., tl + 230., e));
+          col = mix(col, scor * .88, wall * .6 * smoothstep(tl - 200., tl, e));
+          float sl = 2700. + nzs * 240. - c * 24. - streak * 300.;
+          float snow = smoothstep(sl - 45., sl + 45., e) * (1. - wall * .8);
+          snow = max(snow, smoothstep(3150., 3380., e + nzs * 120.) * (1. - wall * .65));
+          vec3 snowC = mix(vec3(.9, .92, .955), vec3(.76, .81, .9), clamp(c * .025, 0., .7) + wall * .25);
+          diffuseColor.rgb = mix(col, snowC, snow); fjWood *= 1. - snow; }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        { float fw = length(fwidth(vFjW.xz)), kSt = smoothstep(.05, .014, fw) * fjWood, kCr = smoothstep(.011, .0035, fw) * fjWood;
+          if (kSt + kCr > .001) {
+            float h = (fjCrown(vFjW.xz * 14. + 3.1) * .02 * kSt + fjCrown(vFjW.xz * 48.) * .009 * kCr);
+            vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx);
+            float det = dot(sx, r1) * faceDirection; vec2 dH = vec2(dFdx(h), dFdy(h));
+            normal = normalize(abs(det) * normal - sign(det) * (dH.x * r1 + dH.y * r2)); } }`);
     };
-    mat.customProgramCacheKey = () => 'tk-fuji-1';
+    mat.customProgramCacheKey = () => 'tk-fuji-4';
     FUJI.mesh = new UB(g, mat); FUJI.mesh.castShadow = FUJI.mesh.receiveShadow = true; scene.add(FUJI.mesh);
+    if (gc) { FUJI.core = new UB(gc, mat); FUJI.core.castShadow = FUJI.core.receiveShadow = true; scene.add(FUJI.core); }
     const gw = new hB; gw.setAttribute('position', new ZA(wallP, 3)); gw.setAttribute('color', new ZA(wallC, 3)); gw.computeVertexNormals();
     FUJI.wall = new UB(gw, new Pg({ vertexColors: true, side: fB })); FUJI.wall.receiveShadow = true; scene.add(FUJI.wall);
     if (lakeP.length) { const gl = new hB; gl.setAttribute('position', new ZA(lakeP, 3)); gl.computeVertexNormals(); FUJI.lake = new UB(gl, WATER); FUJI.lake.receiveShadow = true; FUJI.lake.renderOrder = .5; scene.add(FUJI.lake); }
     // the ground's height at a spot on the mountain (null off it): the grid's own, between its four samples
     FUJI.h = (x, zz) => {
       const fi = (lonOf(x) - F.g[1]) / (F.g[3] - F.g[1]) * (NX - 1), fj = (F.g[2] - latOf(zz)) / (F.g[2] - F.g[0]) * (NY - 1), i = Math.floor(fi), j = Math.floor(fj);
+      if (inCore(i, j)) {                                                       // (the cone up close: its own finer samples)
+        const ci = (fi - CI0) * SUB, cj = (fj - CJ0) * SUB, a = Math.min(CNV - 2, Math.floor(ci)), b = Math.min(CNV - 2, Math.floor(cj)), u = ci - a, v = cj - b, k = b * CNV + a;
+        if (CSHOW[k] && CSHOW[k + 1] && CSHOW[k + CNV] && CSHOW[k + CNV + 1]) return null;
+        return (CY[k] * (1 - u) + CY[k + 1] * u) * (1 - v) + (CY[k + CNV] * (1 - u) + CY[k + CNV + 1] * u) * v;
+      }
       if (!cellOk(i, j)) return null;
-      const u = fi - i, v = fj - j, k = j * NX + i, $s_y_12 = (Y[k] * (1 - u) + Y[k + 1] * u) * (1 - v) + (Y[k + NX] * (1 - u) + Y[k + NX + 1] * u) * v;
-      return wat(k) && wat(k + 1) && wat(k + NX) && wat(k + NX + 1) ? $s_y_12 + LOW + 2e-3 : $s_y_12;
+      const u = fi - i, v = fj - j, k = j * NX + i, $s_y_13 = (Y[k] * (1 - u) + Y[k + 1] * u) * (1 - v) + (Y[k + NX] * (1 - u) + Y[k + NX + 1] * u) * v;
+      return wat(k) && wat(k + 1) && wat(k + NX) && wat(k + NX + 1) ? $s_y_13 + LOW + 2e-3 : $s_y_13;
     };
   }
   const COAST = { W: 0, H: 0, x0: 0, z0: 0, step: 1, d: null };
+  let LANDBOX = null;      // (the table's land, the mountain's too: the view is not let drift off it - see frame())
   function coastSetup() {
     const land = model.parent.children[0], inland = model.parent.children[3]; land.geometry.computeBoundingBox();
     const b = land.geometry.boundingBox.clone(); if (FUJI.mesh) { FUJI.mesh.geometry.computeBoundingBox(); b.union(FUJI.mesh.geometry.boundingBox); }
+    LANDBOX = b.clone();
     const M = 270 / UK + 1.4, x0 = b.min.x - M, x1 = b.max.x + M, z0 = b.min.z - M;
     const W = narrow() ? 1280 : 2048, step = (x1 - x0) / W, H = Math.ceil((b.max.z + M - z0) / step), z1 = z0 + H * step;
     const seed = landMask([land].concat(FUJI.mesh ? [FUJI.mesh] : []), (inland && inland.isMesh ? [inland] : []).concat(WPATCH ? [WPATCH] : [], FUJI.lake ? [FUJI.lake] : []), x0, z0, x1, z1, W, H);
@@ -5189,7 +5269,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     };
     const l0 = { V, F }; return [l0, sub(l0)];
   })();
-  const ringOf = (R, n, rad, $s_y_13, r) => Array.from({ length: n }, (_, i) => { const a = (i + R() * .5) / n * 6.2832, k = 1 + (R() - .5) * .2; return [Math.cos(a) * rad * k, $s_y_13 + (R() - .5) * .08, Math.sin(a) * rad * k, r * (.88 + R() * .24)]; });
+  const ringOf = (R, n, rad, $s_y_14, r) => Array.from({ length: n }, (_, i) => { const a = (i + R() * .5) / n * 6.2832, k = 1 + (R() - .5) * .2; return [Math.cos(a) * rad * k, $s_y_14 + (R() - .5) * .08, Math.sin(a) * rad * k, r * (.88 + R() * .24)]; });
   const TREES = [
     // zelkova: rising limbs under a wide fan / evergreen oak: broad, dense, rounded / cherry: a wide cloud of blossom
     { leaf: 0x8c9c50, flat: .8, trunk: [.52, .042], masses: (R, n) => [[0, .82, 0, .29], ...ringOf(R, n ? 5 : 4, .25, .7, .22), ...(n ? ringOf(R, 3, .13, 1.0, .18) : [[0, 1.0, 0, .2]])] },
@@ -5202,11 +5282,11 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   ];
   function sculpt(spec, seed, near) {
     const R = rng(seed * 7919 + 13), pos = [], nor = [], col = [], idx = [], body = new JA(spec.leaf), wood = new JA(spec.wood || '#6b5a4a');
-    const Ms = spec.masses(R, near).map(([x, $s_y_14, zz, r]) => ({ c: [x, $s_y_14, zz], r, ry: r * spec.flat, tone: (R() - .5) * .1 }));
+    const Ms = spec.masses(R, near).map(([x, $s_y_15, zz, r]) => ({ c: [x, $s_y_15, zz], r, ry: r * spec.flat, tone: (R() - .5) * .1 }));
     let y0 = 1e9, y1 = -1e9, cx = 0, cz = 0; for (const m of Ms) { y0 = Math.min(y0, m.c[1]); y1 = Math.max(y1, m.c[1]); cx += m.c[0]; cz += m.c[2]; } cx /= Ms.length; cz /= Ms.length;
     const cy = (y0 + y1) / 2, fine = Ms.slice().sort((a, b) => b.r - a.r).slice(0, near ? 3 : 0);
     // how deep a point sits among the other masses
-    const occl = (x, $s_y_15, zz, self) => { let a = 0; for (const m of Ms) { if (m === self) continue; const d = Math.hypot(x - m.c[0], ($s_y_15 - m.c[1]) * (m.r / m.ry), zz - m.c[2]) / m.r; a += Math.min(1, Math.max(0, (1.3 - d) / .55)); } return Math.min(1, a); };
+    const occl = (x, $s_y_16, zz, self) => { let a = 0; for (const m of Ms) { if (m === self) continue; const d = Math.hypot(x - m.c[0], ($s_y_16 - m.c[1]) * (m.r / m.ry), zz - m.c[2]) / m.r; a += Math.min(1, Math.max(0, (1.3 - d) / .55)); } return Math.min(1, a); };
     for (const M of Ms) {
       const ico = ICO[fine.includes(M) ? 1 : 0], ph = R() * 9, [ax, ay, az] = M.c, lvl = y1 > y0 ? (ay - y0) / (y1 - y0) : 1, b0 = pos.length / 3;
       for (const [dx, dy, dz] of ico.V) {
@@ -5245,7 +5325,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     for (let k = 0; k < TREE_FAR.length; k++) {
       const some = list.filter(t => t[4] === k); if (!some.length) continue;
       const mesh = new Kg(near ? kit.trees[k] : lite ? TREE_LITE[k] : TREE_FAR[k], mat, some.length);
-      some.forEach(([x, $s_y_16, zz, sc], i) => { m4.makeRotationY(hash2(x, zz) * 6.2832); m4.scale(v3.set(sc, sc * (.92 + .2 * hash2(zz, x)), sc)); m4.setPosition(x, $s_y_16, zz); mesh.setMatrixAt(i, m4); });
+      some.forEach(([x, $s_y_17, zz, sc], i) => { m4.makeRotationY(hash2(x, zz) * 6.2832); m4.scale(v3.set(sc, sc * (.92 + .2 * hash2(zz, x)), sc)); m4.setPosition(x, $s_y_17, zz); mesh.setMatrixAt(i, m4); });
       mesh.castShadow = mesh.receiveShadow = true; mesh.computeBoundingSphere(); mesh.renderOrder = 2; root.add(mesh);
     }
   }
@@ -5309,7 +5389,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       P(0, -1, .56); P(0, 1, .56); P(.55, -.62, .93); P(.55, .62, .93); P(1, 0, 1.26);
       idx.push(v0, v0 + 1, v0 + 3, v0, v0 + 3, v0 + 2, v0 + 2, v0 + 3, v0 + 4);
     }
-    { const v0 = pos.length / 3, $s_y_17 = .56 * .001, r = .12 * .001; for (let i = 0; i < 4; i++) { const a = i * 1.5708 + .6; pos.push(Math.cos(a) * r, $s_y_17, Math.sin(a) * r); col.push(2, 0, 0); } idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); }
+    { const v0 = pos.length / 3, $s_y_18 = .56 * .001, r = .12 * .001; for (let i = 0; i < 4; i++) { const a = i * 1.5708 + .6; pos.push(Math.cos(a) * r, $s_y_18, Math.sin(a) * r); col.push(2, 0, 0); } idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); }
     const g = new hB; g.setAttribute('position', new ZA(pos, 3)); g.setAttribute('normal', new ZA(pos.map((v, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('color', new ZA(col, 3)); g.setIndex(new KB(new Uint16Array(idx), 1));
     const mat = new Pg({ vertexColors: true, side: fB });
     mat.onBeforeCompile = sh => {
@@ -5409,7 +5489,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     // and from the whole city's distance, where a crown is a pixel or two, each the one rounded mass its masses make together
     // (about 26 triangles for 96-164): the same size, place and colour. FOREST_LOD swaps them by the span (forestLod)
     const whole = (k, seed) => { const t = TREES[k], Ms = t.masses(rng(seed * 7919 + 13), false); let H = 0, ylo = 1e9, yhi = -1e9;
-      for (const [x, $s_y_18, zz, r] of Ms) { H = Math.max(H, Math.hypot(x, zz) + r * .86); ylo = Math.min(ylo, $s_y_18 - r * t.flat * .86 * .78); yhi = Math.max(yhi, $s_y_18 + r * t.flat * .86); }
+      for (const [x, $s_y_19, zz, r] of Ms) { H = Math.max(H, Math.hypot(x, zz) + r * .86); ylo = Math.min(ylo, $s_y_19 - r * t.flat * .86 * .78); yhi = Math.max(yhi, $s_y_19 + r * t.flat * .86); }
       const r = H * .94 / .86, flat = (yhi - ylo) / 2 / (r * .86), cy = (yhi + ylo) / 2;
       return sculpt(Object.assign(white(k), { flat, masses: () => [[0, cy, 0, r]] }), seed, false); };
     const TINY = new Map([[broad[0], whole(1, 51)], [broad[1], whole(0, 52)], [cone[0], whole(5, 53)], [cone[1], whole(5, 54)]]);
@@ -5417,9 +5497,9 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     // the trunk left out), so a wood keeps its depth of green from afar
     const own = g => { if (TINY.has(g)) return TINY.get(g); const P = g.attributes.position, C = g.attributes.color; let y0 = 1e9, y1 = -1e9;
       for (let i = 0; i < P.count; i++) { y0 = Math.min(y0, P.getY(i)); y1 = Math.max(y1, P.getY(i)); }
-      const cut = y0 + .3 * (y1 - y0); let H = 0, lo = 1e9, n = 0, r = 0, $s_gg_19 = 0, b = 0;
-      for (let i = 0; i < P.count; i++) { if (P.getY(i) < cut) continue; H = Math.max(H, Math.hypot(P.getX(i), P.getZ(i))); lo = Math.min(lo, P.getY(i)); if (C) { r += C.getX(i); $s_gg_19 += C.getY(i); b += C.getZ(i); } n++; }
-      const col = C && n ? new JA(r / n, $s_gg_19 / n, b / n) : new JA(1, 1, 1), R = H * .94 / .86, flat = (y1 - lo) / 2 / (R * .86);
+      const cut = y0 + .3 * (y1 - y0); let H = 0, lo = 1e9, n = 0, r = 0, $s_gg_20 = 0, b = 0;
+      for (let i = 0; i < P.count; i++) { if (P.getY(i) < cut) continue; H = Math.max(H, Math.hypot(P.getX(i), P.getZ(i))); lo = Math.min(lo, P.getY(i)); if (C) { r += C.getX(i); $s_gg_20 += C.getY(i); b += C.getZ(i); } n++; }
+      const col = C && n ? new JA(r / n, $s_gg_20 / n, b / n) : new JA(1, 1, 1), R = H * .94 / .86, flat = (y1 - lo) / 2 / (R * .86);
       const t = sculpt({ leaf: col.getHex(), wood: '#6b5a4a', flat, trunk: [lo, .03 * (y1 - y0)], masses: () => [[0, (y1 + lo) / 2, 0, R]] }, 61, false);
       TINY.set(g, t); return t; };
     const CON = [0x4a6538, 0x56713c, 0x617a42, 0x4d683a], BRO = [0x798c48, 0x8c9c50, 0x96a452, 0xa0a956, 0x86984c], c = new JA, seen = new Set; let nb = 0, nc = 0;
@@ -5920,36 +6000,36 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   }
   function layout(st, S) {
     const W = stage.clientWidth, H = stage.clientHeight, out = [], boxes = [];
-    const scr = (x, $s_y_20, zz) => { tmp.set(x, $s_y_20, zz).project(camera); return [(tmp.x + 1) * W / 2, (1 - tmp.y) * H / 2, tmp.z]; };
+    const scr = (x, $s_y_21, zz) => { tmp.set(x, $s_y_21, zz).project(camera); return [(tmp.x + 1) * W / 2, (1 - tmp.y) * H / 2, tmp.z]; };
     const free = (cx, cy, w, h) => !boxes.some(b => Math.abs(b[0] - cx) < (b[2] + w) / 2 + 8 && Math.abs(b[1] - cy) < (b[3] + h) / 2 + 6);
-    const inside = (x, $s_y_21, w = 60) => x - w / 2 > INS.left && x + w / 2 < W - INS.right && $s_y_21 > INS.top + 30 && $s_y_21 < H - INS.bottom;
+    const inside = (x, $s_y_22, w = 60) => x - w / 2 > INS.left && x + w / 2 < W - INS.right && $s_y_22 > INS.top + 30 && $s_y_22 < H - INS.bottom;
     // where the landmarks stand on the screen (their boxes, seen from here): the street's names keep off them
     const keep = [];
     if (S < 18) for (const [obj, , name] of model.hero) {
       let b = HERO_BOX[name]; if (!b) { const k = obj.scale.x || .001; b = HERO_BOX[name] = new mQ().setFromObject(obj); b.k = k; }
       const f = (obj.scale.x || .001) / b.k, cx = (b.min.x + b.max.x) / 2, cz = (b.min.z + b.max.z) / 2, hx = (b.max.x - b.min.x) / 2 * f * .8, hz = (b.max.z - b.min.z) / 2 * f * .8, y1 = b.min.y + (b.max.y - b.min.y) * f;
       let x0 = 1e9, x1b = -1e9, y0 = 1e9, y1b = -1e9, any = false;
-      for (let c = 0; c < 8; c++) { const [x, $s_y_22, d] = scr(cx + (c & 1 ? hx : -hx), c & 2 ? y1 : b.min.y, cz + (c & 4 ? hz : -hz)); if (d > -1 && d < 1) any = true; x0 = Math.min(x0, x); x1b = Math.max(x1b, x); y0 = Math.min(y0, $s_y_22); y1b = Math.max(y1b, $s_y_22); }
+      for (let c = 0; c < 8; c++) { const [x, $s_y_23, d] = scr(cx + (c & 1 ? hx : -hx), c & 2 ? y1 : b.min.y, cz + (c & 4 ? hz : -hz)); if (d > -1 && d < 1) any = true; x0 = Math.min(x0, x); x1b = Math.max(x1b, x); y0 = Math.min(y0, $s_y_23); y1b = Math.max(y1b, $s_y_23); }
       if (any && x1b > 0 && x0 < W && y1b > 0 && y0 < H) keep.push([(x0 + x1b) / 2, (y0 + y1b) / 2, x1b - x0, y1b - y0]);
     }
     const clear = (cx, cy, w, h) => !keep.some(b => Math.abs(b[0] - cx) < (b[2] + w) / 2 && Math.abs(b[1] - cy) < (b[3] + h) / 2);
     // the trip's own places: always there; where two would lie on each other the later one is a dot until one comes closer
     if (SHOW.trip) for (const p of TRIP) {
-      const [x, $s_y_23, d] = scr(p.x, p.h, p.z); if (d < -1 || d > 1 || x < -40 || x > W + 40 || $s_y_23 < 0 || $s_y_23 > H + 40) continue;
-      const w = textW(p.n, true) + 46, named = free(x, $s_y_23 - 24, w, 32);
-      out.push({ p, x, y: $s_y_23, cls: 'lb trip' + (named ? '' : ' dot') + (SEL === p.id ? ' sel' : '') + (p.done ? ' done' : ''), html: named ? '<i style="background:' + esc(p.bg || '#bf4a3c') + ';color:' + esc(p.fg || '#fff') + '">' + (p.path ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(p.path) + '"/></svg>' : '') + '</i><span>' + esc(p.n) + '</span>' : '<i style="background:' + esc(p.bg || '#bf4a3c') + '"></i>', label: p.n });
-      boxes.push(named ? [x, $s_y_23 - 24, w, 32] : [x, $s_y_23 - 9, 20, 20]);
+      const [x, $s_y_24, d] = scr(p.x, p.h, p.z); if (d < -1 || d > 1 || x < -40 || x > W + 40 || $s_y_24 < 0 || $s_y_24 > H + 40) continue;
+      const w = textW(p.n, true) + 46, named = free(x, $s_y_24 - 24, w, 32);
+      out.push({ p, x, y: $s_y_24, cls: 'lb trip' + (named ? '' : ' dot') + (SEL === p.id ? ' sel' : '') + (p.done ? ' done' : ''), html: named ? '<i style="background:' + esc(p.bg || '#bf4a3c') + ';color:' + esc(p.fg || '#fff') + '">' + (p.path ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + esc(p.path) + '"/></svg>' : '') + '</i><span>' + esc(p.n) + '</span>' : '<i style="background:' + esc(p.bg || '#bf4a3c') + '"></i>', label: p.n });
+      boxes.push(named ? [x, $s_y_24 - 24, w, 32] : [x, $s_y_24 - 9, 20, 20]);
     }
     // (the pin of a place being added: it stands where the search found it, and goes where the table is tapped)
-    if (DRAFT) { const [x, $s_y_24, d] = scr(DRAFT.x, DRAFT.h, DRAFT.z); if (d > -1 && d < 1) { out.push({ p: null, x, y: $s_y_24, cls: 'lb draft', html: '<i></i>', label: '新地点的位置' }); boxes.push([x, $s_y_24 - 16, 30, 34]); } }
-    if (PICK) { const [x, $s_y_25, d] = scr(PICK.x, PICK.h, PICK.z); if (d > -1 && d < 1) { const w = textW(PICK.name, false) + 34; out.push({ p: PICK, x, y: $s_y_25, cls: 'lb sel k' + PICK.k, html: '<i></i><span>' + esc(PICK.name) + '</span>', label: PICK.name }); boxes.push([x, $s_y_25 - 21, w, 28]); } }
+    if (DRAFT) { const [x, $s_y_25, d] = scr(DRAFT.x, DRAFT.h, DRAFT.z); if (d > -1 && d < 1) { out.push({ p: null, x, y: $s_y_25, cls: 'lb draft', html: '<i></i>', label: '新地点的位置' }); boxes.push([x, $s_y_25 - 16, 30, 34]); } }
+    if (PICK) { const [x, $s_y_26, d] = scr(PICK.x, PICK.h, PICK.z); if (d > -1 && d < 1) { const w = textW(PICK.name, false) + 34; out.push({ p: PICK, x, y: $s_y_26, cls: 'lb sel k' + PICK.k, html: '<i></i><span>' + esc(PICK.name) + '</span>', label: PICK.name }); boxes.push([x, $s_y_26 - 21, w, 28]); } }
     if (SHOW.names) {
       if (S >= 18) {
         // from far off: the districts one can drop into
         for (const id of AREAS) {
-          const g = PLACES.get(id); if (!g) continue; const [gx, gz] = ig(g[2], g[3]), [x, $s_y_26, d] = scr(gx, groundY(gx, gz) + 9e-4, gz), name = g[1].split(' · ')[0], w = textW(name, false) + 30;
-          if (d < -1 || d > 1 || !inside(x, $s_y_26, w) || !free(x, $s_y_26 - 21, w, 28)) continue;
-          out.push({ p: { area: id }, x, y: $s_y_26, cls: 'lb area', html: '<span>' + esc(name) + '</span>', label: name }); boxes.push([x, $s_y_26 - 21, w, 28]);
+          const g = PLACES.get(id); if (!g) continue; const [gx, gz] = ig(g[2], g[3]), [x, $s_y_27, d] = scr(gx, groundY(gx, gz) + 9e-4, gz), name = g[1].split(' · ')[0], w = textW(name, false) + 30;
+          if (d < -1 || d > 1 || !inside(x, $s_y_27, w) || !free(x, $s_y_27 - 21, w, 28)) continue;
+          out.push({ p: { area: id }, x, y: $s_y_27, cls: 'lb area', html: '<span>' + esc(name) + '</span>', label: name }); boxes.push([x, $s_y_27 - 21, w, 28]);
         }
       } else {
         // what the street has: few names. A station may carry its name (two or three in view, each name once); the
@@ -5959,18 +6039,18 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
         for (const q of st.places || []) {
           if (n >= maxN && m >= maxD) break;
           if (!q.name || q.name.length > 28 || seen.has(q.name) || (q.k === 12 && S >= .27) || (PICK && q.name === PICK.name && Math.abs(q.x - PICK.x) < 1e-5)) continue;
-          const [x, $s_y_27, d] = scr(q.x, q.h + 9e-4, q.z); if (d < -1 || d > 1) continue;
+          const [x, $s_y_28, d] = scr(q.x, q.h + 9e-4, q.z); if (d < -1 || d > 1) continue;
           const w = textW(q.name, false) + 34, lead = q.k === 7 && !/[0-9０-９]|口$|出入口|改札/.test(q.name);                    // (a station by its own name, not one of its numbered ways out)
-          if (lead && n < maxN && inside(x, $s_y_27, w) && free(x, $s_y_27 - 21, w, 28) && clear(x, $s_y_27 - 21, w, 28)) {
-            out.push({ p: q, x, y: $s_y_27, cls: 'lb k' + q.k, html: '<i></i><span>' + esc(q.name) + '</span>', label: q.name }); boxes.push([x, $s_y_27 - 21, w, 28]); seen.add(q.name); n++;
-          } else if (m < maxD && inside(x, $s_y_27, 14) && free(x, $s_y_27 - 5, 24, 22) && clear(x, $s_y_27 - 5, 12, 12)) {
-            out.push({ p: q, x, y: $s_y_27, cls: 'lb mini k' + q.k, html: '<i></i><span>' + esc(q.name) + '</span>', label: q.name }); boxes.push([x, $s_y_27 - 5, 24, 22]); seen.add(q.name); m++;
+          if (lead && n < maxN && inside(x, $s_y_28, w) && free(x, $s_y_28 - 21, w, 28) && clear(x, $s_y_28 - 21, w, 28)) {
+            out.push({ p: q, x, y: $s_y_28, cls: 'lb k' + q.k, html: '<i></i><span>' + esc(q.name) + '</span>', label: q.name }); boxes.push([x, $s_y_28 - 21, w, 28]); seen.add(q.name); n++;
+          } else if (m < maxD && inside(x, $s_y_28, 14) && free(x, $s_y_28 - 5, 24, 22) && clear(x, $s_y_28 - 5, 12, 12)) {
+            out.push({ p: q, x, y: $s_y_28, cls: 'lb mini k' + q.k, html: '<i></i><span>' + esc(q.name) + '</span>', label: q.name }); boxes.push([x, $s_y_28 - 5, 24, 22]); seen.add(q.name); m++;
           }
         }
       }
     }
     // (a landmark says its name when the pointer rests on it: under its foot, not across it)
-    if (HOVER && HERO_NAME[HOVER]) { const h = HERO_AT.find(q => q[0] === HOVER); if (h) { const [x, $s_y_28, d] = scr(h[1], TB(h[1], h[2]), h[2]); if (d > -1 && d < 1) out.push({ p: null, x, y: $s_y_28, under: true, cls: 'lb hero', html: '<span>' + esc(HERO_NAME[HOVER]) + '</span>', label: HERO_NAME[HOVER] }); } }
+    if (HOVER && HERO_NAME[HOVER]) { const h = HERO_AT.find(q => q[0] === HOVER); if (h) { const [x, $s_y_29, d] = scr(h[1], TB(h[1], h[2]), h[2]); if (d > -1 && d < 1) out.push({ p: null, x, y: $s_y_29, under: true, cls: 'lb hero', html: '<span>' + esc(HERO_NAME[HOVER]) + '</span>', label: HERO_NAME[HOVER] }); } }
     while (pool.length < out.length) { const b = document.createElement('button'); b.type = 'button'; b.onclick = () => pick(b._p); marks.append(b); pool.push(b); }
     pool.forEach((b, i) => {
       const o = out[i]; b.hidden = !o; if (!o) return;
@@ -6019,8 +6099,8 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     const pos = [], nor = [], cs = [], idx = Array.from(n < 65536 ? new Uint16Array(b64(B.i).buffer) : new Uint32Array(b64(B.i).buffer));
     for (let i = 0; i < n; i++) { pos.push(q[i * 3] * k, q[i * 3 + 1] * k, q[i * 3 + 2] * k); nor.push(nr[i * 3] / 127, nr[i * 3 + 1] / 127, nr[i * 3 + 2] / 127); col.setRGB(cl[i * 3] / 255, cl[i * 3 + 1] / 255, cl[i * 3 + 2] / 255, dB); cs.push(col.r, col.g, col.b); }
     // its lights: little boxes that glow after dark (port is to the left of one who faces the bow)
-    const wd = B.size[0] / B.size[2], top = B.size[1] / B.size[2], lamp = (x, $s_y_29, zz, r, mark) => {
-      const b0 = pos.length / 3; for (let v = 0; v < 8; v++) { pos.push(x + (v & 1 ? r : -r), $s_y_29 + (v & 2 ? r : -r), zz + (v & 4 ? r : -r)); nor.push(0, 1, 0); cs.push(mark, 0, 0); }
+    const wd = B.size[0] / B.size[2], top = B.size[1] / B.size[2], lamp = (x, $s_y_30, zz, r, mark) => {
+      const b0 = pos.length / 3; for (let v = 0; v < 8; v++) { pos.push(x + (v & 1 ? r : -r), $s_y_30 + (v & 2 ? r : -r), zz + (v & 4 ? r : -r)); nor.push(0, 1, 0); cs.push(mark, 0, 0); }
       for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) idx.push(b0 + f[0], b0 + f[1], b0 + f[2], b0 + f[0], b0 + f[2], b0 + f[3]);
     };
     lamp(wd * .5, top * .34, 0, .012, 4); lamp(-wd * .5, top * .34, 0, .012, 5); lamp(0, top * .99, .04, .011, 7);
@@ -6124,8 +6204,8 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     const pos = [], nor = [], cs = [], idx = Array.from(n < 65536 ? new Uint16Array(b64(B.i).buffer) : new Uint32Array(b64(B.i).buffer));
     for (let i = 0; i < n; i++) { pos.push(q[i * 3] * k - fx, q[i * 3 + 1] * k, q[i * 3 + 2] * k - fz); nor.push(nr[i * 3] / 127, nr[i * 3 + 1] / 127, nr[i * 3 + 2] / 127); col.setRGB(cl[i * 3] / 255, cl[i * 3 + 1] / 255, cl[i * 3 + 2] / 255, dB); cs.push(col.r, col.g, col.b); }
     const size = B.size.map(v => v * m);
-    for (const [x, $s_y_30, zz, rx, ry, rz, mark] of (typeof opt.lamps === 'function' ? opt.lamps(size, fz) : opt.lamps) || []) {
-      const b0 = pos.length / 3; for (let v = 0; v < 8; v++) { pos.push(x + (v & 1 ? rx : -rx), $s_y_30 + (v & 2 ? ry : -ry), zz + (v & 4 ? rz : -rz)); nor.push(0, -1, 0); cs.push(mark, 0, 0); }
+    for (const [x, $s_y_31, zz, rx, ry, rz, mark] of (typeof opt.lamps === 'function' ? opt.lamps(size, fz) : opt.lamps) || []) {
+      const b0 = pos.length / 3; for (let v = 0; v < 8; v++) { pos.push(x + (v & 1 ? rx : -rx), $s_y_31 + (v & 2 ? ry : -ry), zz + (v & 4 ? rz : -rz)); nor.push(0, -1, 0); cs.push(mark, 0, 0); }
       for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) idx.push(b0 + f[0], b0 + f[1], b0 + f[2], b0 + f[0], b0 + f[2], b0 + f[3]);
     }
     const g = new hB; g.setAttribute('position', new ZA(pos, 3)); g.setAttribute('normal', new ZA(nor, 3)); g.setAttribute('color', new ZA(cs, 3)); g.setIndex(new KB(new Uint32Array(idx), 1)); g.computeBoundingSphere();
@@ -6138,7 +6218,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     if (!LAMP_GEO.length) [['light-curved', 8.2], ['light-square', 5.6]].forEach(([name, tall], i) => { LAMP_GEO[i] = kitGeometry(name, { tall, foot: 1, lamps: (sz, fz) => [[0, sz[1] * .9, -sz[2] / 2 - fz + sz[2] * .16, .2, .07, .42, 3]] }); });
     for (let k = 0; k < 2; k++) {
       const some = list.filter(q => q[4] === k), g = LAMP_GEO[k]; if (!some.length || !g) continue;
-      const mesh = new Kg(g, Ni().untextured, some.length); some.forEach(([x, $s_y_31, zz, th], i) => { m4.makeRotationY(th); m4.setPosition(x, $s_y_31, zz); mesh.setMatrixAt(i, m4); });
+      const mesh = new Kg(g, Ni().untextured, some.length); some.forEach(([x, $s_y_32, zz, th], i) => { m4.makeRotationY(th); m4.setPosition(x, $s_y_32, zz); mesh.setMatrixAt(i, m4); });
       mesh.castShadow = false; mesh.receiveShadow = true; mesh.computeBoundingSphere(); root.add(mesh);
     }
   }
@@ -6161,7 +6241,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     for (const l of ends.values()) {
       if (l.length < 2) continue; const pairs = [];
       for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) { const da = out(l[a][0], l[a][1]), db = out(l[b][0], l[b][1]); pairs.push([-(da[0] * db[0] + da[1] * db[1]), a, b]); }
-      pairs.sort((x, $s_y_32) => $s_y_32[0] - x[0]); const used = new Set;
+      pairs.sort((x, $s_y_33) => $s_y_33[0] - x[0]); const used = new Set;
       for (const [c, a, b] of pairs) { if (c < .5 || used.has(a) || used.has(b)) continue; used.add(a); used.add(b); l[a][0].nx[l[a][1]] = l[b]; l[b][0].nx[l[b][1]] = l[a]; }
     }
     NET.roads = P.filter(pc => pc.k <= 5 && pc.len > .012); NET.rails = P.filter(pc => pc.k === 10 && pc.len > .03);
@@ -6191,10 +6271,10 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   function boxes(list) {
     // [x, y, z, width, height, length, colour or mark] in metres, as one mesh
     const pos = [], nor = [], col = [], idx = [], c = new JA;
-    for (const [x, $s_y_33, zz, w, h, l, k] of list) {
+    for (const [x, $s_y_34, zz, w, h, l, k] of list) {
       const rgb = typeof k === 'number' && k < 20 ? [k, 0, 0] : (c.set(k), [c.r, c.g, c.b]);
       for (const [nx, ny, nz, q] of [[1, 0, 0, [[1, 0, 1], [1, 0, 0], [1, 1, 0], [1, 1, 1]]], [-1, 0, 0, [[0, 0, 0], [0, 0, 1], [0, 1, 1], [0, 1, 0]]], [0, 1, 0, [[0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]]], [0, 0, 1, [[0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1]]], [0, 0, -1, [[1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0]]]]) {
-        const b0 = pos.length / 3; for (const [a, b, d] of q) { pos.push(x + (a - .5) * w, $s_y_33 + b * h, zz + (d - .5) * l); nor.push(nx, ny, nz); col.push(...rgb); } idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+        const b0 = pos.length / 3; for (const [a, b, d] of q) { pos.push(x + (a - .5) * w, $s_y_34 + b * h, zz + (d - .5) * l); nor.push(nx, ny, nz); col.push(...rgb); } idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
       }
     }
     const g = new hB; g.setAttribute('position', new ZA(pos, 3)); g.setAttribute('normal', new ZA(nor, 3)); g.setAttribute('color', new ZA(col, 3)); g.setIndex(new KB(new Uint16Array(idx), 1)); g.computeBoundingSphere(); return g;
@@ -6265,8 +6345,8 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       NET.cars = NET.cars.filter(a => {
         a.age += dt; const ok = netStep(a, a.v * dt), h = netAt(a); if (!ok || h[4] < .0004 || !inView(h[0], h[1], .15)) return false;
         const off = a.pc.w >= 5.5 ? Math.min(a.pc.w / 4, 1.75) * .001 : 0, x = h[0] + h[3] * off, zz = h[1] - h[2] * off; if (!inView(x, zz, .01)) return true;
-        const fade = Math.min(1, a.age / .5) * smooth(0, .018, h[4]) * wC * .001, $s_y_34 = TB(x, zz) + (a.pc.f & 1 ? .00445 : .00072);
-        m4.makeRotationY(Math.atan2(h[2], h[3])); m4.scale(v3.set(fade, fade, fade)); m4.setPosition(x, $s_y_34, zz);
+        const fade = Math.min(1, a.age / .5) * smooth(0, .018, h[4]) * wC * .001, $s_y_35 = TB(x, zz) + (a.pc.f & 1 ? .00445 : .00072);
+        m4.makeRotationY(Math.atan2(h[2], h[3])); m4.scale(v3.set(fade, fade, fade)); m4.setPosition(x, $s_y_35, zz);
         if (near) { const k = Math.floor(a.kind * MOVE.kit.length) % MOVE.kit.length; if (usedK[k] < 44) MOVE.kit[k].setMatrixAt(usedK[k]++, m4); }
         else { const k = Math.floor(a.kind * MOVE.cars.length) % MOVE.cars.length; if (used[k] < 160) MOVE.cars[k].setMatrixAt(used[k]++, m4); }
         return true;
@@ -6309,7 +6389,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
   function pace(now, dt) {
     if (dt > .25 || dt <= 0) return;                                   // (a pause, not a slow frame)
     PACE.t.push(dt); if (PACE.t.length < 45) return;
-    const a = PACE.t.slice().sort((x, $s_y_35) => x - $s_y_35), med = a[22], pr = renderer.getPixelRatio(); PACE.t.length = 0;
+    const a = PACE.t.slice().sort((x, $s_y_36) => x - $s_y_36), med = a[22], pr = renderer.getPixelRatio(); PACE.t.length = 0;
     if (med > .034 && now - PACE.at > 2500 && pr > 1.01) { renderer.setPixelRatio(Math.max(1, +(pr * .8).toFixed(2))); resize(); PACE.at = now; }
     if (PACE.on) {
       if (!PACE.el) { PACE.el = document.createElement('div'); PACE.el.style.cssText = 'position:absolute;left:12px;bottom:12px;z-index:9;padding:5px 10px;border-radius:999px;background:rgba(20,24,32,.72);color:#fff;font:600 11.5px/1.2 ui-monospace,Menlo,monospace;pointer-events:none'; stage.append(PACE.el); }
@@ -6320,7 +6400,7 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     requestAnimationFrame(frame);
     if (document.hidden || paused) return;
     if (controls.enableDamping && !flight) controls.update();                          // (the view glides to rest)
-    const moved = dirty || !!flight;
+    let moved = dirty || !!flight;
     if (!moved && (reduce || now - lastDraw < (narrow() ? 30 : 0))) return;
     const dt = Math.min(.1, (now - lastDraw) / 1000); pace(now, (now - lastDraw) / 1000); lastDraw = now; dirty = false;
     if (flight) {
@@ -6331,6 +6411,9 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
       if (p === 1) flight = null;
     }
     const T = controls.target, S = span();
+    // the middle of the view stays within a third of a view's width of the land: dragged out to sea the table had slid
+    // nearly off the screen, half of it empty water (Stella's recording, 2026-12-11)
+    if (LANDBOX && !flight) { const m = S * .3, B = LANDBOX, cx = clamp(T.x, B.min.x - m, B.max.x + m), cz = clamp(T.z, B.min.z - m, B.max.z + m); if (cx !== T.x || cz !== T.z) { camera.position.x += cx - T.x; camera.position.z += cz - T.z; T.x = cx; T.z = cz; moved = true; } }
     if (moved) {
       if (!flight && S < 5 && !(FUJI.h && !onLand(T.x, T.z) && FUJI.h(T.x, T.z) != null)) { const h = groundY(T.x, T.z); camera.position.y += h - T.y; T.y = h; }      // (on the mountain the view keeps the height it was flown at: the slope under the middle of the view is not where the place is)
       // (the depth of the picture is kept as shallow as the view allows: what lies a hand's breadth over the ground stays over it)
@@ -6415,12 +6498,12 @@ vSw=sw;`),t.fragmentShader=`varying float vSw;
     land(lon, lat) { const [x, zz] = ig(lon, lat); return landAt(x, zz); },
     // (for looking into the model while it is being made)
     showKit(names, wide) { const T = controls.target, g = new bB; names.forEach((n, i) => { const geo = kitGeometry(n, { wide: wide || 2 }); if (!geo) return; const m = new UB(geo, Ni().untextured); m.position.set(T.x + (i - (names.length - 1) / 2) * .004, TB(T.x, T.z) + .0008, T.z); m.scale.setScalar(.001); m.castShadow = true; g.add(m); }); const ar = new UB(new lg(.0006, .0006, .003), new UC({ color: 0xff0000 })); ar.position.set(T.x - (names.length + 1) / 2 * .004, TB(T.x, T.z) + .001, T.z + .0015); g.add(ar); scene.add(g); dirty = true; return Object.keys(KIT || {}).length; },
-    cam() { return { d: +camera.position.distanceTo(controls.target).toFixed(3), near: +camera.near.toFixed(3), far: +camera.far.toFixed(3), span: +span().toFixed(4), y: +controls.target.y.toFixed(4) }; },
+    cam() { return { lb: LANDBOX ? [LANDBOX.min.x, LANDBOX.min.z, LANDBOX.max.x, LANDBOX.max.z].map(v => +v.toFixed(2)) : null, x: +controls.target.x.toFixed(3), z: +controls.target.z.toFixed(3), d: +camera.position.distanceTo(controls.target).toFixed(3), near: +camera.near.toFixed(3), far: +camera.far.toFixed(3), span: +span().toFixed(4), y: +controls.target.y.toFixed(4) }; },
     turf() { return { n: TURF.n, step: TURF.step, fade: +PLANU.uTurf.value.toFixed(3), on: !!(TURF.mesh && TURF.mesh.visible), err: TURF.err || 0 }; },
     net() { return { cells: NET.cells.size, pieces: NET.pieces.length, roads: NET.roads.length, rails: NET.rails.length, linked: NET.pieces.filter(q => q.nx[0] || q.nx[1]).length, both: NET.pieces.filter(q => q.nx[0] && q.nx[1]).length, cars: NET.cars.length, trains: NET.trains.length, kmR: +NET.kmR.toFixed(2), kmT: +NET.kmT.toFixed(2), woods: WOODS.cells.size }; },
     houses(lon, lat, r = .3, minH = 30) { const [x, zz] = ig(lon, lat), out = []; for (let j = Math.floor((zz - r) / jQ); j <= Math.floor((zz + r) / jQ); j++) for (let i = Math.floor((x - r) / jQ); i <= Math.floor((x + r) / jQ); i++) { const raw = DM(i, j); if (!raw) continue; for (const h of tM(raw).houses) if ((h.h || 0) >= minH) { const p = h.rings[0][0]; out.push([h.name || '', h.k, Math.round(h.h), lonOf(i * jQ + p[0] * .001).toFixed(4), latOf(j * jQ + p[1] * .001).toFixed(4)].join('|')); } } return out.join('\n'); },
     kinds(lon, lat, r = 1) { const [x, zz] = ig(lon, lat), n = {}; for (let j = Math.floor((zz - r) / jQ); j <= Math.floor((zz + r) / jQ); j++) for (let i = Math.floor((x - r) / jQ); i <= Math.floor((x + r) / jQ); i++) { const raw = DM(i, j); if (!raw) continue; for (const h of tM(raw).houses) { const t = (h.h || 0) >= 60 ? 'h60' : (h.h || 0) >= 30 ? 'h30' : (h.h || 0) >= 15 ? 'h15' : 'low', k = 'k' + h.k + ' ' + t; n[k] = (n[k] || 0) + 1; } } return Object.keys(n).sort().map(k => k + ': ' + n[k]).join('\n'); },
-    trains() { const out = []; for (const m of MOVE.trains) for (let i = 0; i < Math.min(m.count, 3); i++) { const a = m.instanceMatrix.array, x = a[i * 16 + 12], $s_y_36 = a[i * 16 + 13], zz = a[i * 16 + 14]; out.push([lonOf(x).toFixed(5), latOf(zz).toFixed(5), (($s_y_36 - TB(x, zz)) * 1000).toFixed(2), raisedAt(x, zz) ? 'raised' : 'ground', Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]).toExponential(2)].join(' ')); } return out.join(' | '); },
+    trains() { const out = []; for (const m of MOVE.trains) for (let i = 0; i < Math.min(m.count, 3); i++) { const a = m.instanceMatrix.array, x = a[i * 16 + 12], $s_y_37 = a[i * 16 + 13], zz = a[i * 16 + 14]; out.push([lonOf(x).toFixed(5), latOf(zz).toFixed(5), (($s_y_37 - TB(x, zz)) * 1000).toFixed(2), raisedAt(x, zz) ? 'raised' : 'ground', Math.hypot(a[i * 16], a[i * 16 + 1], a[i * 16 + 2]).toExponential(2)].join(' ')); } return out.join(' | '); },
     probe(lon, lat) { const [x, zz] = ig(lon, lat), r = new Hw(new y(x, 20, zz), new y(0, -1, 0)), out = { x: +x.toFixed(3), z: +zz.toFixed(3), ground: +TB(x, zz).toFixed(5), fuji: FUJI.h ? FUJI.h(x, zz) : null, water: waterAt(x, zz) }; model.parent.children.slice(0, 4).forEach((o, i) => { if (o.isMesh) { const h = r.intersectObject(o, false)[0]; out['P' + i] = h ? +h.point.y.toFixed(5) : null; } }); return out; },
     coastImage() { const C = COAST, c = document.createElement('canvas'); c.width = C.W; c.height = C.H; const g = c.getContext('2d'), im = g.createImageData(C.W, C.H); for (let i = 0; i < C.W * C.H; i++) { im.data[i * 4] = C.d[i * 2]; im.data[i * 4 + 1] = C.d[i * 2 + 1]; im.data[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); return c.toDataURL('image/png'); },
     // triangles by group in the frame last drawn (visible meshes; a mesh is named by itself or its nearest named parent,

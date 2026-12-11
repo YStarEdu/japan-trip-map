@@ -198,6 +198,7 @@ body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkM
 
 /* Full-bleed sakura opening and account dialog. */
 .brand-opening{position:fixed;inset:0;z-index:80;background:#f8f5eb;color:#243b34;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:auto;opacity:1}
+.brand-opening.screen-fixed{bottom:auto;height:calc(var(--scr) + 160px);justify-content:flex-start;padding-top:calc(var(--scr) / 2 - 41px)}
 .brand-mark{width:82px;height:82px;overflow:hidden;border-radius:22%;box-shadow:0 4px 18px #49402e12;animation:brand-arrive .48s ease-out both}
 .brand-mark svg{display:block;width:100%;height:100%}
 .brand-mark circle{animation:window-sunrise 1.58s cubic-bezier(.36,.06,.2,1) both}
@@ -388,6 +389,12 @@ body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkM
 .cover .travel-sound{position:absolute;right:max(18px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));color:#fffdf2;background:#153e422e}
 .travel-sound:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .game-title:has(dialog[open]) .travel-sound,.scenery-echo .travel-sound{visibility:hidden}
+
+/* the Japan map, kept in a frame of this page (app.js, mapFrame): fetched ahead unseen, shown over the app when Japan is
+   tapped; once it covers the screen the app's own page under it is put away (its scenes stop) until the map's back key */
+.mapframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;margin:0;padding:0;z-index:300;opacity:0;pointer-events:none;background:transparent;transition:opacity .28s ease}
+html.inmap .mapframe{opacity:1;pointer-events:auto}
+html.inmap-done #root,html.inmap-done .toast{display:none!important}
 
 .cover,.frame{position:absolute;inset:0;overflow:hidden}.cover{isolation:isolate;font:500 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203f3b}.frame{z-index:-1;pointer-events:none}
 .artboard{position:absolute;inset:0;width:100%;height:100%}.plate,.sky,.actors{position:absolute;inset:0;width:100%;height:100%}.plate{object-fit:cover}

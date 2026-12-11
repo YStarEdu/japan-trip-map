@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '58ccd83dfb', PAGE = 'app';
+  var BUILD = '883a5250b7', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -53,7 +53,10 @@
     ? 'html{background:#0d2944}html body{background:#023c64 linear-gradient(180deg,#023c64 0%,#02607e 46%,#047a8c 100%)}html.vgap,html.vgap body{height:var(--app-h)!important;overflow:hidden;overscroll-behavior:none}'
     : 'html.vgap :is(.orb-intro,.brand-opening,.scenery-echo){bottom:calc(-1 * var(--vgap))!important}';
   (document.head || root).appendChild(css);
-  var standalone = navigator.standalone === true;
+  // (a page in a frame - the map inside the app, v15.14 - is the frame's size, not the screen's: the app page around it
+  // minds the screen and its band; here only the pinch rule below applies)
+  var framed = false; try { framed = window.parent !== window; } catch (e) { framed = true; }
+  var standalone = navigator.standalone === true && !framed;
   function land() { return !!(window.matchMedia && matchMedia('(orientation: landscape)').matches); }
   function screenH() { return land() ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); }
   function probes() {
@@ -142,6 +145,20 @@
 <title>My Journey</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="app/splash/launch-320x568@2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 360px) and (device-height: 780px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-360x780@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="app/splash/launch-375x667@2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-375x812@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-390x844@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-393x852@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-402x874@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-414x736@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="app/splash/launch-414x896@2.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-414x896@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-420x912@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-428x926@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-430x932@3.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="app/splash/launch-440x956@3.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -650,7 +667,7 @@ html.space,html.space body{background:#040a19;overscroll-behavior:none}
 .world.space .wstats span,.world.space .wnext span{color:rgba(214,224,240,.66)}
 .world.space .wnext em{color:#f3c56b}
 </style>
-<link rel="stylesheet" href="app/journey-21017d550f.css">
+<link rel="stylesheet" href="app/journey-18ea553e66.css">
 <script>window.JTM_CONFIG = { url: 'https://mdyekcudiwutxludehwv.supabase.co' || location.origin, key: 'sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO', site: 'https://ystaredu.github.io/japan-trip-map/', turnstile: '', sandbox: '', map: 'map.html' };</script>
 </head>
 <body>
@@ -696,6 +713,11 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
   dawn.setAttribute('fill','#82779d');dawn.setAttribute('class','window-twilight');
   opening.querySelector('circle').before(dawn);
   opening.dataset.started=String(performance.now());
+  // (on the home-screen app the opening covers the whole screen from the first picture and its logo stands at the screen's
+  // own middle: while the page is still taking its size there, iOS draws it 62 points short for a moment - the foot of the
+  // screen showed another colour, and the logo, centred in the shorter page, dropped 31 points when it grew; Stella's
+  // recording, 2026-12-11. The launch picture before it is the same paper colour.)
+  if (navigator.standalone && screen.height > screen.width) { opening.style.setProperty('--scr', screen.height + 'px'); opening.classList.add('screen-fixed'); }
   document.body.append(opening);
   // (under the opening, the page's own ground is the opening's paper too: an edge the opening does not reach - an iPhone's
   // band at the foot - is the same colour, not a light or dark strip that comes and goes; the app's colour is the same)
@@ -706,6 +728,6 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
 }
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app/app-f306f8ee3a.js" defer></script>
+<script src="app/app-a8102f5df5.js" defer></script>
 </body>
 </html>

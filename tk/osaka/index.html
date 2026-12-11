@@ -181,9 +181,9 @@ if (window.parent === window && !/[?&]solo\b/.test(location.search)) location.re
 <script>
 (async () => {
   // the engine is large: fetched with its progress shown, then run
-  const el = document.getElementById('load'), ring = el.querySelector('i'), TOTAL = 5927227;
+  const el = document.getElementById('load'), ring = el.querySelector('i'), TOTAL = 5936061;
   try {
-    const r = await fetch('engine-56709fcd0f.js'); if (!r.ok || !r.body) throw new Error('engine ' + r.status);
+    const r = await fetch('engine-7a92e52175.js'); if (!r.ok || !r.body) throw new Error('engine ' + r.status);
     const rd = r.body.getReader(), parts = []; let got = 0;
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; ring.style.setProperty('--p', Math.min(99, got / TOTAL * 100).toFixed(1)); }
     const tag = document.createElement('script'); tag.src = URL.createObjectURL(new Blob(parts, { type: 'text/javascript' }));
