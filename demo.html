@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'fde4e208b0', PAGE = 'app';
+  var BUILD = '86995cb116', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -741,6 +741,6 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
 }
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app/app-9c8c47c5b8.js" defer></script>
+<script src="app/app-a4f9f513dd.js" defer></script>
 </body>
 </html>
