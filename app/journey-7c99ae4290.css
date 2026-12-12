@@ -394,7 +394,7 @@ body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkM
 .travel-lang{display:grid;place-items:center;min-width:44px;height:44px;padding:0 14px;border:0;border-radius:999px;cursor:pointer;font:600 15px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans","Noto Sans SC",system-ui,sans-serif}
 .cover .travel-lang{position:absolute;right:calc(max(18px,env(safe-area-inset-right)) + 54px);top:max(14px,env(safe-area-inset-top))}
 .game-title:has(dialog[open]) .travel-lang,.scenery-echo .travel-lang{visibility:hidden}
-.journey-gate .guestgo{display:block;width:calc(100% - 52px);margin:14px 26px 0}      /* (as wide as the form's own keys: the form is padded 26 px) */
+.journey-gate .guestgo{display:block;width:calc(100% - 52px);margin:14px 26px 0;padding:6px 12px;font-size:15px;line-height:1.2;white-space:normal}      /* (as wide as the form's own keys: the form is padded 26 px) */
 .journey-gate .lngline{margin-top:4px}
 
 /* the Japan map, kept in a frame of this page (app.js, mapFrame): fetched ahead unseen, shown over the app when Japan is
@@ -418,6 +418,9 @@ html.vgap .mapframe{height:var(--app-h)!important}
    the map is put away - it is as tall as the screen now and must not show its paper) */
 html.inmap{background-color:#0d2944!important}
 html.inmap-done body{background:#0d2944!important}
+/* ("Open the map without an account" is longer than its key at 16 px - the last letter stood on the key's edge: 15 px, less padding, and it may
+   wrap. And a select is 16 px like every other field: an iPhone enlarges the page for a smaller one - the travellers' rights on a trip's page were 14.) */
+select{font-size:16px}
 /* The one line the OpenStreetMap licence asks to be seen (its attribution guideline: on the map, or on a screen shown
    when the app starts, for five seconds). It is no longer laid over the map or the street tables (the owner, 2026-12-11
    23:40: not on the map); it shows once when the app starts, at the foot of the opening, and goes after five seconds
