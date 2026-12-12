@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'bbd339916a', PAGE = 'map';
+  var BUILD = 'e609730f7a', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -51,7 +51,7 @@
   var css = document.createElement('style');
   css.textContent = page === 'map'
     ? 'html{background:#0d2944}html body{background:#023c64 linear-gradient(180deg,#023c64 0%,#02607e 46%,#047a8c 100%)}html.vgap,html.vgap body{height:var(--app-h)!important;overflow:hidden;overscroll-behavior:none}'
-    : 'html.vgap :is(.orb-intro,.brand-opening,.scenery-echo){bottom:calc(-1 * var(--vgap))!important}';
+    : 'html.vgap body{min-height:var(--app-h)!important}html.vgap :is(.orb-intro,.brand-opening,.scenery-echo){bottom:calc(-1 * var(--vgap))!important}';
   (document.head || root).appendChild(css);
   // (a page in a frame - the map inside the app, v15.14 - is the frame's size, not the screen's: the app page around it
   // minds the screen and its band; here only the pinch rule below applies)
@@ -136,7 +136,10 @@
   setInterval(function () { if (!document.hidden) fit(false); }, 2000);              // (a band that comes later is found)
   // (the app asks for a measure the moment the map is shown or left, and for a heal once its own page is back)
   window.__viewfitFit = function () { fit(false); }; window.__viewfitHeal = soon;
-  window.__viewfit = function () { probes(); return { standalone: standalone, screen: screen.width + 'x' + screen.height, inner: innerWidth + 'x' + innerHeight, laid: probe.getBoundingClientRect().height, sat: sat.getBoundingClientRect().height, tallest: tallest(), vgap: on ? getComputedStyle(root).getPropertyValue('--vgap') : '0', heals: heals }; };
+  // (by how much the layout is still reported short of the screen while a band is kept: 0 once iOS lays the page out whole)
+  window.__viewfitShort = function () { if (!standalone || !on) return 0; probes(); var d = Math.round(screenH() - probe.getBoundingClientRect().height); return d > 0 && d <= 80 ? d : 0; };
+  window.__viewfit = function () { probes(); return { standalone: standalone, screen: screen.width + 'x' + screen.height, inner: innerWidth + 'x' + innerHeight, laid: probe.getBoundingClientRect().height, sat: sat.getBoundingClientRect().height, tallest: tallest(), vgap: on ? getComputedStyle(root).getPropertyValue('--vgap') : '0', heals: heals,
+    short: window.__viewfitShort(), doc: root.scrollHeight, body: document.body ? document.body.offsetHeight : 0, zoom: window.visualViewport ? visualViewport.scale : 1, view: window.visualViewport ? Math.round(visualViewport.height) : 0 }; };
   // (and the page itself never zooms like a web page: a pinch is the map's or nothing - a pinch that began on a label used
   // to zoom the whole page in Safari, which then stayed zoomed, blurred, and no pinch on the map could take it back)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -549,6 +552,7 @@ body.ro #okc{pointer-events:none;opacity:.5}
 <p class="hint" id="hint" hidden></p>
 <p class="attr" id="attr"></p>
 <button class="attri" id="attri" type="button" aria-label="数据来源" hidden>i</button>
+<p class="osmstart" id="osmstart" lang="en" hidden data-raw>© OpenStreetMap contributors</p>
 <div class="toast" id="toast" role="status"></div>
 
 <style>
@@ -1030,6 +1034,10 @@ body.pcopen{overflow:hidden}
    grey one for the rest, grey segmented controls and switches. Nothing turns, nothing pulses on its own. */
 .attr:empty{display:none}
 .attr.min{display:none!important}
+/* the one line shown when this page starts outside the app (the app shows it itself, at its opening): the OpenStreetMap
+   attribution guideline's start-up notice, five seconds, in place of a line over the map */
+.osmstart{position:absolute;left:50%;bottom:calc(var(--sa-b) + 104px);transform:translateX(-50%);z-index:9;margin:0;padding:2px 9px;border-radius:999px;background:rgba(248,245,235,.78);color:rgba(52,56,48,.82);font:500 10px/1.5 var(--ui);white-space:nowrap;pointer-events:none;animation:osmout .6s ease 5s forwards}
+@keyframes osmout{to{opacity:0;visibility:hidden}}
 /* (v15.21: plain small words on the map, no plate - v15.18's wide plate across the map was worse than what it replaced,
    the owner's screenshot of 2026-12-11 21:50. They must be seen when a map opens (OpenStreetMap, 国土地理院, PLATEAU, Pocket
    City: the licences); they go at the first touch of the table or after five seconds, and the "i" brings them back.) */
@@ -1248,8 +1256,11 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
 .beenw.on .been i{background:var(--ok);box-shadow:none}
 .been:active{transform:scale(.97)}
 .bdate{position:relative;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;background:var(--fill);color:var(--l2);font:500 14px/1 var(--ui);cursor:pointer}
-.bdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer}
-.jt{display:block;box-sizing:border-box;width:100%;min-height:40px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--sep);color:var(--l1);font:400 15px/1.45 var(--ui);resize:none;overflow:hidden}
+.bdate input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;cursor:pointer;font-size:16px}
+/* (16 px, not 15: an iPhone enlarges the whole page by 16/15 when a field with smaller type is focused and leaves it enlarged -
+   the owner's second screenshot of 2026-12-11 23:26, everything 6.6% larger and cut at both sides; the map's own page forbids it
+   with maximum-scale=1, but since v15.14 the map is in the app's frame and the app's page did not) */
+.jt{display:block;box-sizing:border-box;width:100%;min-height:40px;margin:0;padding:10px 12px;border:0;border-radius:12px;background:var(--cell);box-shadow:inset 0 0 0 1px var(--sep);color:var(--l1);font:400 16px/1.4 var(--ui);resize:none;overflow:hidden}
 .jt::placeholder{color:var(--l3)}
 .jt:focus{outline:none;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .srcs{display:flex;flex-wrap:wrap;gap:6px}
@@ -3153,12 +3164,23 @@ function warmTables() {
     if (sw) sw.postMessage({ keep: urls }); else urls.forEach(u => fetch(u, { priority: 'low' }).catch(() => { }));
   } catch (e) { }
 }
+// (and how the page lies on this screen - the band at the foot of the home-screen app cannot be reproduced off an iPhone, so
+// the numbers are shown here for a screenshot: the screen, the page as iOS lays it out, the document, the band kept, how
+// short the layout still is, the map's frame, the page's enlargement and what is seen of it, the map's bottom edge)
+function screenLine() {
+  try {
+    const top = INAPP ? parent : window, vf = top.__viewfit ? top.__viewfit() : null, vv = top.visualViewport;
+    const fr = INAPP && window.frameElement ? Math.round(window.frameElement.getBoundingClientRect().height) : null;
+    return `Screen ${screen.width}×${screen.height} · page ${top.innerWidth}×${top.innerHeight}` + (vf ? ` · laid ${Math.round(vf.laid)} · document ${vf.doc} · band ${parseFloat(vf.vgap) || 0} · short ${vf.short} · home screen ${vf.standalone ? 'yes' : 'no'}` : '')
+      + (fr != null ? ` · frame ${fr}` : '') + (vv ? ` · zoom ${(+vv.scale).toFixed(3)} · seen ${Math.round(vv.height)}` : '') + ` · foot ${parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sa-b')) || 0}`;
+  } catch (e) { return ''; }
+}
 function loadLine() {
   try {
-    const v = JSON.parse(localStorage.getItem('jtm-load') || 'null'); if (!v) return '';
+    const v = JSON.parse(localStorage.getItem('jtm-load') || 'null'); if (!v) return screenLine();
     const s = ms => (ms / 1000).toFixed(1) + ' s';
     const t = (() => { try { return JSON.parse(localStorage.getItem('jtm-table') || 'null'); } catch (e) { return null; } })();
-    return `Last opening on this device: map ${v.frame ? s(v.frame) : '—'} · island ${s(v.island)}` + (v.bin != null ? ` · model ${s(v.bin)} from the ${v.from}` : '') + (t ? ` · ${t.id} street table ${s(t.ms)}` : '') + (LITE.on ? ` · tables laid lighter (the page closed while ${LITE.why || 'a table'} was being laid)` : '');
+    return `Last opening on this device: map ${v.frame ? s(v.frame) : '—'} · island ${s(v.island)}` + (v.bin != null ? ` · model ${s(v.bin)} from the ${v.from}` : '') + (t ? ` · ${t.id} street table ${s(t.ms)}` : '') + (LITE.on ? ` · tables laid lighter (the page closed while ${LITE.why || 'a table'} was being laid)` : '') + ' · ' + screenLine();
   } catch (e) { return ''; }
 }
 async function islandBytes() {
@@ -3446,7 +3468,7 @@ function openTokyo(o = {}) {
   $('#tkp h2').textContent = TKY.area + '街区'; $('#tkframe').title = TKY.area + '街区沙盘'; paintRegion();
   TKY.attr = $('#attr').innerHTML;
   $('#attr').innerHTML = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors · ' + (st.city ? '<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">PLATEAU</a>（国土交通省）· ' : '') + '出典：国土地理院 · <a href="' + esc(st.notice) + '" target="_blank" rel="noopener">Pocket City</a> © April Zhu（非商业使用）';
-  attrShow();
+  attrFold();      // (no line over the table on entering - the owner, 2026-12-11 23:40; the credits open from the (i), and one line shows when the app starts)
   let f = $('#tkframe');
   if (TKY.ready && f.dataset.live === st.id) { tkPost({ t: 'pause', on: false }); tkEnter(); }   // (still laid out from a moment ago)
   else {
@@ -3477,8 +3499,10 @@ function tkEnter() {
   setTimeout(() => { if (TKY.on && m3 && view === '3d') m3.stop(); }, 900);   // the islands rest under it
   tkRest();
 }
-// the sources' credit on a street table: shown as the table opens, folded into a small (i) after five seconds or at the
-// first touch of the table (the terms of the OpenStreetMap attribution guideline), opened again from the (i)
+// the sources' credit on a street table: behind a small (i) from the moment the table opens (v15.22 - until then it was
+// laid over the table for five seconds on every entering, and the owner asked for it off the map); the (i) lays it out for
+// five seconds or until the table is touched. What the OpenStreetMap attribution guideline asks to be SEEN is the one
+// line at start-up (the app's opening, app.js osmStart; this page's own #osmstart when it is opened outside the app).
 const ATTR = { t: 0 };
 // (on a phone the strip ran along the foot of the screen and its middle was behind the dock - "© OpenStreetMap co… Pocket City
 // © April…": there it now stands above the dock, on as many lines as it needs)
@@ -3494,6 +3518,10 @@ function attrFold() { const a = $('#attr'), b = $('#attri'); if (!a || !b || !TK
 function attrOff() { clearTimeout(ATTR.t); const a = $('#attr'), b = $('#attri'); if (a) a.classList.remove('min', 'up', 'overlist'); if (b) { b.hidden = true; b.classList.remove('overlist'); } }
 document.addEventListener('DOMContentLoaded', () => { const b = $('#attri'); if (b) b.onclick = e => { e.stopPropagation(); attrShow(); }; });
 addEventListener('pointerdown', e => { if (TKY.on && !e.target.closest('#attr, #attri')) setTimeout(attrFold, 0); }, true);
+// (and the start-up notice: once, when this page is opened outside the app - a shared link, a browser tab)
+{ const start = () => { const o = $('#osmstart'); if (!o || INAPP) return; const go = () => { o.hidden = false; o.addEventListener('animationend', () => { o.hidden = true; }); setTimeout(() => { o.hidden = true; }, 12000); };      // (five seconds, then it fades: the style sheet times it)
+    if (!document.hidden) go(); else document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); go(); } }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start(); }
 function closeTokyo(keep) {
   if (!TKY.on) return;
   tkPost({ t: 'pause', on: true });

@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '8930e10bf7', PAGE = 'app';
+  var BUILD = '5146997f51', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -57,7 +57,7 @@ var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location
   var css = document.createElement('style');
   css.textContent = page === 'map'
     ? 'html{background:#0d2944}html body{background:#023c64 linear-gradient(180deg,#023c64 0%,#02607e 46%,#047a8c 100%)}html.vgap,html.vgap body{height:var(--app-h)!important;overflow:hidden;overscroll-behavior:none}'
-    : 'html.vgap :is(.orb-intro,.brand-opening,.scenery-echo){bottom:calc(-1 * var(--vgap))!important}';
+    : 'html.vgap body{min-height:var(--app-h)!important}html.vgap :is(.orb-intro,.brand-opening,.scenery-echo){bottom:calc(-1 * var(--vgap))!important}';
   (document.head || root).appendChild(css);
   // (a page in a frame - the map inside the app, v15.14 - is the frame's size, not the screen's: the app page around it
   // minds the screen and its band; here only the pinch rule below applies)
@@ -142,7 +142,10 @@ var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location
   setInterval(function () { if (!document.hidden) fit(false); }, 2000);              // (a band that comes later is found)
   // (the app asks for a measure the moment the map is shown or left, and for a heal once its own page is back)
   window.__viewfitFit = function () { fit(false); }; window.__viewfitHeal = soon;
-  window.__viewfit = function () { probes(); return { standalone: standalone, screen: screen.width + 'x' + screen.height, inner: innerWidth + 'x' + innerHeight, laid: probe.getBoundingClientRect().height, sat: sat.getBoundingClientRect().height, tallest: tallest(), vgap: on ? getComputedStyle(root).getPropertyValue('--vgap') : '0', heals: heals }; };
+  // (by how much the layout is still reported short of the screen while a band is kept: 0 once iOS lays the page out whole)
+  window.__viewfitShort = function () { if (!standalone || !on) return 0; probes(); var d = Math.round(screenH() - probe.getBoundingClientRect().height); return d > 0 && d <= 80 ? d : 0; };
+  window.__viewfit = function () { probes(); return { standalone: standalone, screen: screen.width + 'x' + screen.height, inner: innerWidth + 'x' + innerHeight, laid: probe.getBoundingClientRect().height, sat: sat.getBoundingClientRect().height, tallest: tallest(), vgap: on ? getComputedStyle(root).getPropertyValue('--vgap') : '0', heals: heals,
+    short: window.__viewfitShort(), doc: root.scrollHeight, body: document.body ? document.body.offsetHeight : 0, zoom: window.visualViewport ? visualViewport.scale : 1, view: window.visualViewport ? Math.round(visualViewport.height) : 0 }; };
   // (and the page itself never zooms like a web page: a pinch is the map's or nothing - a pinch that began on a label used
   // to zoom the whole page in Safari, which then stayed zoomed, blurred, and no pinch on the map could take it back)
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, function (e) { e.preventDefault(); }, { passive: false }); });
@@ -152,7 +155,7 @@ var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location
 (function () { var old = function () { if (/^#[a-z]+(?:&|$)/.test(location.hash)) { location.replace('map.html' + location.hash); return true; } };
   if (!old()) addEventListener('hashchange', function (e) { if (old()) e.stopImmediatePropagation(); }); })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f5eb">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -681,7 +684,7 @@ html.space,html.space body{background:#040a19;overscroll-behavior:none}
 .world.space .wstats span,.world.space .wnext span{color:rgba(214,224,240,.66)}
 .world.space .wnext em{color:#f3c56b}
 </style>
-<link rel="stylesheet" href="app/journey-afebaf9f4f.css">
+<link rel="stylesheet" href="app/journey-6e3eb77aed.css">
 <script>window.JTM_CONFIG = { url: 'https://mdyekcudiwutxludehwv.supabase.co' || location.origin, key: 'sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO', site: 'https://ystaredu.github.io/japan-trip-map/', turnstile: '', sandbox: '', map: 'map.html' };</script>
 <script src="demo.js"></script>
 </head>
@@ -743,6 +746,6 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
 }
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app/app-9f67c85450.js" defer></script>
+<script src="app/app-30fc49ec10.js" defer></script>
 </body>
 </html>

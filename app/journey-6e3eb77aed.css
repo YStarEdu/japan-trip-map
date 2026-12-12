@@ -403,16 +403,30 @@ body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkM
 html.inmap .mapframe{opacity:1;pointer-events:auto}
 html.inmap-done #root,html.inmap-done .toast{display:none!important}
 html.inmap,html.inmap body{overflow:hidden!important;overscroll-behavior:none}
-/* The band at the foot of the map in the home-screen app (v15.21). iOS sometimes lays the page out a status bar short;
-   src/viewfit.js measures that band (html.vgap, --vgap, --app-h: the screen's height) and the app's own full-screen layers
-   reach into it - but the map's frame, since it was put in the app (v15.14), was never told: it stayed as tall as the short
-   page and the band showed under it for the whole visit (the owner's screenshot of 2026-12-11 21:50; v15.18 had blamed the
-   app's page being out of the layout, a guess that was wrong). The frame is now as tall as the screen whenever a band
-   is measured. */
+/* The band at the foot of the map in the home-screen app. iOS sometimes lays the page out a status bar short;
+   src/viewfit.js measures that band (html.vgap, --vgap, --app-h: the screen's height). v15.21 made the map's frame as tall
+   as the screen whenever a band is measured - and the frame's bottom keys were then cut in half by the band (the owner's
+   screenshots of 2026-12-11 23:26): under the map the app's page is out of the layout, so the DOCUMENT ended at the short
+   height, and what lies below the foot of the document is not drawn. Now the document itself is as tall as the screen
+   while a band is kept (viewfit.js: body's min-height), the frame with it, and the app adds to the map's bottom edge
+   whatever iOS still reports the layout short by (app.js, mapEdges): no key of the map lies in a band, drawn or not.
+   The layout can be imitated off an iPhone (tools/qa/band-short.py); what iOS draws below the document cannot - see the note at
+   the top of viewfit.js. */
 html.vgap .mapframe{height:var(--app-h)!important}
-/* (and what lies past the page's box takes the colour of the page's own root - the band in the screenshot was the world's
-   dusk, #baa7a0, under a map: while the map shows the root is the map's deep sea, so a band not yet measured is sea) */
+/* (and what lies past the document takes the colour of the page's own root - the band of 21:50 was the world's dusk,
+   #baa7a0, under a map: while the map shows, the root is the map's deep sea, and so is the body once the app's page under
+   the map is put away - it is as tall as the screen now and must not show its paper) */
 html.inmap{background-color:#0d2944!important}
+html.inmap-done body{background:#0d2944!important}
+/* The one line the OpenStreetMap licence asks to be seen (its attribution guideline: on the map, or on a screen shown
+   when the app starts, for five seconds). It is no longer laid over the map or the street tables (the owner, 2026-12-11
+   23:40: not on the map); it shows once when the app starts, at the foot of the opening, and goes after five seconds
+   (app.js, osmStart). The full list stays in the map's settings, under its data sources, and behind the tables' (i). */
+.osm-start{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 76px);transform:translateX(-50%);z-index:120;margin:0;padding:2px 9px;border-radius:999px;
+  background:rgba(248,245,235,.78);color:rgba(52,56,48,.82);font:500 10px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;letter-spacing:.01em;white-space:nowrap;pointer-events:none;opacity:1;animation:osm-start-out .6s ease 5s forwards}
+/* (timed by the style sheet, not by a script's timer: while the map is fetched ahead the page is busy and a timer came seconds late) */
+@keyframes osm-start-out{to{opacity:0;visibility:hidden}}
+html.inmap .osm-start{display:none}
 
 .cover,.frame{position:absolute;inset:0;overflow:hidden}.cover{isolation:isolate;font:500 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203f3b}.frame{z-index:-1;pointer-events:none}
 .artboard{position:absolute;inset:0;width:100%;height:100%}.plate,.sky,.actors{position:absolute;inset:0;width:100%;height:100%}.plate{object-fit:cover}
