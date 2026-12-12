@@ -401,13 +401,18 @@ body{background:#f8f9f7;color:var(--travel-ink);font-family:-apple-system,BlinkM
    tapped; once it covers the screen the app's own page under it is put away (its scenes stop) until the map's back key */
 .mapframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;margin:0;padding:0;z-index:300;opacity:0;pointer-events:none;background:transparent;transition:opacity .28s ease}
 html.inmap .mapframe{opacity:1;pointer-events:auto}
-/* (the app's own page stays in the layout under the map, only unseen: taken out of it - display:none, v15.14 - the home-screen
-   app's page was laid out a status bar short, which left a band of the app's colour at the foot of the map, and the page then
-   "healed" itself in flashes, the map going blank each time; the owner's recording of 2026-12-11 14:41, frame by frame) */
-html.inmap-done #root{visibility:hidden!important;pointer-events:none!important}
-html.inmap-done #root *,html.inmap-done #root *::before,html.inmap-done #root *::after{animation-play-state:paused!important}
-html.inmap-done .toast{display:none!important}
+html.inmap-done #root,html.inmap-done .toast{display:none!important}
 html.inmap,html.inmap body{overflow:hidden!important;overscroll-behavior:none}
+/* The band at the foot of the map in the home-screen app (v15.21). iOS sometimes lays the page out a status bar short;
+   src/viewfit.js measures that band (html.vgap, --vgap, --app-h: the screen's height) and the app's own full-screen layers
+   reach into it - but the map's frame, since it was put in the app (v15.14), was never told: it stayed as tall as the short
+   page and the band showed under it for the whole visit (the owner's screenshot of 2026-12-11 21:50; v15.18 had blamed the
+   app's page being out of the layout, a guess that was wrong). The frame is now as tall as the screen whenever a band
+   is measured. */
+html.vgap .mapframe{height:var(--app-h)!important}
+/* (and what lies past the page's box takes the colour of the page's own root - the band in the screenshot was the world's
+   dusk, #baa7a0, under a map: while the map shows the root is the map's deep sea, so a band not yet measured is sea) */
+html.inmap{background-color:#0d2944!important}
 
 .cover,.frame{position:absolute;inset:0;overflow:hidden}.cover{isolation:isolate;font:500 16px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#203f3b}.frame{z-index:-1;pointer-events:none}
 .artboard{position:absolute;inset:0;width:100%;height:100%}.plate,.sky,.actors{position:absolute;inset:0;width:100%;height:100%}.plate{object-fit:cover}

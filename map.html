@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '909cfaf88f', PAGE = 'map';
+  var BUILD = 'bbd339916a', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
@@ -106,6 +106,10 @@
   }
   function heal() {
     if (!standalone || typing() || document.hidden || !document.body) return;
+    // (not while the map shows over the app: taking the body out and back blanks the map for a moment - the three flashes
+    // of the recording of 2026-12-11 - and there the band is covered by the map's frame itself, journey.css; the heal runs
+    // again once the app's own page is back)
+    if (root.classList.contains('inmap')) return;
     var want = short(), now = Date.now();
     if (!want || now - healAt > 60000) heals = 0;            // (tries are counted per short spell: a new one gets new tries)
     if (!want || now - healAt < 1200 || heals >= 6) return;
@@ -113,12 +117,8 @@
     // (scroll positions are kept: a box taken out of the layout forgets them)
     var keep = [], all = document.body.getElementsByTagName('*'), y = window.scrollY;
     for (var i = 0; i < all.length; i++) if (all[i].scrollTop || all[i].scrollLeft) keep.push([all[i], all[i].scrollTop, all[i].scrollLeft]);
-    // (while the map shows over the app - its frame is a child of the body - the first tries take only the app's own, unseen,
-    // page out and back: taking the body out blanks the map for a moment, 2026-12-11)
-    var b = document.body, inmap = root.classList.contains('inmap'), own = inmap && heals <= 2 ? document.getElementById('root') : null;
-    if (own) b = own;
-    var d = b.style.display;
-    b.style.setProperty('display', 'none', 'important'); void b.offsetHeight; b.style.display = d; void b.offsetHeight;
+    var b = document.body, d = b.style.display;
+    b.style.display = 'none'; void b.offsetHeight; b.style.display = d; void b.offsetHeight;
     for (var k = 0; k < keep.length; k++) { keep[k][0].scrollTop = keep[k][1]; keep[k][0].scrollLeft = keep[k][2]; }
     if (y) window.scrollTo(0, y);
     setTimeout(function () { if (!short()) { heals = 0; fit(true); } }, 300);
@@ -134,6 +134,8 @@
   document.addEventListener('focusout', function (e) { var t = e.target; if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) soon(); }, true);
   if (window.visualViewport) { var vvT = 0; visualViewport.addEventListener('resize', function () { clearTimeout(vvT); vvT = setTimeout(heal, 250); }); }
   setInterval(function () { if (!document.hidden) fit(false); }, 2000);              // (a band that comes later is found)
+  // (the app asks for a measure the moment the map is shown or left, and for a heal once its own page is back)
+  window.__viewfitFit = function () { fit(false); }; window.__viewfitHeal = soon;
   window.__viewfit = function () { probes(); return { standalone: standalone, screen: screen.width + 'x' + screen.height, inner: innerWidth + 'x' + innerHeight, laid: probe.getBoundingClientRect().height, sat: sat.getBoundingClientRect().height, tallest: tallest(), vgap: on ? getComputedStyle(root).getPropertyValue('--vgap') : '0', heals: heals }; };
   // (and the page itself never zooms like a web page: a pinch is the map's or nothing - a pinch that began on a label used
   // to zoom the whole page in Safari, which then stayed zoomed, blurred, and no pinch on the map could take it back)
@@ -1028,8 +1030,14 @@ body.pcopen{overflow:hidden}
    grey one for the rest, grey segmented controls and switches. Nothing turns, nothing pulses on its own. */
 .attr:empty{display:none}
 .attr.min{display:none!important}
-body.tokyo .attr.up{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 20px);bottom:calc(130px + var(--sa-b));text-align:center;white-space:normal;overflow:visible;text-overflow:clip;border-radius:12px;padding:3px 10px;line-height:1.45}
+/* (v15.21: plain small words on the map, no plate - v15.18's wide plate across the map was worse than what it replaced,
+   the owner's screenshot of 2026-12-11 21:50. They must be seen when a map opens (OpenStreetMap, 国土地理院, PLATEAU, Pocket
+   City: the licences); they go at the first touch of the table or after five seconds, and the "i" brings them back.) */
+body.tokyo .attr.up{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);bottom:calc(130px + var(--sa-b));text-align:center;white-space:normal;overflow:visible;text-overflow:clip;
+  padding:0;border:0!important;outline:0;border-radius:0;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;color:rgba(255,255,255,.86);text-shadow:0 1px 2px rgba(6,20,40,.7),0 0 6px rgba(6,20,40,.45);font-size:8.5px;line-height:1.45;pointer-events:none}
+body.tokyo .attr.up a{pointer-events:auto}
 body.tokyo .attr.up.overlist{bottom:calc(246px + var(--sa-b))}
+.attri.overlist{bottom:calc(244px + var(--sa-b))}
 .attri{position:absolute;right:max(10px,var(--sa-r));bottom:max(10px,var(--sa-b));z-index:9;display:grid;place-items:center;width:28px;height:28px;padding:0;border:0;border-radius:50%;cursor:pointer;font:italic 600 14px/1 Georgia,'Times New Roman',serif}
 .attri[hidden]{display:none}
 /* names on the map (HTML over the picture): towns, islands, places, groups - one face, one size */
@@ -1281,6 +1289,9 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
 .toast.act{pointer-events:auto}
 .toast .tact{margin-left:8px;padding:2px 0;border:0;background:none;color:#ffb4a6;font:600 14px/1.35 var(--ui);cursor:pointer}
 @media (max-width:700px){body.inreg .list:not(.open) .lsearch{display:none}}
+/* (at the foot of the screen the region's list shows its name and its first place; the dock's keys stood on the second one's
+   words - "SHIBUYA SK" behind "旅行清单", the owner's screenshot of 2026-12-11 21:50. Pulled up, the list shows them all.) */
+@media (max-width:700px){body.inreg .list:not(.open) .row ~ .row{visibility:hidden}}
 </style>
 <style id="glass">/* ---------- one glass for every function key, the app's and the map's alike ----------
    Apple's glass: a clear capsule that blurs and brightens what lies behind it, a bright rim along its top edge, a soft
@@ -1329,7 +1340,7 @@ html{background:#0d2944}
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=66fd29e4d0"></script>
+<script src="vendor/map3d.js?v=7f5547cab4"></script>
 <script src="vendor/clouds3d.js?v=47765873db"></script>
 <script src="vendor/models3d.js?v=9e60e46ef4"></script>
 <script src="vendor/island3d.js?v=e3379972a4"></script>
@@ -1955,7 +1966,7 @@ function flush(say) {
       flush.again = false;
       for (const o of [...OUT]) {
         if (!OUT.includes(o) || o.bad === VISIT) continue;      // (replaced by a newer change to the same thing; or refused in this visit)
-        try { await send(o); sent(o); syncOk(); }
+        try { await Promise.race([send(o), new Promise((_, no) => setTimeout(() => no(new Error('network: no answer')), 25000))]); sent(o); syncOk(); }      // (a request that never answers would hold every later change back)
         catch (e) {
           if (e && e.code === 'viewer') { unqueue(o); roNote(); continue; }
           if (forGood(e)) {      // (refused, not lost: it stays on this device, over what a pull brings, and is tried once more each visit)
@@ -2879,7 +2890,9 @@ function inList(c) {
     if (!inJP(p.lat, p.lon)) continue;
     const d = Math.hypot((p.lat - lat) * 111320, (p.lon - lon) * 111320 * Math.cos(lat * Math.PI / 180)); if (d >= bd) continue;
     const pn = [key(p.n), key(p.ja)].filter(x => x.length >= 2);
-    if (pn.some(a => cn.some(b => a.includes(b) || b.includes(a)))) { bd = d; best = p; }
+    // (the same name, or all but the same: "Shibuya Sky" is not "Shibuya", a shop in the station is not the station -
+    // v15.19 took any name that held the other, and such a place could then not be added at all)
+    if (pn.some(a => cn.some(b => a === b || ((a.includes(b) || b.includes(a)) && Math.min(a.length, b.length) / Math.max(a.length, b.length) >= .8)))) { bd = d; best = p; }
   }
   return best;
 }
@@ -3473,11 +3486,12 @@ function attrPlace() {
   const a = $('#attr'), d = $('.dock'); if (!a) return;
   const up = TKY.on && matchMedia('(max-width:700px)').matches && d && d.offsetParent; a.classList.toggle('up', !!up);
   // (above the dock and the scale; above the top of the region's list, where that stands at the foot of the screen)
-  a.classList.toggle('overlist', !!up && document.body.classList.contains('inreg') && !list.classList.contains('gone') && !list.classList.contains('open'));
+  const over = !!up && document.body.classList.contains('inreg') && !list.classList.contains('gone') && !list.classList.contains('open');
+  a.classList.toggle('overlist', over); const b = $('#attri'); if (b) b.classList.toggle('overlist', over);      // (the "i" too: under the list's top it could not be seen)
 }
 function attrShow() { const a = $('#attr'), b = $('#attri'); if (!a || !b) return; a.classList.remove('min'); b.hidden = true; attrPlace(); clearTimeout(ATTR.t); ATTR.t = setTimeout(attrFold, 5000); }
-function attrFold() { const a = $('#attr'), b = $('#attri'); if (!a || !b || !TKY.on || !a.innerHTML) return; clearTimeout(ATTR.t); a.classList.add('min'); b.hidden = false; }
-function attrOff() { clearTimeout(ATTR.t); const a = $('#attr'), b = $('#attri'); if (a) a.classList.remove('min', 'up', 'overlist'); if (b) b.hidden = true; }
+function attrFold() { const a = $('#attr'), b = $('#attri'); if (!a || !b || !TKY.on || !a.innerHTML) return; clearTimeout(ATTR.t); a.classList.add('min'); b.hidden = false; attrPlace(); }
+function attrOff() { clearTimeout(ATTR.t); const a = $('#attr'), b = $('#attri'); if (a) a.classList.remove('min', 'up', 'overlist'); if (b) { b.hidden = true; b.classList.remove('overlist'); } }
 document.addEventListener('DOMContentLoaded', () => { const b = $('#attri'); if (b) b.onclick = e => { e.stopPropagation(); attrShow(); }; });
 addEventListener('pointerdown', e => { if (TKY.on && !e.target.closest('#attr, #attri')) setTimeout(attrFold, 0); }, true);
 function closeTokyo(keep) {
@@ -3544,7 +3558,8 @@ addEventListener('message', e => {
   else if (m.t === 'pick') { if (m.kind === 'trip') { const q = ALL.find(x => x.id === m.id); if (q) select(q); } else tkOsmCard(m); }
   else if (m.t === 'tap') { if (picking() && form) pinMoved(m.lat, m.lon); }
   else if (m.t === 'north') toast(m.to === 0 ? '已朝北' : '已回到默认视角');
-  else if (m.t === 'touch') { if ($('#stage').clientWidth <= 700 && !card.hidden && SHEET.d !== 'peek' && typeof setSheet === 'function') setSheet('peek'); }
+  else if (m.t === 'touch') { attrFold();      // (the table was touched: the credits step aside - the page's own listener cannot hear a touch inside the table's frame)
+    if ($('#stage').clientWidth <= 700 && !card.hidden && SHEET.d !== 'peek' && typeof setSheet === 'function') setSheet('peek'); }
   else if (m.t === 'esc') { if (!card.hidden) closeCard(); }
   else if (m.t === 'error') { toast(TKY.cur && TKY.cur.city ? '街区沙盘没能打开，稍后再试' : '东京沙盘没能打开，稍后再试'); closeTokyo(); }
 });
