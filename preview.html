@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="origin"><meta name="robots" content="noindex">
+<title>My Journey · Map</title><link rel="stylesheet" href="vendor/leaflet.css">
+<style>body{margin:0;color:#123f40}#m{height:100vh;background:#dae8df}.leaflet-control-attribution{font-size:10px}.leaflet-container a{color:#133a3c}#pos{position:absolute;left:6px;top:6px;padding:3px 6px;border-radius:8px;color:#133a3c;background:#fffef6ef;font:600 11px system-ui;z-index:950}</style></head>
+<body><div id="m"></div><span id="pos"></span><script src="vendor/leaflet.js"></script><script>
+const [x,y]=location.hash.slice(1).split(',').map(Number);
+if(Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x)<85&&Math.abs(y)<=180){
+ document.getElementById('pos').textContent=x.toFixed(5)+' · '+y.toFixed(5);
+ const map=L.map('m',{zoomControl:false,scrollWheelZoom:false,dragging:false,keyboard:false,doubleClickZoom:false,touchZoom:false,boxZoom:false}).setView([x,y],16);
+ map.attributionControl.setPrefix(false);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© <a target="_blank" rel="noopener" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+ L.circleMarker([x,y],{radius:9,weight:3,color:'white',fillOpacity:1,fillColor:'#cc482d'}).addTo(map);
+}
+</script></body></html>

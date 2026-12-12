@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '7405b30c92', PAGE = 'app';
+  var BUILD = 'a7128f91af', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, last = 0;
   function typing() {
+    if (document.querySelector('dialog[open],#addp:not([hidden]),#card:not([hidden]).card') || document.documentElement.classList.contains('inmap')) return true;
     var a = document.activeElement;
     return !!(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable) && (a.value || a.textContent));
   }
@@ -149,11 +150,16 @@
 (function () { var old = function () { if (/^#[a-z]+(?:&|$)/.test(location.hash)) { location.replace('map.html' + location.hash); return true; } };
   if (!old()) addEventListener('hashchange', function (e) { if (old()) e.stopImmediatePropagation(); }); })();
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f5eb">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>My Journey</title>
+<title>My Journey · Travel maps and journals</title>
+<meta name="description" content="Explore Tokyo in 3D, plan a route with friends and keep a personal map of the places you love. Try My Journey without an account.">
+<meta property="og:title" content="My Journey · Explore Tokyo in 3D">
+<meta property="og:description" content="See a landmark at dusk, plan your walk and save a city postcard.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://ystaredu.github.io/japan-trip-map/app/valley/b-wide.webp">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="app/splash/launch-320x568@2.png">
@@ -678,7 +684,7 @@ html.space,html.space body{background:#040a19;overscroll-behavior:none}
 .world.space .wstats span,.world.space .wnext span{color:rgba(214,224,240,.66)}
 .world.space .wnext em{color:#f3c56b}
 </style>
-<link rel="stylesheet" href="app/journey-7c99ae4290.css">
+<link rel="stylesheet" href="journey-ddd842a460.css">
 <script>window.JTM_CONFIG = { url: 'https://mdyekcudiwutxludehwv.supabase.co' || location.origin, key: 'sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO', site: 'https://ystaredu.github.io/japan-trip-map/', turnstile: '', sandbox: '', map: 'map.html' };</script>
 </head>
 <body>
@@ -739,6 +745,6 @@ if ((!location.hash || ['#/','#/title'].includes(location.hash)) && !/[?&](?:cod
 }
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app/app-30fc49ec10.js" defer></script>
+<script src="app-165e03d783.js" defer></script>
 </body>
 </html>
