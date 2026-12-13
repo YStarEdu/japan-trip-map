@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'de0c32c202', PAGE = 'map';
+  var BUILD = 'feb66f5e94', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1572,6 +1572,8 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 #sres .post-choice:after{content:"›";margin-left:auto;font-size:19px}
 :is(#sres,#root) .note-choices{display:grid;gap:6px;padding:4px 0;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
 :is(#sres,#root) .note-choices button{display:block;overflow:hidden;text-align:start;padding:12px;min-height:48px;background:#eaf3ef;color:#163838;font:600 16px/1.35 system-ui;border-radius:14px;overflow-wrap:anywhere;border:none;cursor:pointer}
+
+#sres .note-plan{display:block;width:100%;background:#15483f;color:white;border:0;min-height:46px;border-radius:23px;font:600 16px/1.3 system-ui;margin:5px 0;padding:8px 12px;cursor:pointer}
 </style>
 <script>window.JTM_CONFIG={"url":"https://mdyekcudiwutxludehwv.supabase.co","key":"sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO","site":"https://ystaredu.github.io/japan-trip-map/"};</script>
 <script src="tripsync-949dae6377.js"></script>
@@ -1695,7 +1697,10 @@ const CATART = {
 
 // This host passes only place names and coordinates to the same-origin route viewer.
 window.myDirections=function(to,items=[],language,owner=document.body,options={}){
- const read=p=>({lat:+p.lat,lon:+p.lon,n:String(p.n||p.name||'').slice(0,96)});
+ const read=p=>({lat:+p.lat,lon:+p.lon,n:String(p.n||p.name||'').slice(0,96),
+  exact:p.exact===true&&!p.est&&!p.town,
+  ...(p.est||p.town?{notVenue:true}:{}),
+  ...(/^[A-Z]{2}$/.test(p.cc)?{cc:p.cc}:{})});
  const d=document.createElement('dialog'),frame=document.createElement('iframe');
  // Also injected as a classic script by the Japan map (no imports).
  const raw=String(language||new URLSearchParams(location.search).get('lang')||document.documentElement.lang||'en').replaceAll('_','-').toLowerCase();
@@ -1720,7 +1725,28 @@ window.myDirections=function(to,items=[],language,owner=document.body,options={}
  frame.style.cssText='border:0;width:100%;height:100%;display:block';
  d.append(frame);owner.append(d);d.showModal();
  let ready=false;
- const close=()=>{d.close();d.remove();removeEventListener('message',receive);removeEventListener('hashchange',close);clearTimeout(timeout)};
+ // Capture the profile at launch, including routes opened inside Japan's
+ // same-origin map. No GPS position crosses the frame boundary. The host
+ // independently checks a new fix before recording anything.
+ const embedded=window.frameElement?.classList.contains('mapframe')?window.frameElement:null;
+ const host=embedded?parent:window;
+ let arrival;
+ try{arrival=host.myJourneyRouteArrival?.()}catch{}
+ if(typeof arrival==='function'){
+  const hash=host.location.hash;
+  frame.journeyArrival=(pin,active)=>{
+   const current=()=>ready&&d.open&&d.isConnected&&frame.isConnected&&!document.hidden&&
+    (!embedded||embedded.isConnected&&!embedded.inert)&&host.location.hash===hash&&active();
+   if(current())return arrival(pin,null,current)
+  }
+ }
+ const close=()=>{
+  if(!d.isConnected)return;
+  ready=false;delete frame.journeyArrival;d.close();d.remove();
+  removeEventListener('message',receive);removeEventListener('hashchange',close);
+  if(embedded){host.removeEventListener('hashchange',close);removeEventListener('pagehide',close)}
+  clearTimeout(timeout);options.onClose?.()
+ };
  const receive=e=>{
   if(e.origin!==origin||e.source!==frame.contentWindow||!e.data?.mjRoute)return;
   if(e.data.mjRoute==='close')close();
@@ -1731,6 +1757,7 @@ window.myDirections=function(to,items=[],language,owner=document.body,options={}
  const timeout=setTimeout(()=>{if(ready||!d.open)return;const b=document.createElement('button');b.style.cssText='position:absolute;top:12%;left:10%;width:80%;padding:18px;color:#fff;background:#173f40;border-radius:20px';b.textContent=offline;b.onclick=close;d.append(b)},8500);
  d.addEventListener('cancel',e=>{e.preventDefault();close()});
  addEventListener('message',receive);addEventListener('hashchange',close);
+ if(embedded){host.addEventListener('hashchange',close);addEventListener('pagehide',close)}
  frame.src='directions.html?lang='+lang;
 };
 
@@ -2846,9 +2873,39 @@ function openFlat(p) {
   const postUrl=p.source?.post?shareParser.readPost(p.source.u)?.url:undefined;
   APP.up({t:'visit',postUrl,name:txt(p.n || p.name || I18N.T(p.area) || I18N.T('地图上的位置'),120),lat:p.lat,lng:p.lon,exact:p.exact !== false && !p.est,flat:true});
 }
-function collectStamp(p){
-  if(!INAPP||!APP.shown||!p||!inJP(p.lat,p.lon))return;
-  APP.up({t:'stamp',name:txt(p.n||p.name,120),lat:p.lat,lng:p.lon});
+// Only an explicit place card is a destination. A camera centre, city
+// overview, journal checkbox or imprecise search result cannot earn a stamp.
+const stampable = p => INAPP && p && !p.est && !p.town && p.exact!==false && inJP(p.lat,p.lon);
+const stampButton = p => stampable(p) ? '<button type="button" class="act" data-jstamp aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 3 3 5-6"/></svg><span data-raw></span></button>' : '';
+function arrival(){
+  if(!APP.shown||document.hidden||card.hidden||document.querySelector(".mj-navigation[open]"))return null;
+  const p=TKY.on&&TKY.osm||sel;
+  if(!stampable(p))return null;
+  const name=txt(p.n||p.name,120);
+  return name?{name,lat:p.lat,lng:p.lon,exact:true}:null;
+}
+let observedPlace,stampLabel;
+function paintStamp(){
+  const label=$('[data-jstamp] span',cbody);
+  if(label)label.textContent=stampLabel||APP.checkIn||({en:'Check in',ja:'訪問記録'}[I18N.lang]||'打卡');
+}
+function syncArrival(){
+  const q=arrival();
+  if(observedPlace&&(!q||q.lat!==observedPlace.lat||q.lng!==observedPlace.lng||q.name!==observedPlace.name)){
+    APP.up({t:'arrivalEnd'});observedPlace=null;stampLabel='';
+  }
+  if(q&&!observedPlace){
+    observedPlace=q;APP.up({t:'arrival',...q});
+  }
+  if(q)paintStamp();
+}
+function placeDirections(p,nearby){
+  window.myDirections(p,ALL,I18N.lang,document.body,{nearby,onClose:syncArrival});
+  syncArrival()
+}
+function collectStamp(){
+  const q=arrival();
+  if(q)APP.up({t:'stamp',...q});
 }
 const flatButton = () => INAPP ? '<button type="button" class="act pri" data-jmap>' + $('#jmap').innerHTML + '</button>' : '';
 // Embedded 3D cards keep route planning and nearby search in Map.
@@ -2856,9 +2913,14 @@ const placeActions = () => INAPP ? flatButton() : `
     <button type="button" class="act pri" data-route>${IC.dir}<span>路线</span></button>
     <button type="button" class="act" data-nearby aria-label="附近美食">${IC.map}<span>附近</span></button>`;
 function wirePlaceActions(p) {
-  if (INAPP) { $('[data-jmap]',cbody).onclick=()=>openFlat(p); return; }
-  $('[data-route]',cbody).onclick=()=>window.myDirections(p,ALL,I18N.lang);
-  $('[data-nearby]',cbody).onclick=()=>window.myDirections(p,ALL,I18N.lang,document.body,{nearby:true});
+  if (INAPP) {
+    $('[data-jmap]',cbody).onclick=()=>openFlat(p);
+    const stamp=$('[data-jstamp]',cbody);
+    if(stamp)stamp.onclick=collectStamp;
+    syncArrival();return;
+  }
+  $('[data-route]',cbody).onclick=()=>placeDirections(p,false);
+  $('[data-nearby]',cbody).onclick=()=>placeDirections(p,true);
 }
 $('#jmap').onclick = () => {
   const a = TKY.on ? TKY.cur : focusArea;
@@ -2895,6 +2957,7 @@ function cardHTML(p) {
   const dur = p.dur && [...p.dur].length <= 9 ? p.dur : '';
   return `<header class="ch"><span class="art">${artImg(p, p.n + ' 贴纸')}</span><div><h2>${esc(p.n)}</h2><p class="carea">${CATS[p.cat][0]} · ${esc(p.area)}${p.sub ? ' · ' + esc(p.sub) : ''}</p>${p.ja ? `<p class="cja" lang="ja">${esc(p.ja)}</p>` : ''}</div></header>
   <div class="cact">
+    ${stampButton(p)}
     ${placeActions()}
     ${site ? `<a class="act" href="${esc(site[1])}" target="_blank" rel="noopener">${IC.web}<span>${p.bk.lv !== 'none' ? '预约' : '官网'}</span></a>` : ''}
     ${!TKY.on && staged(p) ? `<button type="button" class="act" id="tkgo">${IC.block}<span>街区</span></button>` : ''}
@@ -3026,7 +3089,7 @@ function refreshJrnl(id) {
 }
 function wireJrnl(p) {
   const redo = () => { const j = $('.jrnl', cbody); if (j && sel && sel.id === p.id) { j.outerHTML = jrnlHTML(sel); wireJrnl(sel); } };
-  const bb = $('#beenb', cbody); if (bb) bb.onclick = () => { const on=!BEEN.has(p.id); setBeen(p.id,on); if(on&&BEEN.has(p.id))collectStamp(p); redo(); };
+  const bb = $('#beenb', cbody); if (bb) bb.onclick = () => { const on=!BEEN.has(p.id); setBeen(p.id,on); redo(); };
   const bd = $('#beend', cbody);
   if (bd) { bd.onchange = () => { if (/^\d{4}-\d\d-\d\d$/.test(bd.value) && bd.value <= today()) { setBeenDay(p.id, bd.value); redo(); } }; bd.onclick = () => { try { bd.showPicker(); } catch (e) { } }; }
   for (const [sel_, key] of [['#whyt', 'why'], ['#feelt', 'feel']]) {
@@ -3069,7 +3132,7 @@ function ensureVisible(p) {
   if (dx || dy) map.panBy([dx, dy], { animate: !reduce });
 }
 function step(d) { const vis = ALL.filter(q => q.vis); if (!sel || !vis.length) return; select(vis[(vis.indexOf(sel) + d + vis.length) % vis.length]); }
-function closeCard() { if (!card.hidden) SFX.close(); card.hidden = true; SHEET.on = false; if (TKY.on) { TKY.osm = null; tkPost({ t: 'sel', id: null }); } const prev = sel; sel = null; if (prev) refreshMarker(prev.id); paintRows(); if (m3) m3.select(null); paintRegion(); panel3d(); }
+function closeCard() { if (!card.hidden) SFX.close(); card.hidden = true; syncArrival(); SHEET.on = false; if (TKY.on) { TKY.osm = null; tkPost({ t: 'sel', id: null }); } const prev = sel; sel = null; if (prev) refreshMarker(prev.id); paintRows(); if (m3) m3.select(null); paintRegion(); panel3d(); }
 $('#cx').onclick = closeCard;
 
 // ---------- adding places ----------
@@ -3319,6 +3382,13 @@ function showPost(raw,batch=shareParser.postBatch(raw)){
   if(batch.length){
     endIdentify();sCtl?.abort();sCtl=null;ADD_SRC=null;paintCapCtx();$('#sq').value='';
     sres.replaceChildren(shareParser.postChoices(batch,I18N.lang,p=>showPost(p.caption+' '+p.url)));
+    if(INAPP){
+      const plan=document.createElement('button');
+      plan.type='button';plan.className='note-plan';
+      plan.textContent=({'zh-Hans':'规划一天',zh:'规划一天','zh-Hant':'規劃一天',ja:'1日プランを作る'})[I18N.lang]||'Plan a day';
+      plan.onclick=()=>{$('#sq').blur();APP.up({t:'plan',posts:batch.map(({caption,url})=>({caption,url}))})};
+      sres.prepend(plan)
+    }
     return true
   }
   const post=shareParser.readPost(raw);
@@ -4605,17 +4675,12 @@ function tkOsmCard(o) {
   card.hidden = false; card.scrollTop = 0;
   cbody.innerHTML = `<header class="ch"><span class="art tkart">${streetBadge(o,cat)}</span><div><h2>${esc(o.name)}</h2></div></header>${o.desc ? `<p class="cdesc">${esc(o.desc)}</p>` : ''}
   <div class="cact">
-    ${INAPP?'<button type="button" class="act" data-jstamp aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 3 3 5-6"/></svg><span data-raw></span></button>':''}
+    ${stampButton(o)}
     <button type="button" class="act" id="tkadd">${IC.plus}<span>加入清单</span></button>
     ${placeActions()}
   </div>
 `;
   wirePlaceActions(o);
-  const stamp=$('[data-jstamp]',cbody);
-  if(stamp){
-    $('span',stamp).textContent=APP.checkIn||({en:'Check in',ja:'訪問記録'}[I18N.lang]||'打卡');
-    stamp.onclick=()=>collectStamp(o)
-  }
   $('#tkadd', cbody).onclick = () => { openAdd(); if (o.source) { ADD_SRC = o.source; paintCapCtx(); } fillForm({ n: o.name, ja: o.ja || (/[぀-ヿ]/.test(o.name) ? o.name : ''), cat, area: TKY.area, lat: o.lat, lon: o.lon, est: o.exact===false }); const e = $('#f_est'); if (e && o.exact!==false) e.textContent = '📍 位置取自街区沙盘'; };
   openSheet(); paintRows(); paintRegion(); if (m3) m3.select(null); tkPost({ t: 'sel', id: null, osm: true }); tkInsets();      // (paintRegion: the region's list steps down while a card is up - behind this short card its top showed)
 }
@@ -4692,8 +4757,10 @@ function kbFit(top, h) {
 if (!INAPP && window.visualViewport) { const f = () => kbFit(visualViewport.offsetTop, visualViewport.height); visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); }
 addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (document.body.classList.contains('kb') && !(a && /^(INPUT|TEXTAREA)$/.test(a.tagName))) kbFit(0, innerHeight); }, 150));
 if (INAPP) {
+  document.addEventListener('visibilitychange',syncArrival);
   const showMap = on => {
     APP.shown = on;
+    syncArrival();
     if (!on) { if (m3) m3.stop(); if (window.BGM) BGM.stop(true); if (TKY.on) tkPost({ t: 'pause', on: true }); }
     else { if (TKY.on) tkPost({ t: 'pause', on: false }); else if (m3 && view === '3d') m3.start(); if (window.BGM && BGM.wanted) BGM.start(); }
   };
@@ -4701,6 +4768,10 @@ if (INAPP) {
     if (e.source !== parent || e.origin !== location.origin || !e.data || e.data.jtm !== 1) return;
     const m = e.data;
     if(typeof m.checkIn==='string')APP.checkIn=m.checkIn;
+    if(m.t==='arrivalStatus'&&observedPlace&&m.lat===observedPlace.lat&&m.lng===observedPlace.lng){
+      stampLabel=m.done&&typeof m.label==='string'?m.label:'';
+      paintStamp();
+    }
     if(m.show&&'jpTitle' in m){
       APP.jpTitle=typeof m.jpTitle?.en==='string'&&Array.isArray(m.jpTitle.names)?m.jpTitle:null;
       paintTrip()
@@ -4725,6 +4796,7 @@ if (INAPP) {
 }
 window.__tripMap = { inJapanShare, app: () => APP, region: () => focusArea, tokyo: () => TKY, openTokyo, closeTokyo, view: () => view, m3: () => m3, places: () => ALL, open: q => { const p = ALL.find(x => x.id === q || x.n.includes(q)); if (p) select(p, false); return p ? p.n : null; }, close: () => closeCard(), sheet: d => setSheet(d), add: () => openAdd(), draft: (lat, lon, n) => { openAdd(); fillForm({ n: n || '新地点', lat, lon, est: false, cat: 'sight', hours: { mode: 'unknown' } }); return !!form; }, pin: (lat, lon) => pinMoved(lat, lon), form: () => form && { lat: form.lat, lon: form.lon, src: form.src } };   // handle for checking the page from the browser console
 // (the journal's state and steps, for the same checks)
+window.__tripMap.arrival=arrival;
 window.__tripMap.j = { ALL: () => ALL, USER: () => USER, BEEN: () => BEEN, NOTE: () => NOTE, CAPS: () => CAPS, OUT: () => OUT, ACC: () => ACC, sel: () => sel, form: () => form, get LSK(){return LSK},
   setBeen, setNote, addSource, addCapture, pull, flush, exportCSV, exportJSON, placeCapture, visit, setSheet,
   removePlace, splitShare, platOf, inList, renderCands, okLink, cleanNote, kbFit, sheetFit, suggest, carries, tkOsmCard, applyRows: (rows) => applyRows(rows, performance.now()), onRow: r => onRow(r), remote: () => remote };
