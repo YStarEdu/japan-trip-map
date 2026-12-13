@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '7b60171d91', PAGE = 'map';
+  var BUILD = '1eb0d611e7', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -680,9 +680,8 @@ body.ro #okc{pointer-events:none;opacity:.5}
 .srow{display:flex;gap:8px;margin-top:14px}
 .srow input{flex:1;min-height:46px;padding:0 14px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;font-size:16px}
 .cands{display:grid;gap:8px;margin-top:12px}
-.cand{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;width:100%;text-align:left;padding:8px 10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.cand{display:grid;grid-template-columns:minmax(0,1fr);min-height:48px;overflow-wrap:anywhere;align-items:center;width:100%;text-align:left;padding:8px 10px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;box-shadow:0 3px 0 var(--line)}
 .cand:hover{background:var(--pinkl)}
-.cand img{width:56px;height:56px}
 .cand b{display:block;font-size:16px;line-height:1.3}
 .cand small{display:block;font-size:13px;color:var(--ink2);line-height:1.35;overflow-wrap:anywhere}
 .cand em{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;padding:2px 7px;border-radius:4px;background:var(--card2)}
@@ -3670,7 +3669,7 @@ function inList(c) {
 }
 function renderCands(list) {
   const had = list.map(inList);
-  sres.innerHTML = `<div class="cands">${list.map((c, i) => `<button type="button" class="cand${had[i] ? ' had' : ''}" data-i="${i}"><img src="${esc(catSticker(c.cat || 'sight', c.n))}" alt=""><span><b>${esc(c.n)}</b><small>${esc([c.ja && c.ja !== c.n ? c.ja : '', c.addr].filter(Boolean).join(' · '))}</small>${had[i] ? '<em class="good hadm">已在清单</em>' : `<em class="${c.prec === 'exact' || c.prec === 'street' ? 'good' : ''}">${c.prec === 'exact' || c.prec === 'street' ? '位置较准' : '位置是估算的'}${c.src?' · '+esc(c.src):''}</em>`}</span></button>`).join('')}</div>`;
+  sres.innerHTML = `<div class="cands">${list.map((c, i) => `<button type="button" class="cand${had[i] ? ' had' : ''}" data-i="${i}"><span><b>${esc(c.n)}</b><small>${esc([c.ja && c.ja !== c.n ? c.ja : '', c.addr].filter(Boolean).join(' · '))}</small>${had[i] ? '<em class="good hadm">已在清单</em>' : `<em class="${c.prec === 'exact' || c.prec === 'street' ? 'good' : ''}">${c.prec === 'exact' || c.prec === 'street' ? '位置较准' : '位置是估算的'}${c.src?' · '+esc(c.src):''}</em>`}</span></button>`).join('')}</div>`;
   const take = c => fillForm({ n: c.n, ja: c.ja, cat: c.cat || 'sight', area: c.area || '', addr: c.addr, lat: c.lat, lon: c.lon, est: !(c.prec === 'exact' || c.prec === 'street'), hours: c.hours ? { ...c.hours, note: c.hnote || '' } : c.cat === 'stay' && !c.hnote ? { mode: '24h', note: '' } : { mode: 'unknown', note: c.hnote || '' }, guess: !c.hours && c.cat === 'stay' && !c.hnote, price: c.price || (c.info && c.info.charge) || '', bk: c.bk || (c.info && c.info.bk) || '', bkhow: c.bkhow, url: c.url, tip: c.desc, info: c.info || null, exact: c.prec === 'exact', fresh: true });
   $$('.cand', sres).forEach(b => b.onclick = async () => {
     let c = list[+b.dataset.i];
@@ -3767,7 +3766,12 @@ async function suggest(q, signal) {
   }
   return out.slice(0, 6);
 }
-$('#sq').addEventListener('input', e => {
+let composingPlace=false;
+$('#sq').addEventListener('compositionstart',()=>{composingPlace=true;endIdentify();sCtl?.abort();sCtl=null;sres.replaceChildren()});
+$('#sq').addEventListener('compositionend',e=>{composingPlace=false;suggestPlace(e)});
+$('#sq').addEventListener('input',suggestPlace);
+function suggestPlace(e){
+  if(composingPlace||e.isComposing)return;
   const q = $('#sq').value.trim();
   endIdentify();
   if (sCtl) { sCtl.abort(); sCtl = null; }
@@ -3788,7 +3792,7 @@ $('#sq').addEventListener('input', e => {
     b.innerHTML=IC.block+'<span><b>'+esc(I18N.T(area.name))+'</b><small>'+I18N.T('街区')+'</small></span>';
     b.onclick=()=>{closeAdd();focusRegion(area)}; sres.prepend(b);
   }
-});
+}
 function fillForm(d, editing) {
   endIdentify();
   addp.classList.toggle('found', !editing);      // (a place just found: on a phone the panel leaves the map's upper half free, where it is shown)
