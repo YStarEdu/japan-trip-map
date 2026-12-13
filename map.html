@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'd609768dfc', PAGE = 'map';
+  var BUILD = 'eae5889870', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -400,7 +400,7 @@ body.ro #okc{pointer-events:none;opacity:.5}
 </style>
 <div class="app" id="app">
 <header class="bar">
-  <div class="brand"><a class="jback" id="jback" href="./#/world" aria-label="回到 My Journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="seal" aria-hidden="true"></span><div><h1>日本旅行</h1><p id="sum">日本时间 --:--</p></div></div>
+  <div class="brand"><a class="jback" id="jback" href="./#/world" aria-label="回到 My Journeys"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><span class="seal" aria-hidden="true"></span><div><h1>日本旅行</h1></div></div>
 </header>
 <div class="quick" id="quick">
   <button type="button" id="zfit" aria-label="回到全图" title="回到全图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
@@ -412,6 +412,7 @@ body.ro #okc{pointer-events:none;opacity:.5}
 </div>
 <aside class="sett" id="sett" hidden aria-label="设置">
   <div class="sthead"><h2>设置</h2><button type="button" class="lx" id="sx" aria-label="关闭设置">×</button></div>
+  <time id="sum">日本时间 --:--</time>
   <h3>显示</h3>
   <div class="cell">
     <div class="strow col"><span>光线</span><div class="sgc" id="sTod" role="radiogroup" aria-label="光线"></div></div>
@@ -1470,9 +1471,9 @@ html{background:#0d2944}
 .quick{gap:10px}
 .quick #tkjump span{display:none}
 .bar .brand h1{font:680 16px/1.1 var(--ui);letter-spacing:-.015em}
-.bar .brand p{font:500 12px/1.15 var(--ui);color:#486260}
+#sett #sum{display:block;margin:10px auto;text-align:center;font:600 16px/1.3 var(--ui);font-variant-numeric:tabular-nums}
 .bar .brand{gap:9px}
-.bar .brand p,.bar .brand h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .brand h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .brand>div{min-width:0}
 body:has(#rhead:not([hidden])) .bar{display:none}
 #rhead:not([hidden]){top:max(12px,var(--sa-t))!important;left:max(12px,var(--sa-l))!important;transform:none;max-width:calc(100% - 146px - var(--sa-l) - var(--sa-r));border-radius:20px;gap:9px;background:#fffdf6f2!important}
@@ -1561,7 +1562,46 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 <script src="models3d-f561f7223c.js"></script>
 <script src="island3d-9655ed4518.js"></script>
 <script>
-{
+// An account route must not fall through to this phone's guest notebook
+// when its synchronisation bundle is unavailable or the link is malformed.
+if(new URLSearchParams(location.search).has('trip') &&
+   (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(new URLSearchParams(location.search).get('trip')) ||
+    typeof window.TripSync?.open!=='function')){
+  const box=document.createElement('main'),retry=document.createElement('button'),back=document.createElement('a');
+  const [title,action,label]=({'zh-Hans':['旅程暂时不可用','重试','返回'],'zh-Hant':['旅程暫時無法使用','重試','返回'],ja:['旅程を開けません','再試行','戻る']})[window.I18N?.lang]||['Trip unavailable','Retry','Back'];
+  box.style.cssText='min-height:100dvh;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;color:#164644;background:#f8f5eb;font-size:17px';
+  box.setAttribute('role','alert');retry.type='button';retry.textContent=action;retry.onclick=()=>location.reload();
+  back.href='./#/world';back.textContent=label;retry.style.minHeight=back.style.lineHeight='44px';
+  box.append(title,retry,back);document.body.replaceChildren(box);
+}else{
+// Candidate confirmation is not a navigation or submit action. Some mobile
+// keyboards finish composition before delivering Enter without isComposing.
+// Keep the browser's native input behaviour. Intercept only app shortcuts
+// and the implicit form submit belonging to that same key sequence.
+function guardComposition(doc) {
+  let field=null,editing=false,until=0;
+  const listen=(name,fn)=>doc.addEventListener(name,fn,true);
+  const active=target=>field===target&&(editing||performance.now()<until);
+  const reset=()=>{field=null;editing=false;until=0};
+  listen('compositionstart',e=>{field=e.target;editing=true});
+  listen('compositionend',e=>{field=e.target;editing=false;until=performance.now()+80});
+  listen('keydown',e=>{
+    if(e.isComposing||e.keyCode===229){
+      field=e.target;until=performance.now()+80;
+    }
+    if(active(e.target)&&['Enter','Escape','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))
+      e.stopImmediatePropagation();
+  });
+  listen('submit',e=>{
+    if(field?.form===e.target&&active(field)){
+      e.preventDefault();e.stopImmediatePropagation();
+    }
+  });
+  listen('keyup',e=>{if(!editing&&e.target===field&&e.key==='Enter')reset()});
+  listen('focusout',e=>{if(e.target===field)reset()});
+}
+
+guardComposition(document);
 // Paper-cut sticker art. Every sticker is drawn in a 120x120 box with five paper colours:
 // p pink, q deep pink, r red, b royal blue, k black, w washi. Lines use .ln + s<colour>.
 const sak = (x, y, s = 1, r = 0) => `<use href="#sak" transform="translate(${x} ${y}) rotate(${r}) scale(${s})"/>`;
@@ -2039,7 +2079,7 @@ function createJourneyScore(SFX) {
 
 const BGM = createJourneyScore(SFX);
 window.BGM = BGM;
-document.addEventListener('visibilitychange', () => { if (document.hidden) BGM.stop(true); else if (BGM.wanted) BGM.start(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) BGM.stop(true); else if (APP.shown && BGM.wanted) BGM.start(); });
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.dock button, .rgn, .tod, .snd, .ssn, .gear, .zoom button, .cnav button, .chip, .lx, #cx, .rhead button, .oki, .row')) SFX.tap(); }, true);
 const LS = { get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 // ---------- where the list lives ----------
@@ -2060,13 +2100,12 @@ function lockAccount(hash='#/login'){
   if(ACC.locked)return;
   ACC.locked=true;ACC.role='viewer';ACC.ok=false;clearInterval(ACC.poll);
   document.body.style.visibility='hidden';
-  if(INAPP && parent!==window)parent.postMessage({jtm:1,t:'go',hash},location.origin);
+  if(INAPP && parent!==window)parent.postMessage({jtm:1,t:'go',hash,invalid:true},location.origin);
   else location.replace('./'+hash);
 }
 if(ACC.on)addEventListener('storage',ev=>{
   if((ev.key===null||ev.key==='jtm-auth')&&cacheOwner()!==(ACC.uid||initialOwner))lockAccount();
 });
-if (TRIPID) try { localStorage.setItem('jtm-last-trip', JSON.stringify(TRIPID)); } catch (e) { }     // (the world's Japan opens this trip again)
 let USER = LS.get(LSK + 'places', []), BOOKED = new Set(LS.get(LSK + 'booked', ACC.on ? [] : LS.get('jpmap-booked', []))), HIDDEN = new Set(LS.get(LSK + 'hidden', []));
 // The journal (v15.16, the owner 2026-12-11 "真正能用的旅行手账"): the places visited and when ('been'), one's own words and the
 // posts a place came from ('note'), and what was saved before it could be placed ('capture': a link or words, kept the
@@ -2165,12 +2204,19 @@ async function startAccount() {
   catch (e) {
     if (e.code === 'auth') return lockAccount();
     if (e.code === 'atlas') return lockAccount('#/atlas/'+e.destination+'/'+TRIPID);
-    if (e.code === 'notfound') { toast('找不到这趟旅程，或你已不在同伴名单里'); setTimeout(() => location.replace('./#/journeys'), 1800); return; }
+    if (e.code === 'notfound') {
+      const last=LS.get('jtm-last-trip');
+      if(last?.uid===initialOwner&&last.id===TRIPID)LS.set('jtm-last-trip',null);
+      toast('找不到这趟旅程，或你已不在同伴名单里');
+      if(INAPP)return lockAccount('#/mini/JP');
+      setTimeout(() => location.replace('./#/journeys'),1800);return;
+    }
     ACC.fail = true; paintMode(); toast('暂时连不上，先显示这台设备上的副本'); setTimeout(startAccount, 15000); return;
   }
   if(ACC.locked)return;
   if(!r.me?.id || (initialOwner&&initialOwner!==r.me.id))return lockAccount();
   ACC.uid=r.me.id;LSK=legacyKey+r.me.id+'-';
+  LS.set('jtm-last-trip',{uid:ACC.uid,id:TRIPID});
   ACC.trip = r.trip; ACC.role = r.role; ACC.ok = true; ACC.fail = false;
   if(!RO()){
     OUT=readPending(LSK);
@@ -2193,20 +2239,20 @@ async function startAccount() {
   } catch (e) { }
   TripSync.savedKeys().then(k => { ACC.saved = k; if (sel) refreshFav(); }).catch(() => { });
   TripSync.subscribe(onRow, t => { ACC.trip = t; paintTrip(); }, st => {
-    if (st === 'members') TripSync.open(TRIPID).then(x => { ACC.role = x.role; document.body.classList.toggle('ro', RO()); paintMode(); }).catch(e => { if (e.code === 'notfound') { toast('你已被移出这趟旅程'); setTimeout(() => location.replace('./#/journeys'), 1800); } });
+    if (st === 'members') TripSync.open(TRIPID).then(x => { ACC.role = x.role; document.body.classList.toggle('ro', RO()); paintMode(); }).catch(e => { if (e.code === 'notfound') { return lockAccount('#/world'); } });
     // (no live channel — a blocked socket, a flaky network: keep saving as usual and check for others' changes every 15 s)
-    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { if (!ACC.poll) ACC.poll = setInterval(() => { if (document.visibilityState === 'visible') pull().catch(() => { ACC.fail = true; paintMode(); }); }, 15000); }
+    if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { if (!ACC.poll) ACC.poll = setInterval(() => { if (APP.shown && document.visibilityState === 'visible') pull().catch(() => { ACC.fail = true; paintMode(); }); }, 15000); }
     if (st === 'SUBSCRIBED') { clearInterval(ACC.poll); ACC.poll = 0; }
   });
   TripSync.onAuth(()=>lockAccount());
   if(OUT.length)flush(true).catch(()=>{});
   const again = () => pull().catch(() => { ACC.fail = true; paintMode(); });
-  setInterval(() => { if (document.visibilityState === 'visible') again(); }, 60000);
+  setInterval(() => { if (APP.shown && document.visibilityState === 'visible') again(); }, 60000);
   addEventListener('focus', again);
 }
 function paintTrip() {
   if (!ACC.trip) return;
-  const h = $('.bar .brand h1'), p = $('#sum');
+  const h = $('.bar .brand h1');
   if (h) h.textContent = ACC.trip.title;
   document.title = ACC.trip.title + ' · 日本旅行地图';
 
@@ -4398,6 +4444,11 @@ if (INAPP) {
     if (e.source !== parent || e.origin !== location.origin || !e.data || e.data.jtm !== 1) return;
     const m = e.data;
     if(typeof m.checkIn==='string')APP.checkIn=m.checkIn;
+    if(m.show&&typeof m.world==='boolean'){
+      const back=$('#jback');
+      back.href=m.world?'./#/mini/JP':ACC.on?'./#/trip/'+TRIPID:'./#/world';
+      if(typeof m.backLabel==='string')back.setAttribute('aria-label',m.backLabel);
+    }
     if (m.t === 'identified') finishIdentify(m);
     if (m.insets) { const r = document.documentElement.style; ['t', 'r', 'b', 'l'].forEach(k => r.setProperty('--sa-' + k, (+m.insets[k] || 0) + 'px')); }
     if (m.vv) kbFit(m.vv.top, m.vv.h);

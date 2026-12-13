@@ -6,10 +6,10 @@
 // network as before (the pages' own updater, src/updater.js, stays in charge of updates). One copy per file: when a new
 // fingerprint of a file is kept, the old one is dropped. build.js copies this file to the site's top (scope: the site).
 const CACHE = 'jtm-files-1';
-const SHELL = 'my-journey-shell-78bdfeefca-d609768dfc';
-const ENTRY = ["index.html","map.html","manifest.webmanifest","logo.svg","icon-192.png","app/valley/b-tall.webp","app/valley/b-wide.webp","app/valley/my-journey-compact.svg","app/valley/my-journey-stacked.svg","app-1288bcbf94.js","journey-060d7aacaf.css","app/valley/train.webp","app/valley/valley-cloud.svg","app/valley/valley-wisp.svg","app/valley/valley-sky-tall.svg","app/valley/valley-sky-wide.svg","mini-e008435c8a.js","three-ff382455b8.js"];
+const SHELL = 'my-journey-shell-1e3a757076-eae5889870';
+const ENTRY = ["index.html","map.html","manifest.webmanifest","logo.svg","icon-192.png","app/valley/b-tall.webp","app/valley/b-wide.webp","app/valley/my-journey-compact.svg","app/valley/my-journey-stacked.svg","app-fef7390881.js","journey-c363ebf463.css","app/valley/train.webp","app/valley/valley-cloud.svg","app/valley/valley-wisp.svg","app/valley/valley-sky-tall.svg","app/valley/valley-sky-wide.svg","mini-e008435c8a.js","three-ff382455b8.js"];
 const MAP_ENTRY = ["vendor/leaflet.css?v=a783710282","vendor/MarkerCluster.css?v=614dea0a98","tripsync-949dae6377.js","vendor/leaflet.js?v=db49d009c8","vendor/leaflet.markercluster.js?v=1e4e1d2297","vendor/anime.min.js?v=b5ce1be3c3","map3d-23655d036f.js","clouds3d-e00f636505.js","models3d-f561f7223c.js","island3d-9655ed4518.js","cumulus-15b527241c.webp","ocean-cd0e4d483a.webp","street.html","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-tower-459255b017.bin","street-main-254e394ae2.js","street-worker-9cff010fdb.js"];
-const RESUME_ENTRY = ["atlas-16bb130e65.js","landmark-empire-484c60a4fb.bin","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-paris-5b21dd3dab.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-toronto-e9a59d7764.bin","landmark-tower-459255b017.bin","region0-522fcf297b.bin","region1-02cd228dbb.bin","region10-500e12441e.bin","region11-4602505842.bin","region12-f9b38df6d2.bin","region13-8da71f90be.bin","region14-dc900ae12a.bin","region15-d8eb0bf517.bin","region16-77f306e619.bin","region17-ef060cd71e.bin","region18-9a2333e9cb.bin","region19-ecf52664ae.bin","region2-e65b00df6f.bin","region20-c172160a47.bin","region21-2aaed415dd.bin","region22-dd369c7f81.bin","region23-beb820ca11.bin","region24-c8eb23cd6f.bin","region25-0d79014bdd.bin","region26-22c857b8b9.bin","region27-1b8533ca15.bin","region3-c3cb6fd1fe.bin","region4-76f3c7ae36.bin","region5-b0e1934b08.bin","region6-6da76556f7.bin","region7-20cbb4dc9c.bin","region8-2abedeb3bf.bin","region9-4de0e40092.bin","shrine-55352ad2ca.js"];
+const RESUME_ENTRY = ["atlas-55f5427cfc.js","landmark-empire-484c60a4fb.bin","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-paris-5b21dd3dab.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-toronto-e9a59d7764.bin","landmark-tower-459255b017.bin","region0-522fcf297b.bin","region1-02cd228dbb.bin","region10-500e12441e.bin","region11-4602505842.bin","region12-f9b38df6d2.bin","region13-8da71f90be.bin","region14-dc900ae12a.bin","region15-d8eb0bf517.bin","region16-77f306e619.bin","region17-ef060cd71e.bin","region18-9a2333e9cb.bin","region19-ecf52664ae.bin","region2-e65b00df6f.bin","region20-c172160a47.bin","region21-2aaed415dd.bin","region22-dd369c7f81.bin","region23-beb820ca11.bin","region24-c8eb23cd6f.bin","region25-0d79014bdd.bin","region26-22c857b8b9.bin","region27-1b8533ca15.bin","region3-c3cb6fd1fe.bin","region4-76f3c7ae36.bin","region5-b0e1934b08.bin","region6-6da76556f7.bin","region7-20cbb4dc9c.bin","region8-2abedeb3bf.bin","region9-4de0e40092.bin","shrine-55352ad2ca.js"];
 const REGION_CODES = {"region0-522fcf297b.bin":["CA","SV","FJ","VA","FM"],"region1-02cd228dbb.bin":["US","PS","LI","TC","TO"],"region10-500e12441e.bin":["FR","BG","MM","IE","SL","BJ","KW","BB","MF"],"region11-4602505842.bin":["JP","CO","GN","MZ","SO","DK","BN","GQ","PM"],"region12-f9b38df6d2.bin":["ID","CI","ZA","KH","TN","CR","CY","NC","VI","PN"],"region13-8da71f90be.bin":["AU","PH","MG","YE","MR","HK","DM","KN","BM","PW"],"region14-dc900ae12a.bin":["TZ","IS","KZ","GE","JO","BD","HM","CV","GS"],"region15-d8eb0bf517.bin":["MX","AR","ME","GH","LS","SN","LT","AX","SX","UM"],"region16-77f306e619.bin":["GB","RO","NP","DJ","SK","NZ","LU","PR","NU","TV"],"region17-ef060cd71e.bin":["TR","GR","AZ","IQ","NE","AL","BZ","IM","NR","MH"],"region18-9a2333e9cb.bin":["ET","KP","NA","LA","ML","SS","FK","MC","TF"],"region19-ecf52664ae.bin":["EG","ZW","KG","CZ","TD","BW","IL","MT","MU","IO"],"region2-e65b00df6f.bin":["IN","FI","LK","PT","QA","CW"],"region20-c172160a47.bin":["CL","NO","MN","NI","CF","RW","TG","SG","BL","CK"],"region21-2aaed415dd.bin":["DZ","NG","SD","CM","MY","HT","EE","YT","VG","KY"],"region22-dd369c7f81.bin":["PK","PE","BT","RS","AM","OM","AE","MV","SC","AI"],"region23-beb820ca11.bin":["AO","KE","ZM","XK","DO","PY","FO","BS","AG","GI"],"region24-c8eb23cd6f.bin":["CD","GT","BA","SZ","TW","TM","TL","MS","KI","SH"],"region25-0d79014bdd.bin":["IT","TJ","CH","MA","SJ","AD","MQ","PF","ST"],"region26-22c857b8b9.bin":["PL","BO","UA","VN","MK","BF","GW","LC","AW"],"region27-1b8533ca15.bin":["ES","AF","LY","HN","LB","GF","LV","BV","VC"],"region3-c3cb6fd1fe.bin":["RU","RE","LR","BI","GP","VU","MO","MP"],"region4-76f3c7ae36.bin":["CN","PG","PA","SI","SB","EH","BH","WF"],"region5-b0e1934b08.bin":["BR","AT","ER","HU","NL","SM","NF"],"region6-6da76556f7.bin":["DE","SA","SE","HR","BY","EC","TT","GD","AS"],"region7-20cbb4dc9c.bin":["GL","GA","KR","CG","GY","CU","WS","GM","GG","BQ"],"region8-2abedeb3bf.bin":["AQ","VE","TH","UY","BE","MD","KM","CX","CC","TK"],"region9-4de0e40092.bin":["IR","UG","SY","SR","UZ","MW","JM","GU","JE"]};
 const scope=self.registration.scope;
 const versions=SHELL.slice('my-journey-shell-'.length).split('-');
@@ -39,6 +39,7 @@ async function shellFile(request,path) {
   const key=new URL(path,scope).href;
   let cache;
   try { cache=await caches.open(SHELL) } catch{}
+  const cached=async()=>{try{return await cache?.match(key)}catch{return null}};
   // Only the guest iframe can reuse the paired, static installation.
   // Updates, reloads, trip pages and callbacks keep their network path.
   if(cache && path==='map.html' && request.mode==='navigate' &&
@@ -53,7 +54,7 @@ async function shellFile(request,path) {
     if(r.ok && r.status===200 && r.type==='basic' && !r.redirected && cache) {
       if(!await pairedPage(path,r)){
         // Serve a consistent app until the candidate can actually activate.
-        const previous=await cache.match(key);
+        const previous=await cached();
         if(previous){
           // Release the unused response after checking the document version.
           r.body?.cancel().catch(()=>{});
@@ -65,23 +66,36 @@ async function shellFile(request,path) {
         try {await cache.put(key,r.clone())}catch{}
       }
     }
-    if(r.status>=500 && cache) return (await cache.match(key))||r;
+    if(r.status>=500 && cache) return (await cached())||r;
     return r;
   }catch(e){
-    const hit=cache && await cache.match(key);if(hit)return hit;
+    const hit=await cached();if(hit)return hit;
     if(request.mode==='navigate')return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><main style="padding:36px;font:18px/1.6 system-ui;color:#154246"><h1>My Journey</h1>Open this map online once to use it offline.<br>请联网打开一次地图后再离线使用。<p><a href="./">Back · 返回</a></p></main>',{status:503,headers:{'Content-Type':'text/html;charset=utf-8'}});
     throw e;
   }
 }
-const FIXED = /\/fields-[a-f0-9]{10}\.jpg$|\/(?:street-(?:worker|main)|tripsync|mini|signs|three|shrine|island|island3d|clouds3d|ocean|cumulus|foliage|vector|vectorworker|navigation|tour|search|map3d|models3d|region[0-9]+|atlas|app|journey|landmark-[a-z]+)-[0-9a-f]{10}\.(?:js|css|bin|webp)$|\/(?:vendor|app|tokyo|tk\/[a-z]+)\/[^/?]+(?:-[0-9a-f]{10}\.[a-z0-9]+|\?v=[0-9a-f]{6,})$/;
+const FIXED = /^\/fields-[a-f0-9]{10}\.jpg$|^\/(?:street-(?:worker|main)|tripsync|mini|signs|three|shrine|island|island3d|clouds3d|ocean|cumulus|foliage|vector|vectorworker|navigation|tour|search|map3d|models3d|region[0-9]+|atlas|app|journey|landmark-[a-z]+)-[0-9a-f]{10}\.(?:js|css|bin|webp)$|^\/(?:vendor|app|tokyo|tk\/[a-z]+)\/[^/?]+(?:-[0-9a-f]{10}\.[a-z0-9]+|\?v=[0-9a-f]{6,})$/;
 const family = u => new URL(u).pathname.replace(/-[0-9a-f]{10}(\.[a-z0-9]+)$/, '$1');
-const fixed = u => { const x = new URL(u, self.registration.scope); return x.href.startsWith(scope) && x.origin === self.location.origin && FIXED.test(x.pathname + x.search) ? x : null; };
+const fixed = u => { const x = new URL(u, self.registration.scope); return x.href.startsWith(scope) && x.origin === self.location.origin && FIXED.test('/'+x.href.slice(scope.length)) ? x : null; };
+
+// Cache names are origin-wide. Serialize the short shell commit and
+// cleanup, never network I/O. With no Web Locks, leave an empty name
+// in place rather than deleting a different install's new entries.
+const lockShell=(name,work)=>self.navigator?.locks
+  ? self.navigator.locks.request(name,()=>work(true)) : work(false);
+const marker=new URL('.ready',scope).href;
+const required=/^(?:index\.html|map\.html|(?:app\/)?(?:app|journey|three|mini)-[a-f0-9]{10}\.(?:js|css))$/;
+async function discardShell(name,c,locked,preserve){
+  const keys=await c.keys();
+  const ours=keys.filter(k=>!preserve?.has(k.url) && (k.url===marker || assetPath(new URL(k.url))));
+  await Promise.allSettled(ours.map(k=>c.delete(k.url)));
+  if(locked && !(await c.keys()).length)await caches.delete(name);
+}
 
 self.addEventListener('install', e => e.waitUntil((async()=>{
   // Do not advertise the next cache to legacy tabs while assets are in flight.
   // The current worker must retain its files even after several failed installs.
   const files=await caches.open(CACHE);
-  const required=/^(?:index\.html|map\.html|(?:app\/)?(?:app|journey|three|mini)-[a-f0-9]{10}\.(?:js|css))$/;
   // Preserve the ability to enter Japan offline across fingerprint
   // changes, but never fetch its scripts on a user's first install.
   const keys=(await files.keys()).filter(k=>fixed(k.url));
@@ -109,7 +123,11 @@ self.addEventListener('install', e => e.waitUntil((async()=>{
   // and renderer. Retain only landmarks the device has already seen.
   const street=keys.some(k=>/\/street-main-[a-f\d]{10}\.js$/.test(new URL(k.url).pathname));
   const map=visited ? MAP_ENTRY : street ? MAP_ENTRY.filter(p=>p.startsWith('street')) : [];
-  const paths=[...new Set(ENTRY.concat(map,resume))];
+  // Optional cover files warm after control. A slow image must not delay
+  // activation or consume the space needed for a commit marker.
+  const paths=[...new Set(ENTRY.filter(p=>required.test(p)).concat(map,resume))];
+  const initial=new Set(keys.map(k=>k.url)),added=[];
+  const rollback=()=>Promise.allSettled(added.map(url=>files.delete(url)));
   const fetched=await Promise.allSettled(paths.map(async path=>{
     const x=new URL(path,scope), hashed=fixed(x.href);
     if(path!=='street.html' && MAP_ENTRY.includes(path) && !hashed)throw Error('Invalid map module');
@@ -124,35 +142,62 @@ self.addEventListener('install', e => e.waitUntil((async()=>{
       const data=await r.clone().json();
       if(!REGION_CODES[path].every(c=>Array.isArray(data[c]) && data[c].length===7))throw Error('Invalid offline region');
     }
-    if(hashed)await files.put(x.href,r);
-    else {
-      // Drain small shell resources now. Browsers limit concurrent install
-      // requests and an unread body can indefinitely stall later requests.
-      // pairedPage already fully reads a clone of each HTML response.
-      if(!path.endsWith('.html'))await r.clone().arrayBuffer();
-      return {url:x.href,response:r};
-    }
+    if(hashed){
+      // A foreground tab may have populated this URL during the fetch.
+      if(await files.match(x.href,{ignoreVary:true}))return;
+      await files.put(x.href,r);
+      if(!initial.has(x.href))added.push(x.href);
+    }else return {path,url:x.href,response:r}; // pairedPage has drained the document clone.
   }));
-  const incomplete=results=>results.some((r,i)=>r.status==='rejected'&&(required.test(paths[i])||i>=ENTRY.length));
-  const marker=new URL('.ready',scope).href;
-  if(incomplete(fetched))throw Error('Incomplete update');
-  const c=await caches.open(SHELL);
   try {
-    const stored=await Promise.allSettled(fetched.map(({value})=>value&&c.put(value.url,value.response)));
-    if(incomplete(stored))throw Error('Incomplete shell');
-    await c.put(marker,new Response('1'));
+    if(fetched.some(r=>r.status==='rejected'))throw Error('Incomplete update');
+    await lockShell(SHELL,async locked=>{
+      const c=await caches.open(SHELL);
+      const prior=new Set((await c.keys()).map(k=>k.url)),changed=new Map(),deferred=[];
+      try {
+        const stored=await Promise.allSettled(fetched.map(async ({value})=>{
+          if(!value)return;
+          const {url,path,response}=value;
+          if(prior.has(url)){
+            // The last write may fail and permission to restore may
+            // remain denied. Keep any already paired document intact.
+            const old=await c.match(url);
+            if(old?.status===200 && await pairedPage(path,old)){
+              deferred.push(value);return;
+            }
+            if(old)changed.set(url,old);
+          }
+          await c.put(url,response);
+        }));
+        if(stored.some(r=>r.status==='rejected'))throw Error('Incomplete shell');
+        await c.put(marker,new Response('1'));
+      } catch(e) {
+        await discardShell(SHELL,c,locked,prior).catch(()=>{});
+        await Promise.allSettled([...changed].map(([url,r])=>c.put(url,r)));
+        throw e;
+      }
+      await Promise.allSettled(deferred.map(({url,response})=>c.put(url,response)));
+    });
   } catch(e) {
-    if(!(await c.match(marker)))await caches.delete(SHELL);
+    await rollback();
     throw e;
   }
   await self.skipWaiting();
 })()));
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if ((k.startsWith('jtm-files-') && k !== CACHE)||(k.startsWith('my-journey-shell-') && k!==SHELL)) await caches.delete(k);   // (an older scheme's copies)
   await self.clients.claim();
+  // Remove only our entries in known older releases. Never drop another
+  // path's assets, an unknown cache, or a shared jtm-files-* store.
+  try {
+    for(const name of await caches.keys()){
+      if(name!==SHELL && /^my-journey-shell-[a-f\d]{10}-[a-f\d]{10}$/.test(name)){
+        await lockShell(name,async locked=>discardShell(name,await caches.open(name),locked)).catch(()=>{});
+      }
+    }
+  } catch {}
   // Prune superseded fingerprints only once the replacement has activated.
   try {
-    const files=await caches.open(CACHE), keys=await files.keys();
+    const files=await caches.open(CACHE), keys=(await files.keys()).filter(k=>fixed(k.url));
     const held=new Set(keys.map(k=>k.url));
     for(const path of [...ENTRY,...MAP_ENTRY,...RESUME_ENTRY]){
       const current=fixed(path);
@@ -169,7 +214,7 @@ async function keep(url, res,required=false) {
     const c = await caches.open(CACHE), f = family(url);
     await c.put(url,res);
     // Keep the immediately preceding fingerprint for a tab still on the previous release.
-    const older=(await c.keys()).filter(k=>k.url!==url && family(k.url)===f);
+    const older=(await c.keys()).filter(k=>k.url!==url && fixed(k.url) && family(k.url)===f);
     for(const k of older.slice(0,-1))await c.delete(k);
   } catch (e) {if(required)throw e}
 }
@@ -184,7 +229,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     try { const hit = await (await caches.open(CACHE)).match(x.href, { ignoreVary: true }); if (hit) return hit; } catch (err) { }
     const res = await fetch(r);
-    if (res.ok && res.status === 200 && res.type === 'basic') e.waitUntil(keep(x.href, res.clone()));
+    if (res.ok && res.status === 200 && !res.redirected && res.type === 'basic') e.waitUntil(keep(x.href, res.clone()));
     return res;
   })());
 });
@@ -207,6 +252,22 @@ async function warmJapan(){
   }
 }
 
+// The controllerchange notification already sends keep. Fill optional
+// artwork serially, reusing the HTTP cache, after the app is usable.
+let artwork;
+async function warmCover(){
+  const c=await caches.open(SHELL);
+  for(const path of ENTRY){
+    if(required.test(path))continue;
+    const url=new URL(path,scope);
+    if(!assetPath(url) || await c.match(url.href))continue;
+    try {
+      const res=await fetch(url,{priority:'low'});
+      if(res.status===200 && !res.redirected && res.type==='basic')await c.put(url.href,res);
+    } catch {}
+  }
+}
+
 // a page hands over the fixed files it has just loaded, so they are kept without waiting for the next visit
 self.addEventListener('message', e => {
   if(e.data?.warmJapan && e.source?.url?.split('?')[0].split('#')[0]===new URL('map.html',scope).href){
@@ -216,12 +277,16 @@ self.addEventListener('message', e => {
   }
   const list = e.data && e.data.keep;
   if (!Array.isArray(list)) return;
+  if(e.source?.url && assetPath(new URL(e.source.url))==='index.html' && !self.navigator?.connection?.saveData){
+    artwork ||= warmCover().catch(()=>{});
+    e.waitUntil(artwork);
+  }
   e.waitUntil((async () => {
     for (const u of list.slice(0, 120)) {
       try {
         const x = fixed(u); if (!x || await (await caches.open(CACHE)).match(x.href)) continue;
         const res = await fetch(x.href);
-        if (res.ok && res.status === 200) await keep(x.href, res);
+        if (res.ok && res.status === 200 && !res.redirected && res.type==='basic') await keep(x.href,res);
       } catch (err) { }
     }
   })());
