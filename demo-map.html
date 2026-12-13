@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '0c3ddc369f', PAGE = 'map';
+  var BUILD = '8dfa6461aa', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1077,6 +1077,9 @@ body.inreg .scrim{display:none!important}
 .addp .cand:hover{background:#fff}
 .addp .cand-row{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:4px;min-width:0}
 .addp .cand-row .cand{min-width:0;min-height:48px}
+#sres .cands .cand:has(>.venue-result-thumb:not([hidden])){display:flex;align-items:center;gap:9px;padding:6px 8px}
+#sres .cands .cand>.venue-result-thumb{flex:none;width:38px;height:38px;object-fit:cover;border-radius:10px;pointer-events:none}
+#sres .cands .cand>span{flex:1;min-width:0}
 #sres .cand-row .post-choice:after{content:none}
 .cand-row .find-save{display:grid;place-items:center;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:transparent;color:#175954;cursor:pointer;touch-action:manipulation}
 .cand-row .find-save svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
@@ -1286,9 +1289,15 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
 /* a place of the sand-table in the card */
 .card .ch .art.tkart{display:grid;place-items:center}
 .card .ch .art.tkart .ci{width:36px;height:36px}
+#card .ch:has(>.jp-venue:not([hidden])){grid-template-columns:60px minmax(0,1fr)}
+#card .ch .jp-venue:not([hidden]){display:grid;place-items:center;width:60px;min-height:60px;touch-action:manipulation}
+#card .ch .jp-venue:not([hidden])+.art{display:none}
+#card .jp-venue .venue-open{width:60px;padding-inline:2px;overflow-wrap:anywhere}
+#card .jp-venue .venue-thumb{padding:0}
 .card .tknote{margin-top:14px;font-size:13px;line-height:1.55;color:var(--l2)}
 @media (max-width:700px){
   .tkscale{left:10px;bottom:calc(96px + var(--sa-b));min-height:26px;padding:0 10px}.tkscale span{display:none}
+  body.tokyo:has(#card:not([hidden]),#addp:not([hidden])) #tkscale{visibility:hidden}
   .rhead #rsub{max-width:38vw;font-size:13px}
   .rhead{top:calc(58px + var(--sa-t))!important}   /* (on a phone the title and the round keys fill the top row: the area's heading takes the next) */
 }
@@ -1704,7 +1713,31 @@ body:has(#rhead:not([hidden])) .bar{display:none}
   #addp.found .pvmap{height:clamp(94px,calc(93vh - 182px - var(--sa-b)),136px)}
 }
 </style>
-<script>window.JTM_CONFIG={"url":"https://mdyekcudiwutxludehwv.supabase.co","key":"sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO","site":"https://ystaredu.github.io/japan-trip-map/"};</script>
+<style>.venue-photos[hidden],.venue-photos:empty{display:none!important}
+.venue-photos{flex:none;line-height:1;pointer-events:auto}
+.venue-photos>button.venue-open{appearance:none;box-sizing:border-box;display:grid;place-items:center;min-width:48px;min-height:44px;margin:0;padding:0 9px;border:1px solid #ffffffa8;border-radius:15px;background:#fffffff0;color:#123e39;box-shadow:0 2px 9px #07151924;font:650 14px/1.1 system-ui;letter-spacing:-.02em;touch-action:manipulation;cursor:pointer;overflow:hidden}
+.venue-photos>button.venue-thumb{width:60px;height:60px;padding:0;border:0;position:relative}
+.venue-photos .venue-thumb:after{content:'';position:absolute;inset:0;border:2px solid #ffffffd9;border-radius:inherit;pointer-events:none}
+.venue-photos button.venue-thumb img{display:block;width:60px;height:60px;object-fit:cover;border-radius:inherit}
+dialog.venue-lightbox{position:fixed;inset:0;margin:auto;padding:0;border:0;border-radius:22px;background:#fcfdfc;color:#14382f;box-shadow:0 12px 70px #07181144;font:500 16px/1.35 system-ui;width:min(780px,calc(100vw - 28px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100dvh - 28px - env(safe-area-inset-bottom) - env(safe-area-inset-top));overflow:auto;overscroll-behavior:contain}
+dialog.venue-lightbox::backdrop{background:#081715a8;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.venue-lightbox>header{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:1;background:inherit;padding:7px 8px 7px 16px}
+.venue-lightbox>header strong{flex:1;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;font-size:17px;line-height:1.2}
+.venue-lightbox button{border:0;border-radius:22px;background:#e8efec;color:inherit;font:600 16px/1.1 system-ui;cursor:pointer;touch-action:manipulation;min-height:44px;padding:0 16px}
+.venue-lightbox button.venue-exit{width:44px;padding:0;font:400 28px/1 system-ui}
+.venue-picture{text-align:center}
+.venue-picture>img{display:block;margin:auto;max-width:100%;width:auto;max-height:clamp(112px,65dvh,780px);height:auto;object-fit:contain}
+.venue-picture>p,.venue-picture>.venue-retry{margin:28px 14px 40px}
+.venue-credit{display:flex;align-items:center;justify-content:space-between;gap:2px 14px;flex-wrap:wrap;text-align:start;padding:6px 16px}
+.venue-credit a{display:inline-flex;align-items:center;min-height:44px;min-width:0;overflow-wrap:anywhere;font:550 14px/1.35 system-ui;color:#12655e;text-decoration:underline;text-underline-offset:3px}
+.venue-photos>button:focus-visible,.venue-lightbox :focus-visible{outline:3px solid #267467;outline-offset:2px}
+.venue-result-thumb{display:block;width:38px;height:38px;flex:none;align-self:center;border-radius:10px;object-fit:cover}
+#root .find-pick>.venue-result-thumb+svg{display:none}
+.globe-page .island-hits .island-open:has(>.venue-result-thumb){grid-template-columns:38px minmax(0,1fr);column-gap:10px}
+.island-open>.venue-result-thumb{grid-column:1;grid-row:1 / span 2}
+@media(max-height:480px){.venue-picture>img{max-height:max(96px,calc(100dvh - 154px))}}
+</style><script>(()=>{var I=[[["Sydney Opera House","\u6089\u5C3C\u6B4C\u5267\u9662","\u96EA\u68A8\u6B4C\u5287\u9662","\u30B7\u30C9\u30CB\u30FC\u30FB\u30AA\u30DA\u30E9\u30CF\u30A6\u30B9"],"Q45178",-33.85681,151.21514,{src:"photo-6e2c3387b2.jpg",page:"https://commons.wikimedia.org/wiki/File:00_1375_Sydney_Opera_House_(Australia).jpg",by:"W. Bulach",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:326}],[["Ky\u014Dto Station","\u4EAC\u90FD\u7AD9","\u4EAC\u90FD\u8F66\u7AD9","\u4EAC\u90FD\u8ECA\u7AD9","\u4EAC\u90FD\u99C5"],"Q801046",34.985556,135.758611,{src:"photo-e421fe6fd7.jpg",page:"https://commons.wikimedia.org/wiki/File:130609_Kyoto_Station_Kyoto_Japan03s3.jpg",by:"663highland",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:332}],[["Hiroshima Peace Memorial Park","\u5E7F\u5C9B\u548C\u5E73\u7EAA\u5FF5\u516C\u56ED","\u5EE3\u5CF6\u548C\u5E73\u7D00\u5FF5\u516C\u5712","\u5E83\u5CF6\u5E73\u548C\u8A18\u5FF5\u516C\u5712","Peace Memorial Park","\u548C\u5E73\u7EAA\u5FF5\u516C\u56ED","\u548C\u5E73\u7D00\u5FF5\u516C\u5712"],"Q1207208",34.3927,132.4524,{src:"photo-5960ccefa5.jpg",page:"https://commons.wikimedia.org/wiki/File:20181111_Hiroshima_Memorial_Cenotaph-1.jpg",by:"Balon Greyjoy",lic:"CC0",licenseUrl:"https://creativecommons.org/publicdomain/zero/1.0/",w:500,h:333}],[["Notre-Dame Basilica (Montreal)","Notre-Dame Basilica","\u8499\u7279\u5229\u5C14\u5723\u6BCD\u5927\u6559\u5802"],"Q887686",45.504444,-73.556111,{src:"photo-1af362286b.jpg",page:"https://commons.wikimedia.org/wiki/File:Basilique_Notre-Dame_de_Montreal_02.jpg",by:"Jeangagnon",lic:"CC BY-SA 3.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0",w:500,h:667}],[["CN Tower","\u52A0\u62FF\u5927\u56FD\u5BB6\u7535\u89C6\u5854","CN\u30BF\u30EF\u30FC","\u591A\u4F26\u591A\u7535\u89C6\u5854","\u52A0\u62FF\u5927\u570B\u5BB6\u96FB\u8996\u5854","\u52A0\u62FF\u5927\u56FD\u5BB6\u5854","Tour CN","CN Tower Toronto","\u591A\u4F26\u591A\u5854"],"Q134883",43.642556,-79.387083,{src:"photo-a38ac700fb.jpg",page:"https://commons.wikimedia.org/wiki/File:CN_Tower_from_Puente_de_Luz,_Toronto,_Ontario,_2025-08-25_01.jpg",by:"Chris Woodrich",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:1274}],[["Casa Loma","\u5361\u8428\u7F57\u9A6C\u57CE\u5821","\u5361\u85A9\u7F85\u99AC\u57CE\u5821","Casa Loma Toronto","\u30AB\u30B5\u30FB\u30ED\u30DE"],"Q1046446",43.6781,-79.4095,{src:"photo-f76cd74358.jpg",page:"https://commons.wikimedia.org/wiki/File:Casa_Loma_2016_(65_of_122)_(27655967032).jpg",by:"Xander Ashburn",lic:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0",w:500,h:333}],[["Toronto City Hall","\u591A\u4F26\u591A\u5E02\u653F\u5385","\u591A\u502B\u591A\u5E02\u653F\u5EF3","\u30C8\u30ED\u30F3\u30C8\u5E02\u5E81\u820E","H\xF4tel de ville de Toronto","City Hall","Toronto City Hall Toronto"],"Q1093941",43.653333,-79.383889,{src:"photo-331a24feb1.jpg",page:"https://commons.wikimedia.org/wiki/File:City_Hall,_Toronto,_Ontario.jpg",by:"Jerome Decq",lic:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0",w:500,h:374}],[["Big Ben","\u5927\u672C\u949F","\u5927\u7B28\u9418","\u30D3\u30C3\u30B0\u30FB\u30D9\u30F3","Elizabeth Tower"],"Q41225",51.5007,-.1245,{src:"photo-1716153daa.jpg",page:"https://commons.wikimedia.org/wiki/File:Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster,_London.jpg",by:"Christian David",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:889}],[["Edo-Tokyo Open Air Architectural Museum","\u6C5F\u6237\u4E1C\u4EAC\u5EFA\u7B51\u56ED","\u6C5F\u6237\u4E1C\u4EAC\u5EFA\u7B51\u535A\u7269\u9986","\u6C5F\u6236\u6771\u4EAC\u5EFA\u7BC9\u5712","\u6C5F\u6238\u6771\u4EAC\u305F\u3066\u3082\u306E\u5712","\u6C5F\u6237\u4E1C\u4EAC\u9732\u5929\u5EFA\u7B51\u535A\u7269\u9986","\u6C5F\u6237\u4E1C\u4EAC\u5EFA\u7B51\u516C\u56ED"],"Q1051229",35.715822,139.512614,{src:"photo-7f198dd7db.jpg",page:"https://commons.wikimedia.org/wiki/File:Entrance_of_the_Edo-Tokyo_Open_Air_Architectural_Museum.jpg",by:"Fumiya Fujihara",lic:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0",w:500,h:375}],[["Union Station (Toronto)","Toronto Union Station","Union Station","\u591A\u4F26\u591A\u8054\u5408\u8F66\u7AD9","\u591A\u502B\u591A\u806F\u5408\u8ECA\u7AD9","\u30C8\u30ED\u30F3\u30C8\u30FB\u30E6\u30CB\u30AA\u30F3\u99C5"],"Q511316",43.644444,-79.380278,{src:"photo-b1c8327df6.jpg",page:"https://commons.wikimedia.org/wiki/File:Front_of_Union_Station_in_Toronto,_April_3_2026.jpg",by:"Dillan Payne",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:357}],[["Fushimi Inari-taisha","\u4F0F\u89C1\u7A3B\u8377\u5927\u793E","\u4F0F\u898B\u7A3B\u8377\u5927\u793E","\u4F0F\u898B\u7A32\u8377\u5927\u793E","Fushimi Inari Shrine"],"Q714828",34.967222,135.772778,{src:"photo-a6ec4efdeb.jpg",page:"https://commons.wikimedia.org/wiki/File:Fushimiinari-taisha,_naihaiden-1.jpg",by:"Saigen Jiro",lic:"CC0",licenseUrl:"https://creativecommons.org/publicdomain/zero/1.0/",w:500,h:331}],[["Golden Gate Bridge","\u91D1\u95E8\u5927\u6865","\u91D1\u9580\u5927\u6A4B","\u30B4\u30FC\u30EB\u30C7\u30F3\u30B2\u30FC\u30C8\u30D6\u30EA\u30C3\u30B8"],"Q44440",37.819722,-122.478611,{src:"photo-702cc0f02c.jpg",page:"https://commons.wikimedia.org/wiki/File:GoldenGateBridge-001.jpg",by:"Rich Niewiroski Jr.",lic:"CC BY 2.5",licenseUrl:"https://creativecommons.org/licenses/by/2.5",w:500,h:375}],[["Forbidden City","\u5317\u4EAC\u6545\u5BAB","\u6545\u5BAB","\u6545\u5BAE","\u7D2B\u7981\u57CE","\u6545\u5BAB\u535A\u7269\u9662","\u6545\u5BAE\u535A\u7269\u9662","The Forbidden City"],"Q80290",39.915833,116.390833,{src:"photo-6ccb7328ad.jpg",page:"https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(20241127120000).jpg",by:"N509FZ",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}],[["Himeji Castle","\u59EC\u8DEF\u57CE","\u59EB\u8DEF\u57CE"],"Q188754",34.839444,134.693889,{src:"photo-68573d1682.jpg",page:"https://commons.wikimedia.org/wiki/File:Himeji_Castle,_Hy%C5%8Dgo_Prefecture;_August_2018_(04).jpg",by:"_steffen",lic:"CC BY-SA 2.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/2.0",w:500,h:309}],[["Kiyomizu-dera","\u6E05\u6C34\u5BFA","\u4EAC\u90FD\u6E05\u6C34\u5BFA","Kiyomizu Temple"],"Q221716",34.995,135.785,{src:"photo-716616a1b4.jpg",page:"https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg",by:"Martin Falbisoner",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:330}],[["Mount Fuji","Mt. Fuji","\u5BCC\u58EB\u5C71"],"Q39231",35.360833,138.7275,{src:"photo-2c34643993.jpg",page:"https://commons.wikimedia.org/wiki/File:Kodaki_fuji_frm_shojinko_refurb.jpg",by:"\u540D\u53E4\u5C4B\u592A\u90CE, (edited by Hannes_24)",lic:"CC BY-SA 3.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0",w:500,h:335}],[["K\u014Dfuku-ji","\u5174\u798F\u5BFA","\u8208\u798F\u5BFA","Kofukuji Temple"],"Q1070863",34.68325,135.83117,{src:"photo-eadfc3ba3d.jpg",page:"https://commons.wikimedia.org/wiki/File:Kofukuji12st5s3200.jpg",by:"663highland",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}],[["Tower Bridge","\u4F26\u6566\u5854\u6865","\u502B\u6566\u5854\u6A4B","\u30BF\u30EF\u30FC\u30D6\u30EA\u30C3\u30B8"],"Q83125",51.5056,-.0753,{src:"photo-00024d1a1c.jpg",page:"https://commons.wikimedia.org/wiki/File:London_-_London_Tower_Bridge_-_140806_171049.jpg",by:"Barcex",lic:"CC BY-SA 3.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0",w:960,h:540}],[["Royal Ontario Museum","\u7687\u5BB6\u5B89\u5927\u7565\u535A\u7269\u9986","\u7687\u5BB6\u5B89\u5927\u7565\u535A\u7269\u9928","\u30ED\u30A4\u30E4\u30EB\u30AA\u30F3\u30BF\u30EA\u30AA\u535A\u7269\u9928","ROM"],"Q649250",43.667679,-79.394809,{src:"photo-3399ecf7a7.jpg",page:"https://commons.wikimedia.org/wiki/File:Royal_Ontario_Museum-Michael_Lee-Chin_Crystal.jpg",by:"Staka",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:375}],[["Sagrada Fam\xEDlia","\u5723\u5BB6\u5802","\u8056\u5BB6\u5802","Bas\xEDlica de la Sagrada Fam\xEDlia","\u30B5\u30B0\u30E9\u30C0\u30D5\u30A1\u30DF\u30EA\u30A2"],"Q48435",41.40369,2.17433,{src:"photo-826d231757.jpg",page:"https://commons.wikimedia.org/wiki/File:SF_maig_2026.jpg",by:"Canaan",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:345}],[["Shibuya Scramble Square","\u6E0B\u8C37\u30B9\u30AF\u30E9\u30F3\u30D6\u30EB\u30B9\u30AF\u30A8\u30A2"],"Q64026922",35.658056,139.701389,{src:"photo-e5373267ee.jpg",page:"https://commons.wikimedia.org/wiki/File:SHIBUYA_SCRAMBLE_SQUARE_East_Tower.jpg",by:"Sakura Torch",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:750}],[["Sapporo TV Tower","\u672D\u5E4C\u7535\u89C6\u5854","\u672D\u5E4C\u96FB\u8996\u5854","\u3055\u3063\u307D\u308D\u30C6\u30EC\u30D3\u5854","\u672D\u5E4C\u30C6\u30EC\u30D3\u5854"],"Q1063319",43.061111,141.356389,{src:"photo-4d6474972a.jpg",page:"https://commons.wikimedia.org/wiki/File:Sapporo_television_tower_01.jpg",by:"\u6B05 (Keyaki)",lic:"CC BY-SA 3.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/3.0",w:500,h:667}],[["Sens\u014D-ji","\u6D45\u8349\u5BFA","\u6DFA\u8349\u5BFA","Asakusa Temple","Sensoji Temple","\u4E1C\u4EAC\u6D45\u8349\u5BFA"],"Q615183",35.714722,139.79675,{src:"photo-dd2665a8f0.jpg",page:"https://commons.wikimedia.org/wiki/File:Sensoji_2023.jpg",by:"Akonnchiroll",lic:"CC0",licenseUrl:"https://creativecommons.org/publicdomain/zero/1.0/",w:500,h:357}],[["Statue of Liberty","\u81EA\u7531\u5973\u795E\u50CF","\u81EA\u7531\u5973\u795E","\u81EA\u7531\u306E\u5973\u795E\u50CF"],"Q9202",40.689167,-74.044444,{src:"photo-f09688e59a.jpg",page:"https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_and_a_sightseeing_boat,_Liberty_Island,_New_York.jpg",by:"Christian David",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}],[["Gardens by the Bay","\u6EE8\u6D77\u6E7E\u82B1\u56ED","\u6FF1\u6D77\u7063\u82B1\u5712"],"Q630135",1.284722,103.865,{src:"photo-69decbc66d.jpg",page:"https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg",by:"Shiny Things.",lic:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0",w:500,h:333}],[["Taipei 101","\u53F0\u5317101","\u81FA\u5317101"],"Q83101",25.0336,121.5647,{src:"photo-ee771f35ab.jpg",page:"https://commons.wikimedia.org/wiki/File:Taipei_101_from_Xiangshan_20250731.jpg",by:"User:Sinsyuan",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:888}],[["Temple of Heaven","\u5929\u575B","\u5929\u58C7","\u5929\u575B\u516C\u56ED","\u5929\u58C7\u516C\u5712"],"Q125445",39.8822,116.4066,{src:"photo-ffe3a923b3.jpg",page:"https://commons.wikimedia.org/wiki/File:Temple_of_Heaven_20160323_01.jpg",by:"Shujianyang",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}],[["T\u014D-ji","\u6771\u5BFA","\u4E1C\u5BFA","\u4E1C\u5BFA\u4E94\u91CD\u5854","\u6771\u5BFA\u4E94\u91CD\u5854","T\u014D-ji Pagoda","Toji Temple"],"Q1046403",34.980556,135.747778,{src:"photo-ab17ab136b.jpg",page:"https://commons.wikimedia.org/wiki/File:Toji_2015.JPG",by:"Kakidai",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}],[["Tokyo Station","\u4E1C\u4EAC\u7AD9","\u6771\u4EAC\u7AD9","\u6771\u4EAC\u99C5","\u4E1C\u4EAC\u8F66\u7AD9","\u6771\u4EAC\u8ECA\u7AD9"],"Q283196",35.680833,139.766944,{src:"photo-bc7f49f5ed.jpg",page:"https://commons.wikimedia.org/wiki/File:Tokyo-STA_Marunouchi-Entrance_2023.jpg",by:"MaedaAkihiko",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}],[["Tokyo Sea Life Park","\u845B\u897F\u4E34\u6D77\u6C34\u65CF\u9986","\u845B\u897F\u81E8\u6D77\u6C34\u65CF\u5712","\u845B\u897F\u81E8\u6D77\u6C34\u65CF\u9928","\u845B\u897F\u4E34\u6D77\u6C34\u65CF\u56ED","\u845B\u897F\u6C34\u65CF\u9986","Kasai Aquarium"],"Q4925165",35.6399,139.8622,{src:"photo-90d889cf32.jpg",page:"https://commons.wikimedia.org/wiki/File:Tokyo_Sea_Life_Park_2.jpg",by:"Kakidai",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:960,h:659}],[["Tokyo Skytree","\u6674\u7A7A\u5854","\u4E1C\u4EAC\u5929\u7A7A\u6811","\u4E1C\u4EAC\u6674\u7A7A\u5854","\u6771\u4EAC\u6674\u7A7A\u5854","\u30B9\u30AB\u30A4\u30C4\u30EA\u30FC","\u6771\u4EAC\u30B9\u30AB\u30A4\u30C4\u30EA\u30FC","Skytree"],"Q57965",35.7101,139.8107,{src:"photo-ec2b38e783.jpg",page:"https://commons.wikimedia.org/wiki/File:Tokyo_Skytree_2023.jpg",by:"Akonnchiroll",lic:"CC0",licenseUrl:"https://creativecommons.org/publicdomain/zero/1.0/",w:500,h:889}],[["Tokyo Tower","\u4E1C\u4EAC\u5854","\u6771\u4EAC\u5854","\u4E1C\u4EAC\u94C1\u5854","\u6771\u4EAC\u9435\u5854","\u6771\u4EAC\u30BF\u30EF\u30FC","Tokyo Tower Japan","\u3068\u3046\u304D\u3087\u3046\u30BF\u30EF\u30FC"],"Q183536",35.658611,139.745556,{src:"photo-b139645113.jpg",page:"https://commons.wikimedia.org/wiki/File:Tokyo_Tower_2023.jpg",by:"Akonnchiroll",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:667}],[["Nathan Phillips Square","\u5185\u68EE\xB7\u83F2\u5229\u666E\u65AF\u5E7F\u573A","\u5167\u68EE\u83F2\u5229\u666E\u65AF\u5EE3\u5834","\u30CD\u30A4\u30B5\u30F3\u30FB\u30D5\u30A3\u30EA\u30C3\u30D7\u30B9\u5E83\u5834","\u591A\u4F26\u591A\u5E02\u653F\u5385\u5E7F\u573A"],"Q2915521",43.6525,-79.383611,{src:"photo-5754f1c324.jpg",page:"https://commons.wikimedia.org/wiki/File:Toronto_-_ON_-_Rathaus_und_Nathan_Phillips_Square.jpg",by:"Wladyslaw",lic:"CC BY 3.0",licenseUrl:"https://creativecommons.org/licenses/by/3.0",w:500,h:251}],[["Toronto Eaton Centre","CF Toronto Eaton Centre","Eaton Centre","\u591A\u4F26\u591A\u4F0A\u987F\u4E2D\u5FC3","\u591A\u502B\u591A\u4F0A\u9813\u4E2D\u5FC3","\u30C8\u30ED\u30F3\u30C8\u30FB\u30A4\u30FC\u30C8\u30F3\u30FB\u30BB\u30F3\u30BF\u30FC"],"Q1278419",43.653889,-79.380278,{src:"photo-cd9cf0e810.jpg",page:"https://commons.wikimedia.org/wiki/File:Toronto_Eaton_Centre_2021.jpg",by:"Canmenwalker",lic:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0",w:500,h:375}],[["Eiffel Tower","\u57C3\u83F2\u5C14\u94C1\u5854","\u57C3\u83F2\u723E\u9435\u5854","\u5DF4\u9ECE\u94C1\u5854","\u5DF4\u9ECE\u9435\u5854","\u827E\u83F2\u5C14\u94C1\u5854","Tour Eiffel","\u30A8\u30C3\u30D5\u30A7\u30EB\u5854","Eiffel Tower Paris"],"Q243",48.858222,2.2945,{src:"photo-23366ce1d7.jpg",page:"https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg",by:"Benh LIEU SONG",lic:"Public domain",licenseUrl:"https://creativecommons.org/publicdomain/mark/1.0/",w:500,h:925}],[["Kinkaku-ji","\u91D1\u9601\u5BFA","\u91D1\u95A3\u5BFA","\u9E7F\u82D1\u5BFA","Golden Pavilion"],"Q270983",35.0395,135.7285,{src:"photo-2d5cf40f60.jpg",page:"https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day,_Kyoto,_Japan.jpg",by:"Basile Morin",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:281}],[["Kanazawa Castle","\u91D1\u6CA2\u57CE","\u91D1\u6CFD\u57CE","\u91D1\u6FA4\u57CE"],"Q511412",36.56545,136.65977,{src:"photo-6ecbc04cc8.jpg",page:"https://commons.wikimedia.org/wiki/File:131109_Kanazawa_Castle_Kanazawa_Ishikawa_pref_Japan03bs5.jpg",by:"663highland",lic:"CC BY 2.5",licenseUrl:"https://creativecommons.org/licenses/by/2.5",w:500,h:333}],[["Distillery District","Distillery Historic District","\u591A\u4F26\u591A\u917F\u9152\u5382\u533A","\u591A\u502B\u591A\u91C0\u9152\u5EE0\u5340","\u30C7\u30A3\u30B9\u30C6\u30A3\u30E9\u30EA\u30FC\u5730\u533A"],"Q934422",43.650556,-79.359722,{src:"photo-5af9482b63.jpg",page:"https://commons.wikimedia.org/wiki/File:Distillery_District,_Toronto,_Canada,_2006.jpg",by:"Mathew Ingram",lic:"CC BY 2.0",licenseUrl:"https://creativecommons.org/licenses/by/2.0",w:500,h:373}],[["Empire State Building","\u5E1D\u56FD\u5927\u53A6","\u5E1D\u570B\u5927\u5EC8","\u7EBD\u7EA6\u5E1D\u56FD\u5927\u53A6","\u30A8\u30F3\u30D1\u30A4\u30A2\u30FB\u30B9\u30C6\u30FC\u30C8\u30FB\u30D3\u30EB"],"Q9188",40.7483,-73.9856,{src:"photo-0ccf302bd1.jpg",page:"https://commons.wikimedia.org/wiki/File:Empire_State_Building_from_Rockefeller_Center_(51197886181)_(cropped).jpg",by:"Domenico Convertini from Zurich, Schweiz",lic:"CC BY-SA 2.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/2.0",w:500,h:999}],[["St. Lawrence Market","\u5723\u52B3\u4F26\u65AF\u5E02\u573A","\u8056\u52DE\u502B\u65AF\u5E02\u5834","St Lawrence Market South","\u30BB\u30F3\u30C8\u30ED\u30FC\u30EC\u30F3\u30B9\u30DE\u30FC\u30B1\u30C3\u30C8"],"Q7589489",43.6487,-79.3716,{src:"photo-3beca22d9b.jpg",page:"https://commons.wikimedia.org/wiki/File:St_Lawerence_South_Market_Exterior_202112.jpg",by:"Canmenwalker",lic:"CC BY 4.0",licenseUrl:"https://creativecommons.org/licenses/by/4.0",w:500,h:333}],[["Osaka Castle","\u5927\u962A\u57CE","\u5927\u962A\u57CE\u5929\u5B88\u9601","\u5927\u962A\u57CE\u5929\u5B88\u95A3","Osaka Castle Main Tower"],"Q321242",34.68722222,135.52583333,{src:"photo-d6d44278ed.jpg",page:"https://commons.wikimedia.org/wiki/File:Osaka_castle_tenshu.jpg",by:"Brandon1122334455",lic:"CC BY-SA 4.0",licenseUrl:"https://creativecommons.org/licenses/by-sa/4.0",w:500,h:333}]];var G=e=>String(e||"").normalize("NFKD").toLowerCase().replace(/[\p{M}\p{P}\s]/gu,""),M;function K(e){if(!e||e.town||e.notVenue||!Number.isFinite(e.lat)||!Number.isFinite(e.lon))return;if(!M){M=new Map;for(let[n,t,m,Q,Y]of I)for(let U of n){let T=G(U),f=M.get(T)||[];f.some(S=>S.wd===t)||f.push({wd:t,lat:m,lon:Q,p:Y}),M.set(T,f)}}let o=(M.get(G(e.n))||[]).filter(({wd:n,lat:t,lon:m})=>(!e.wd||e.wd===n)&&(Math.hypot(t-e.lat,(m-e.lon)*Math.cos(t*Math.PI/180))*111320<280||n==="Q1207208"&&e.lat===34.3955&&e.lon===132.4536));return o.length===1?o[0].p:void 0}function J(e,o){let n=K(o);if(!n||!(e!=null&&e.prepend))return;let t=document.createElement("img");t.className="venue-result-thumb",t.alt="",t.width=t.height=38,t.decoding="async",t.loading="lazy",t.referrerPolicy="no-referrer",t.onerror=()=>t.remove(),setTimeout(()=>{e.isConnected&&!e.querySelector(".venue-result-thumb")&&(t.src=n.src,e.prepend(t))},120)}var W={en:["Photos","Close","No photos found","Try again","Loading\u2026"],zh:["\u7167\u7247","\u5173\u95ED","\u6682\u65E0\u7167\u7247","\u91CD\u8BD5","\u52A0\u8F7D\u4E2D\u2026"],"zh-Hant":["\u76F8\u7247","\u95DC\u9589","\u66AB\u7121\u76F8\u7247","\u91CD\u8A66","\u8F09\u5165\u4E2D\u2026"],ja:["\u5199\u771F","\u9589\u3058\u308B","\u5199\u771F\u306A\u3057","\u518D\u8A66\u884C","\u8AAD\u307F\u8FBC\u307F\u4E2D\u2026"],ko:["\uC0AC\uC9C4","\uB2EB\uAE30","\uC0AC\uC9C4 \uC5C6\uC74C","\uB2E4\uC2DC \uC2DC\uB3C4","\uBD88\uB7EC\uC624\uB294 \uC911\u2026"],fr:["Photos","Fermer","Aucune photo","R\xE9essayer","Chargement\u2026"],es:["Fotos","Cerrar","Sin fotos","Reintentar","Cargando\u2026"],de:["Fotos","Schlie\xDFen","Keine Fotos","Erneut versuchen","Wird geladen\u2026"],pt:["Fotos","Fechar","Sem fotos","Tentar novamente","Carregando\u2026"]},k=(e,o,n)=>{let t=document.createElement(e);return t.className=o,e==="button"&&(t.type="button"),n&&(t.textContent=n),t};function L(e){return typeof e=="string"&&e.length<=2e3?e.replace(/<[^>]*>/g," ").replace(/&amp;/g,"&").replace(/&[#a-z\d]+;/gi," ").replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g," ").replace(/\s+/g," ").trim():""}function O(e,o){if(typeof e!="string"||e.length>2048||!e.startsWith(o)||/[\\?#\s]|%(?:2f|5c|2e|00|0a|0d)/i.test(e))return!1;try{return new URL(e).href.startsWith(o)}catch{return!1}}function V(e){if(typeof e!="string"||e.length>2048)return"";let o=e.replace(/\?utm_source=[^?#]*$/,"");return O(o,"https://upload.wikimedia.org/wikipedia/commons/")||O(o,"https://thumb.wikimedia.org/wikipedia/commons/thumb/")?o:""}function X(e){return e&&L(e.by)&&L(e.lic)&&O(e.page,"https://commons.wikimedia.org/wiki/File:")&&/^https:\/\/creativecommons\.org\/(?:licenses\/by(?:-sa)?\/(?:1\.0|2\.0|2\.5|3\.0|4\.0)|publicdomain\/(?:mark|zero)\/1\.0)\/?$/.test(e.licenseUrl)}function $(e,o){let n=k("a","",e);return n.href=o,n.target="_blank",n.rel="noopener noreferrer",n.dir="auto",n}function ee(e){let{lat:o,lon:n}=e;if(!Number.isFinite(o)||!Number.isFinite(n)||Math.abs(o)>90||Math.abs(n)>180||!(o||n))return;let t=s=>s.normalize("NFKD").replace(/\p{M}/gu,"").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim(),m=t(e.n);if(!/\p{L}/u.test(m)||m.length<2||m.length>128||/https?:|[@=<>]/i.test(e.n))return;let Q=/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(m),Y=s=>Q?t(s).replaceAll(" ","").includes(m.replaceAll(" ","")):(" "+t(s)+" ").includes(" "+m+" "),U=(s,i)=>Number.isFinite(s)&&Number.isFinite(i)&&Math.abs(s)<=90&&Math.abs(i)<=180&&Math.hypot(o-s,((n-i+540)%360-180)*Math.cos(o*Math.PI/180))*111320<=300,T="https://commons.wikimedia.org/w/api.php?",f={action:"query",format:"json",origin:"*",prop:"imageinfo|coordinates",iiprop:"url|extmetadata|mime|size",iiurlwidth:1080,iiurlheight:1080,iiextmetadatafilter:"Artist|LicenseShortName"},S=s=>{var p,a,b,c,v;let i=(p=s==null?void 0:s.imageinfo)==null?void 0:p[0],j=L((b=(a=i==null?void 0:i.extmetadata)==null?void 0:a.Artist)==null?void 0:b.value),l=L((v=(c=i==null?void 0:i.extmetadata)==null?void 0:c.LicenseShortName)==null?void 0:v.value);if(!j||j.length>250||!i||!/^image\/(jpeg|png|webp)$/.test(i.mime)||i.width<480||![i.width,i.height,i.thumbwidth,i.thumbheight].every(u=>Number.isInteger(u)&&u>0)||i.thumbwidth>2048||i.thumbheight>2048||i.width/i.height>2.6||i.width/i.height<.45)return;let w=l.match(/^CC (BY(?:-SA)?) (1\.0|2\.0|2\.5|3\.0|4\.0)$/),d=w?"licenses/"+w[1].toLowerCase()+"/"+w[2]:/^CC0(?: 1\.0)?$/.test(l)?"publicdomain/zero/1.0":l==="Public domain"?"publicdomain/mark/1.0":"";if(!d)return;let C={by:j,lic:l,licenseUrl:"https://creativecommons.org/"+d+"/",page:i.descriptionurl,src:i.thumburl,w:i.thumbwidth,h:i.thumbheight};if(X(C)&&V(C.src))return C};return async s=>{var w,d,C;let i=async(p,a)=>{let b=await fetch(p+new URLSearchParams(a),{signal:s,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store"});if(!b.ok||s.aborted)throw Error("photos");let c=await b.json();if(!c||c.error||s.aborted)throw Error("photos");return c},j=async p=>{var a;return Object.values(((a=(await i(T,{...f,...p})).query)==null?void 0:a.pages)||{})};if(typeof e.wd=="string"&&/^Q[1-9]\d{0,14}$/.test(e.wd))try{let a=(w=(await i("https://www.wikidata.org/w/api.php?",{action:"wbgetentities",format:"json",origin:"*",ids:e.wd,props:"labels|claims"})).entities)==null?void 0:w[e.wd],b=u=>{var y,F,E,r,_;return(_=(r=(E=(F=(y=a==null?void 0:a.claims)==null?void 0:y[u])==null?void 0:F[0])==null?void 0:E.mainsnak)==null?void 0:r.datavalue)==null?void 0:_.value},c=b("P625"),v=b("P18");if(U(c==null?void 0:c.latitude,c==null?void 0:c.longitude)&&Object.values(a.labels||{}).some(u=>typeof(u==null?void 0:u.value)=="string"&&t(u.value)===m)&&typeof v=="string"&&/^[^<>{}|\\/?#\x00-\x1f]{1,235}\.(?:jpg|jpeg|png|webp)$/i.test(v)){let u="File:"+v.replaceAll("_"," ");for(let y of await j({titles:u})){if(((d=y.title)==null?void 0:d.replaceAll("_"," "))!==u)continue;let F=S(y);if(F)return F}}}catch(p){if(s.aborted)throw p}let l=await j({generator:"geosearch",ggsnamespace:6,ggslimit:50,ggsradius:1100,ggscoord:o.toFixed(2)+"|"+n.toFixed(2)});for(let p of l){let a=(C=p==null?void 0:p.coordinates)==null?void 0:C[0];if(!U(a==null?void 0:a.lat,a==null?void 0:a.lon)||typeof p.title!="string"||!Y(p.title.replace(/^File:/i,"").replace(/\.[a-z0-9]+$/i,"")))continue;let b=S(p);if(b)return b}}}async function ie(e,o){if(e=V(e),!e||o.aborted)throw Error("image");let n=await fetch(e,{signal:o,credentials:"omit",redirect:"error",referrerPolicy:"no-referrer",cache:"no-store"}),t=4*1024*1024;if(!n.ok||Number(n.headers.get("Content-Length"))>t)throw Error("image");let m=await n.blob();if(!/^image\/(jpeg|png|webp)$/.test(m.type)||m.size>t||!m.size||o.aborted)throw Error("image");return URL.createObjectURL(m)}function Z(e,o,n){if(e.replaceChildren(),e.classList.add("venue-photos"),e.hidden=!0,typeof(o==null?void 0:o.n)!="string"||!o.n.trim())return()=>{};let[t,m,Q,Y,U]=W[n==="zh-Hans"?"zh":Object.hasOwn(W,n)?n:"en"],T=K(o),f=X(T)?T:null,S=f&&/^photo-[a-f0-9]{10}\.jpg$/.test(f.src)?f:null,s;{let r=f&&!S?async()=>f:ee(o);r&&(s=async _=>{let A=await r(_);if(!(!A||_.aborted))return{...A,src:await ie(A.src,_)}})}if(!S&&!s)return()=>{};let i=k("button","venue-open",t);i.setAttribute("aria-haspopup","dialog"),i.setAttribute("aria-label",t+" \xB7 "+o.n),e.append(i);let j=!1,l=S,w,d,C=!1,p=()=>!j&&e.isConnected&&i.parentNode===e,a=()=>{e.hidden=C||!l&&(!s||navigator.onLine===!1)};function b(){d==null||d.abort(),d=null}function c(){if(b(),w){let r=w;w=null,r.close(),r.remove()}}function v(){document.hidden&&c()}function u(){navigator.onLine===!1&&d&&c(),a()}function y(r){r!=null&&r.src.startsWith("blob:")&&URL.revokeObjectURL(r.src)}function F(){let r=new Image(60,60);r.alt="",r.decoding="async";let _=l;r.onload=()=>{!p()||l!==_||(i.replaceChildren(r),i.classList.add("venue-thumb"),a())},r.onerror=()=>{!p()||l!==_||(y(l),l=null,i.classList.remove("venue-thumb"),i.textContent=t,a())},r.src=l.src}function E(){if(!p()||w||document.hidden||C)return;let r=w=k("dialog","venue-lightbox");r.setAttribute("aria-label",t+" \xB7 "+o.n);let _=k("header",""),A=k("strong","",o.n),H=k("button","venue-exit","\xD7");A.dir="auto",H.setAttribute("aria-label",m),H.onclick=c,_.append(A,H);let P=k("div","venue-picture");r.append(_,P),document.body.append(r),r.oncancel=h=>{h.preventDefault(),c()},r.onclose=()=>{w===r&&c()},r.onclick=h=>{if(h.target!==r)return;let g=r.getBoundingClientRect();(h.clientX<g.left||h.clientX>g.right||h.clientY<g.top||h.clientY>g.bottom)&&c()},r.showModal();let N=()=>p()&&w===r&&r.open&&!document.hidden;function x(){let h=new Image,g=l;h.alt=o.n,h.src=g.src;let z=k("div","venue-credit");z.append($(L(g.by)+" \xB7 Wikimedia Commons",g.page),$(L(g.lic),g.licenseUrl)),P.replaceChildren(h,z),h.onerror=()=>{N()&&l===g&&(y(l),l=null,D())}}function D(){C=!0,a();let h=k("p","",Q);h.setAttribute("role","status"),P.replaceChildren(h)}async function R(){if(l)return x();if(!s||d||!N())return;let h=k("p","",U);h.setAttribute("role","status"),P.replaceChildren(h);let g=d=new AbortController,z=setTimeout(()=>g.abort(),8e3);try{let B=await s(g.signal);if(!N()||d!==g){y(B);return}if(g.signal.aborted)throw y(B),Error("time");if(!B)return D();l=B,F(),x()}catch{if(!N()||d!==g)return;let B=k("button","venue-retry",Y);B.onclick=R,P.replaceChildren(B)}finally{clearTimeout(z),d===g&&(d=null)}}R()}return i.onclick=r=>{r.stopPropagation(),E()},addEventListener("pagehide",c),addEventListener("online",u),addEventListener("offline",u),document.addEventListener("visibilitychange",v),l?F():a(),()=>{j=!0,c(),y(l),removeEventListener("pagehide",c),removeEventListener("online",u),removeEventListener("offline",u),document.removeEventListener("visibilitychange",v),i.parentNode===e&&(i.remove(),e.hidden=!0)}}window.venueThumbnail=J;window.mountVenuePhotos=Z;})();
+</script><script>window.JTM_CONFIG={"url":"https://mdyekcudiwutxludehwv.supabase.co","key":"sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO","site":"https://ystaredu.github.io/japan-trip-map/"};</script>
 <script src="demo.js"></script>
 <script src="tripsync-949dae6377.js"></script>
 <script>window.ISLAND_BIN="island-3f97410241.bin";window.ISLAND_BIN_BYTES=2952154;window.ISLAND_FIELDS="fields-03697efbb0.jpg";window.ISLAND_DETAIL={"face14":"detail-face14-23e95d87f7.webp","face15":"detail-face15-ad1b361114.webp","face16":"detail-face16-528b6d8ded.webp","grassC":"detail-grassc-c84a61e196.webp","grassN":"detail-grassn-cede26ab83.webp","rockC":"detail-rockc-e1391dd693.webp","rockN":"detail-rockn-c8939a85fc.webp"};</script>
@@ -3117,6 +3150,23 @@ function previewConnection(){
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(copy.textContent);toast('坐标已复制');}catch{const r=document.createRange();r.selectNodeContents(copy);getSelection().removeAllRanges();getSelection().addRange(r);}};
 }
 addEventListener('online',previewConnection);addEventListener('offline',previewConnection);
+// The photo uses the card's existing illustration slot. A personal picture
+// always wins, and the category artwork remains visible without a provider.
+let disposeCardVenue=null;
+function cardVenue(p){
+  disposeCardVenue?.();disposeCardVenue=null;
+  if(!p||p.photo||!APP.shown||card.hidden||typeof window.mountVenuePhotos!=='function')return;
+  const art=$('.ch > .art',cbody),name=p.n||p.name;
+  if(!art||!name||!Number.isFinite(p.lat)||!Number.isFinite(p.lon))return;
+  const host=document.createElement('span');
+  host.hidden=true;host.className='jp-venue';art.before(host);
+  try{
+    const release=window.mountVenuePhotos(host,{n:name,lat:p.lat,lon:p.lon,cc:'JP',wd:p.wd},I18N.lang);
+    disposeCardVenue=()=>{release?.();host.remove()};
+  }catch{host.remove()}
+}
+addEventListener('pagehide',()=>cardVenue());
+addEventListener('pageshow',e=>{if(e.persisted)cardVenue(sel||TKY.osm)});
 function cardHTML(p) {
   const st = p.st, vis = ALL.filter(q => q.vis), idx = vis.indexOf(p);
   const priceLabel = p.cat === 'stay' ? '房价' : p.cat === 'food' ? '人均' : '门票', sp = shortPrice(p.price);
@@ -3175,7 +3225,7 @@ function openSheet() {
   let y0 = 0, ty0 = 0, moved = false, drag = false, last = [], pid = null;
   const ty = () => parseFloat(card.style.getPropertyValue('--ty')) || 0;
   card.addEventListener('pointerdown', e => {
-    if (!mqSheet.matches || card.hidden || (e.pointerType === 'mouse' && e.button)) return;
+    if (!mqSheet.matches || card.hidden || e.target.closest('.jp-venue') || (e.pointerType === 'mouse' && e.button)) return;
     if (SHEET.d === 'full' && !e.target.closest('.grab, .ch')) return;                       // (fully open, its content scrolls: only the top pulls it)
     drag = true; moved = false; y0 = e.clientY; ty0 = ty(); last = [[e.timeStamp, e.clientY]]; pid = e.pointerId;
   });
@@ -3228,7 +3278,7 @@ function select(p, fly = true) {
   if (prev && prev !== p) refreshMarker(prev.id);
   refreshMarker(p.id);
   if (card.hidden || prev !== p) SFX.open();
-  card.hidden = false; cbody.innerHTML = cardHTML(p); previewConnection(); card.scrollTop = 0; openSheet(); paintRegion();
+  card.hidden = false; cbody.innerHTML = cardHTML(p); cardVenue(p); previewConnection(); card.scrollTop = 0; openSheet(); paintRegion();
   paintRows(); if (innerWidth > 900 || list.classList.contains('open')) p.row.scrollIntoView({ block: 'nearest' });
   const ok = $('#okc', cbody); if (ok) ok.onchange = () => setBooked(p.id, ok.checked);
   wireJrnl(p);
@@ -3298,7 +3348,7 @@ function ensureVisible(p) {
   if (dx || dy) map.panBy([dx, dy], { animate: !reduce });
 }
 function step(d) { const vis = ALL.filter(q => q.vis); if (!sel || !vis.length) return; select(vis[(vis.indexOf(sel) + d + vis.length) % vis.length]); }
-function closeCard() { stopCardPreview(); if (!card.hidden) SFX.close(); card.hidden = true; syncArrival(); SHEET.on = false; if (TKY.on) { TKY.osm = null; tkPost({ t: 'sel', id: null }); } const prev = sel; sel = null; if (prev) refreshMarker(prev.id); paintRows(); if (m3) m3.select(null); paintRegion(); panel3d(); }
+function closeCard() { cardVenue(); stopCardPreview(); if (!card.hidden) SFX.close(); card.hidden = true; syncArrival(); SHEET.on = false; if (TKY.on) { TKY.osm = null; tkPost({ t: 'sel', id: null }); } const prev = sel; sel = null; if (prev) refreshMarker(prev.id); paintRows(); if (m3) m3.select(null); paintRegion(); panel3d(); }
 $('#cx').onclick = closeCard;
 
 // ---------- adding places ----------
@@ -3381,6 +3431,7 @@ const shared=s=>/(?:[:/][\\/]|%3a%2f|https?:|geo(?:\\?:|%3a)|www\.|\.[a-z]{2,}(?
 const hasSecret=s=>/(?:\bbearer\s+\S|\b(?:(?:access|refresh|id)[_-]?)?token\s*(?:[:=]|%3d)|\b(?:authorization|password|passwd|api[_-]?key|secret|signature|sign|sig|session(?:[_-]?id)?)\s*(?:[:=]|%3d)|:\/\/[^\s/?#]+@)/i.test(s.normalize('NFKC'));
 const isLink=s=>hasSecret(s)||shared(s.normalize('NFKC'))||/^(?:(?:[a-z][\w+.-]*:|www\.)|(?:maps\.|goo\.gl|[\w-]+\.[a-z]{2,}\/))/i.test(s.normalize('NFKC').trim());
 const pair=/^\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)(?:\s*\(([^()]{1,100})\))?\s*$/;
+const googleMap=/^(?:(?:maps|www)\.)?google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/;
 // Extract a single map URL, never the surrounding caption. A URL embedded in
 // another link (including an encoded redirect) is not itself a destination.
 function mapURL(input){
@@ -3401,7 +3452,7 @@ function mapURL(input){
  if(u.username||u.password||u.port)return null;
  const host=u.hostname.toLowerCase(),mobile=/^(?:geo|maps|comgooglemaps):$/.test(u.protocol);
  if(mobile&&host)return null;
- const google=/^(?:(?:maps|www)\.)?google\.(?:com|[a-z]{2}|(?:co|com)\.[a-z]{2})$/.test(host);
+ const google=googleMap.test(host);
  const osm=/^(?:www\.)?(?:openstreetmap|osm)\.org$/.test(host);
  if(/(?:^|\.)goo\.gl$/.test(host)||/^maps\.app\.goo\./.test(host)||osm&&/^\/go\//.test(u.pathname))return null;
  if(google&&!host.startsWith('maps.')&&!/^\/maps(?:\/|$)/i.test(u.pathname))return null;
@@ -3431,21 +3482,26 @@ function readLink(input){
   // A missing initial path component means “my location”, never the destination.
   const parts=route?.[1].replace(/\/+$/,'').split('/');
   const itinerary=get('route').split(';');
-  const destination=get('destination')||get('daddr')||(parts?.length>=2?parts.at(-1):'')||(itinerary.length>=2?itinerary.at(-1):'');
-  if(!destination&&(route||['origin','saddr','route','destination','daddr'].some(k=>u.searchParams.has(k))))return {};
+  const ends=[get('destination'),get('daddr'),parts?.length>=2&&parts.at(-1),itinerary.length>=2&&itinerary.at(-1)].filter(Boolean);
+  const destination=ends[0];
+  if(ends.length>1||!destination&&(route||/^\/(?:maps\/)?(?:dir|directions)\/?$/i.test(path)||
+    ['origin','saddr','route','destination','daddr','waypoints'].some(k=>u.searchParams.has(k))||
+    (u.hostname==='maps.apple.com'||u.protocol==='maps:')&&u.searchParams.has('source')))return {};
   const query=destination||get('query')||get('q');
   const pathPlace=path.match(/\/(?:place|search)\/([^/]+)/i)?.[1];
   const label=destination||get('name')||get('label')||pathPlace||query||get('address');
   const clean=s=>s&&!hasSecret(s)&&!pair.test(s)&&!/[<>{}@\\?&=#\u0000-\u001f\u202a-\u202e\u2066-\u2069]|:\/\/|%[0-9a-f]{2}|^[-+\d., ]+$/i.test(s)&&s.length<=140?s.trim():'';
-  const pins=Array.from(data.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)(?=!|\/|\s|$)/g));
+  // Search metadata may describe the camera or an unrelated result.
+  const pins=googleMap.test(u.hostname)&&/^\/(?:maps\/)?place\//i.test(path)
+    ?Array.from(data.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)(?=!|\/|\s|$)/g)):[];
   if(pins.length>1&&!destination)return {};
   const geo=u.protocol==='geo:'&&pair.exec(path.split(';')[0]);
-  const raw=destination&&pair.exec(destination)||(!route&&!destination&&(
-   pins[0]
-    || (get('mlat')&&get('mlon')&&pair.exec(get('mlat')+','+get('mlon')))
-    || pair.exec(get('coordinate'))||pair.exec(query)||pair.exec(pathPlace||'')
-    || (!query&&!/;u=/i.test(path)&&geo)
-    ));
+  const points=destination?[pair.exec(destination)]:[pins[0],
+   get('mlat')&&get('mlon')&&pair.exec(get('mlat')+','+get('mlon')),
+   pair.exec(get('coordinate')),pair.exec(get('query')),pair.exec(get('q')),pair.exec(pathPlace||''),
+   !query&&!/;u=/i.test(path)&&geo].filter(Boolean);
+  const raw=points[0];
+  if(raw&&points.some(p=>+p[1]!==+raw[1]||+p[2]!==+raw[2]))return {};
   // A map centre or a search origin can be kilometres from the venue.
   // Keep it for exploration, never as evidence for a named destination.
   const camera=!route&&!destination&&!get('origin')&&(path.match(/\/@(-?[\d.]+),(-?[\d.]+)(?=,|\/|$)/)
@@ -3464,7 +3520,9 @@ function readLink(input){
 // Strip tracking and signature fields before proceeding to the public lookup.
 function readPost(input) {
  if(typeof input!=='string'||input.length>=4096||!/(?:xhslink|xiaohongshu|rednote)\.com\//i.test(input.normalize('NFKC')))return null;
- const s=input.normalize('NFKC').replace(/\\~/g,'~').replace(/https?\\:\/\//gi,m=>m.replace('\\','')).replace(/[\u200b\ufeff]/g,'').trim();
+ const s=input.normalize('NFKC').trim()
+  .replace(/^(?:"([^"]+)"|'([^']+)'|<([^<>]+)>|“([^”]+)”)$/u,(_,a,b,c,d)=>a||b||c||d)
+  .replace(/\\~/g,'~').replace(/https?\\:\/\//gi,m=>m.replace('\\','')).replace(/[\u200b\ufeff]/g,'').trim();
  const m=/(?:^|[\s（(【，,。!！:：\]】]|[^\x00-\x7f])((?:https?:\/\/)?(?:(?:www|m|xhslink)\.)?(?:xhslink|xiaohongshu|rednote)\.com\/[a-z0-9_/-]+(?:[?#][^\s，。！、）)】\]"'<>]*)?)/i.exec(s);
  if(!m)return null;
  const rest=s.replace(m[1],' ').trim();
@@ -3474,6 +3532,7 @@ function readPost(input) {
  try {
   const u=new URL(/^https?:/i.test(m[1])?m[1]:'https://'+m[1]);
   const short=/^(?:www\.)?xhslink\.com$/i.test(u.hostname);
+  if(u.hostname==='rednote.com'||u.hostname==='m.rednote.com')u.hostname='www.rednote.com';
   const full=/^(?:(?:www\.|m\.)?xiaohongshu|www\.rednote)\.com$/i.test(u.hostname);
   if(!(short&&/^\/(?:[a-z0-9_-]{1,12}\/)?[a-z0-9_-]{3,120}\/?$/i.test(u.pathname)||
       full&&/^\/(?:explore|discovery\/item|user\/profile\/[a-z0-9_-]+)\/[a-z0-9_-]{5,96}\/?$/i.test(u.pathname)))return null;
@@ -3590,7 +3649,30 @@ function shortMapURL(raw){
  return url
 }
 
-// Call only on a standalone paste. Never send a profile, clipboard context,
+// A share sheet can copy a title, an address and one official link.
+// Only a validated canonical provider URL may leave the field. The text
+// stays local. Reject nested links, credentials and multiple destinations.
+function pastedMapURL(value){
+ if(typeof value!=='string'||value.length>=4096)return null;
+ const input=value.trim().replace(/[\u200B\uFEFF]/g,'').replace(/https\\:\/\//gi,'https://');
+ const plain=shortMapURL(input);
+ if(plain)return plain;
+ const m=/(?:^|[\s(（<「【"'“])((?:https:\/\/)(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/|maps\.apple(?:\.com)?\/p\/)[^\s)\]>"'“”」】）。，！、]+)/.exec(input);
+ if(!m)return null;
+ const outside=input.replace(m[1],' ').normalize('NFKC');
+ if(outside.length>480||/(?:\/\/|\\|%[0-9a-f]{2}|[@#=&]|\b(?:https?|geo|maps|comgooglemaps):|www\.|\.[a-z]{2,}(?:[\s/:?#]|$)|\b(?:bearer|authorization|token|secret|password|session|apikey)\b|[\u0000-\u0008\u000b\u000c\u000e-\u001f\u202a-\u202e\u2066-\u2069])/i.test(outside))return null;
+ // Android share sheets may percent-encode padding in Google's g_ep.
+ const link=m[1].replace(/[.,!]+$/,'').replace(/&amp;/g,'&');
+ const [base,query,...rest]=link.split('?');
+ if(rest.length)return null;
+ if(query&&shortGoogle.test(base.replace(/\/$/,''))&&query.length<384){
+  const parts=query.split('&');
+  if(parts.every(s=>/^(?:g_ep=[a-zA-Z0-9_.-]{1,256}(?:%3d|=){0,2}|(?:g_st|utm_source|utm_medium|utm_campaign)=[a-zA-Z0-9_.-]{1,80})$/i.test(s)))return shortMapURL(base)
+ }
+ return shortMapURL(link)
+}
+
+// Call only on an explicit paste. Never send a profile, clipboard context,
 // start point, search term, or tracking parameters to the resolver.
 async function expandMap(short,signal){
  if(!short||shortMapURL(short)!==short||signal?.aborted)return '';
@@ -3626,7 +3708,49 @@ const noteEndpoint='https://mdyekcudiwutxludehwv.supabase.co/functions/v1/journe
 const pinOK=p=>Number.isFinite(p.lat)&&Math.abs(p.lat)<=85.05&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180&&!!(p.lat||p.lon);
 const cleanPlace=(s,max=100)=>typeof s==='string'&&s.trim()&&s.length<=max&&!/[<>\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(s)&&!isLink(s);
 const key=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
-const samePin=(p,q)=>p.cc===q.cc&&key(p.n)===key(q.n)&&Math.abs(p.lat-q.lat)+Math.abs(p.lon-q.lon)<.00013;
+const samePin=(p,q)=>p.cc===q.cc&&key(p.n)===key(q.n)&&Math.hypot(p.lat-q.lat,(p.lon-q.lon)*Math.cos(p.lat*Math.PI/180))<.000018&&
+ (!p.detail||!q.detail||key(p.detail)===key(q.detail));
+
+// Explicit venue labels can survive when only the copied text is public.
+// A caption must never be turned into a remote address query. Offer just a
+// plausible, marked place name for review. Never guess at a truncated title.
+function shareLabels(caption){
+ const s=String(caption||'').normalize('NFKC').replace(/📍/gu,' 坐标 ');
+ const markers=/(?:坐标|座標|(?:店名|商户|地名|馆名|地点|地點|店鋪|店铺|場所|店舗名|住所|地址|장소|주소|\b(?:venue|place|location|address|lieu|adresse|dirección|lugar|local|standort))\s*[:：])\s*[:：]?\s*/giu;
+ const out=[],parts=s.split(markers).slice(1,13);
+ for(const part of parts){
+  const name=part.split(/[\n\t#|。!?！？;；【】\u2028\u2029]|(?:\s+|，)(?:这[家里是个]|這[家裡是個]|今天|推荐|推薦|是|地址|交通|开门|营业|營業|人均|打卡|时间|時間|门票|門票|hours\b|open\b|tickets?\b)|\s+(?:[–—]|-(?=\s))/iu,1)[0]
+   .trim().replace(/^[「『“]|[」』”]$/g,'').trim();
+  if(name.length<2||!cleanPlace(name,84)||!/\p{L}/u.test(name)||/\.{2,}|[\\%&=]|[\d -]{9,}|\b(?:token|session|bearer|apikey|password|login)\b|\b[a-z\d_-]{28,}\b/iu.test(name))continue;
+  if(!out.some(n=>key(n)===key(name)))out.push(name)
+ }
+ return out
+}
+
+// A second paste after an inaccessible post may be just the copied
+// location field. Keep the earlier source, without repeating the lookup
+// or sending the caption to the address provider.
+function supplement(url,raw){
+ if(!url||typeof raw!=='string'||raw.length>640||readPost(url)?.url!==url)return;
+ const post=readPost(raw+' '+url);
+ if(post?.url===url&&(post.p||shareLabels(post.caption).length))return {...post,localOnly:true}
+}
+function postIssue(reason,lang='en'){
+ const i=reason==='restricted'?0:reason==='network'?1:2;
+ const messages={
+  en:['Note unavailable. Paste the text with the place name.','Couldn’t connect. Paste the link again or enter a place.','No place found. Paste the place name.'],
+  zh:['笔记受限，请粘贴含地名的分享文字。','连接失败，请重新粘贴链接或输入地名。','没找到地点，请粘贴地名或地址。'],
+  'zh-Hant':['筆記受限，請貼上含地名的分享文字。','連線失敗，請重新貼上連結或輸入地名。','找不到地點，請貼上地名或地址。'],
+  ja:['非公開または閲覧制限中です。場所を含む文を貼り付けてください。','接続できません。リンクを貼り直すか、場所を入力してください。','場所が見つかりません。地名か住所を貼り付けてください。'],
+  ko:['게시물을 볼 수 없습니다. 장소가 포함된 글을 붙여넣으세요.','연결할 수 없습니다. 링크를 다시 붙여넣거나 장소를 입력하세요.','장소를 찾지 못했습니다. 장소나 주소를 붙여넣으세요.'],
+  fr:['Note inaccessible. Collez le texte avec le nom du lieu.','Connexion impossible. Recollez le lien ou saisissez le lieu.','Lieu introuvable. Collez le nom ou l’adresse.'],
+  de:['Beitrag nicht verfügbar. Text mit Ortsnamen einfügen.','Verbindung fehlgeschlagen. Link erneut einfügen oder Ort eingeben.','Kein Ort gefunden. Name oder Adresse einfügen.'],
+  es:['Nota no disponible. Pega el texto con el nombre del lugar.','Sin conexión. Vuelve a pegar el enlace o escribe el lugar.','Lugar no encontrado. Pega el nombre o la dirección.'],
+  pt:['Nota indisponível. Cole o texto com o nome do local.','Sem conexão. Cole o link novamente ou digite o local.','Local não encontrado. Cole o nome ou o endereço.']
+ };
+ const code=lang==='zh-Hans'?'zh':lang;
+ return (Object.hasOwn(messages,code)?messages[code]:messages.en)[i]
+}
 
 async function fetchArticle(url,signal){
  const task=new AbortController();
@@ -3637,10 +3761,15 @@ async function fetchArticle(url,signal){
   const res=await fetch(noteEndpoint,{method:'POST',body:JSON.stringify({url}),
    headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',
    referrerPolicy:'no-referrer',cache:'no-store',signal:task.signal});
-  if(!res.ok||task.signal.aborted)return;
+  if(task.signal.aborted)return;
+  if(res.status===422){
+   const info=await res.json();
+   return {places:[],reason:info?.reason==='restricted'?'restricted':'missing'}
+  }
+  if(!res.ok)return {places:[],reason:res.status===404?'missing':'network'};
   const data=await res.json();
   if(!task.signal.aborted&&Array.isArray(data?.places)&&data.places.length<=12)return data;
- }catch{/* Private, expired and unavailable notes keep the manual search usable. */}
+ }catch{if(!signal.aborted)return {places:[],reason:'network'}}
  finally{clearTimeout(clock);signal.removeEventListener('abort',stop)}
 }
 
@@ -3663,7 +3792,7 @@ async function lookupPost(post,preferred,lang,signal,local){
  const none={hits:[],automatic:false};
  if(signal.aborted||!post?.url||readPost(post.url)?.url!==post.url)return none;
  const hits=[],names=[];
- let complete=true;
+ let complete=true,reason;
  const add=p=>{
   if(!p||!pinOK(p)||!cleanPlace(p.n,150)||(p.cc&&!/^[A-Z]{2}$/.test(p.cc)))return false;
   if(!hits.some(q=>samePin(p,q)))hits.push(p);
@@ -3682,11 +3811,28 @@ async function lookupPost(post,preferred,lang,signal,local){
   return found
  };
  // Explicit user pins and named catalogue venues work even offline.
- if(post.p?.exact&&pinOK(post.p))add({...post.p,detail:''});
- else if(post.caption)await match(post.caption);
- if(!hits.length&&!signal.aborted){
+ if(post.p?.exact&&pinOK(post.p)){
+  // Several explicit coordinate fields do not authorize a first-pin jump.
+  const pins=String(post.caption||'').matchAll(/(?:坐标|座標|coordinates?)\s*[:：]?\s*([+-]?\d{1,2}\.\d{3,9})\s*,\s*([+-]?\d{1,3}\.\d{3,9})(?!\d)/gi);
+  add({...post.p,detail:''});
+  for(const [,a,b] of pins)if(!add({n:Number(a)+', '+Number(b),lat:+a,lon:+b,cc:'',detail:'',exact:true}))complete=false;
+  for(const label of shareLabels(post.caption))if(!await match(label))names.push(label);
+ }
+ else if(post.caption){
+  const labels=shareLabels(post.caption);
+  if(labels.length){
+   for(const name of labels)if(!await match(name))names.push(name);
+   // An explicit but unknown shop must not open a landmark mentioned
+   // elsewhere in the caption. Resolve the article before offering text.
+   if(names.length&&hits.length)complete=false;
+  }else await match(post.caption)
+ }
+ if(!hits.length&&!post.localOnly&&!signal.aborted){
   const article=await fetchArticle(post.url,signal);
-  if(!article||signal.aborted)return none;
+  if(signal.aborted)return none;
+  if(!article)return {...none,names,reason:'network'};
+  reason=article.reason;
+  if(article.places.length)names.length=0;
   for(const p of article.places){
    if(!cleanPlace(p?.name,88)||p.country!=null&&!/^[A-Z]{2}$/.test(p.country)){complete=false;continue}
    if(p.lat!=null||p.lon!=null){
@@ -3698,11 +3844,15 @@ async function lookupPost(post,preferred,lang,signal,local){
   }
   // A title is less precise than an explicit venue field. Never substitute
   // a city or a nearby attraction for a named place we could not resolve.
-  if(!article.places.length&&cleanPlace(article.title))await match(article.title);
+  if(!article.places.length&&!names.length&&cleanPlace(article.title)){
+   const labels=shareLabels(article.title);
+   if(!labels.length)await match(article.title);
+   else for(const name of labels)if(!await match(name))names.push(name)
+  }
  }
  if(signal.aborted)return none;
  hits.sort((a,b)=>Number(b.cc===preferred)-Number(a.cc===preferred));
- return {hits,automatic:complete&&hits.length===1,names}
+ return {hits,automatic:complete&&!names.length&&hits.length===1,names,...(reason?{reason}:{})}
 }
 
 // An explicit POI without coordinates can populate the existing field.
@@ -3725,24 +3875,31 @@ function suggestPostNames(input,host,names,hasPins){
  return true
 }
 
-  return {shortMapURL,expandMap,resolvePost,suggestPostNames,isLink,readLink,hasSecret,readPost,postMatches,tokyoPlaces,postLabel,postBatch,postChoices,onPostPaste};
+  return {shortMapURL,pastedMapURL,expandMap,postIssue,supplement,resolvePost,suggestPostNames,isLink,readLink,hasSecret,readPost,postMatches,tokyoPlaces,postLabel,postBatch,postChoices,onPostPaste};
 })();
 // Resolving a link never saves it or opens the external app.
-// Responses are tied to both the current request and the active field.
+// The search sheet owns the lookup. Dismissing the keyboard or tapping
+// Search blurs the field on mobile without changing the destination.
 let identifySequence = 0, identifying = null, pendingPost = null, pendingMapLink = null;
-function cancelMapLink(event){
+let pastingPlace=null;
+function clearPlacePaste(){
+  if(!pastingPlace)return;
+  clearTimeout(pastingPlace.timer);
+  pastingPlace.controller.abort();
+  pastingPlace=null;
+}
+function watchPlaceExit(signal,cancel){
+  const host=INAPP?parent:window,options={signal};
+  for(const event of ['hashchange','popstate','pagehide'])host.addEventListener(event,cancel,options);
+  if(INAPP)window.addEventListener('pagehide',cancel,options);
+  window.addEventListener('storage',e=>{if(!e.key||e.key==='jtm-auth')cancel()},options);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel()},options);
+}
+function cancelMapLink(){
   const request=pendingMapLink;
   if(!request)return;
   pendingMapLink=null;
   request.abort();
-  // Blur can happen between pointerdown and click. Abort immediately, but
-  // don't move the sheet's close button out from under the user's finger.
-  const status=event?.type==='blur'&&sres.querySelector('.searching');
-  if(status){
-    status.style.visibility='hidden';
-    setTimeout(()=>status.remove(),200);
-    return;
-  }
   sres.replaceChildren();
 }
 // Only the paste handler may start this lookup. Keep both URLs out of the
@@ -3750,18 +3907,13 @@ function cancelMapLink(event){
 async function resolvePastedMap(short){
   endIdentify();sCtl?.abort();sCtl=null;
   ADD_SRC=null;paintCapCtx();
-  const input=$('#sq'),owner=cacheOwner(),host=INAPP?parent:window;
+  const input=$('#sq'),owner=cacheOwner();
   input.value='';sres.replaceChildren();
   const active=()=>APP.shown&&!ACC.locked&&!document.hidden&&!addp.hidden&&!step1.hidden&&
-    (!INAPP||!window.frameElement?.inert)&&document.activeElement===input&&!input.value&&cacheOwner()===owner;
+    (!INAPP||!window.frameElement?.inert)&&!input.value&&cacheOwner()===owner;
   if(!active())return;
-  const request=pendingMapLink=new AbortController(),options={signal:request.signal};
-  for(const event of ['hashchange','popstate','pagehide'])host.addEventListener(event,cancelMapLink,options);
-  window.addEventListener('pagehide',cancelMapLink,options);
-  window.addEventListener('blur',cancelMapLink,options);
-  window.addEventListener('storage',e=>{if(!e.key||e.key==='jtm-auth')cancelMapLink()},options);
-  input.addEventListener('blur',cancelMapLink,options);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelMapLink()},options);
+  const request=pendingMapLink=new AbortController();
+  watchPlaceExit(request.signal,cancelMapLink);
   sres.innerHTML='<div class="searching" role="status"><span class="spin"></span>识别中…</div>';
   let long='';
   try{long=await shareParser.expandMap(short,request.signal)}catch{/* Show the local retry prompt below. */}
@@ -3787,6 +3939,7 @@ function cancelPost(recover=false){
 addEventListener('pagehide',()=>cancelPost(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelPost(true)});
 function endIdentify() {
+  clearPlacePaste();
   cancelMapLink();
   cancelPost();
   if (identifying) clearTimeout(identifying.timer);
@@ -3794,7 +3947,7 @@ function endIdentify() {
 }
 // Choosing a post in a batch keeps the second step so the user can review it.
 shareParser.onPostPaste($('#sq'),posts=>showPost('',posts));
-function showPost(raw,batch=shareParser.postBatch(raw),review=false){
+function showPost(raw,batch=shareParser.postBatch(raw),review=false,extra=null){
   if(batch.length){
     endIdentify();sCtl?.abort();sCtl=null;ADD_SRC=null;paintCapCtx();$('#sq').value='';
     sres.replaceChildren(shareParser.postChoices(batch,I18N.lang,p=>showPost(p.caption+' '+p.url,[],true)));
@@ -3807,7 +3960,7 @@ function showPost(raw,batch=shareParser.postBatch(raw),review=false){
     }
     return true
   }
-  const post=shareParser.readPost(raw);
+  const post=extra||shareParser.readPost(raw);
   if(!post)return false;
   const input=$('#sq');
   endIdentify();sCtl?.abort();sCtl=null;
@@ -3837,7 +3990,7 @@ function showPost(raw,batch=shareParser.postBatch(raw),review=false){
   const fallback=saved.length?saved.map(postCandidate).filter(Boolean)
     :attached.length?attached.map(p=>({...p,existing:true}))
     :post.p?(inJapanShare(post.p.lat,post.p.lon)?[{...post.p,prec:'exact'}]:[]):japan(post.caption);
-  const restore=()=>showPostMatches(fallback);
+  const restore=reason=>showPostMatches(fallback,reason);
   if((review && fallback.length)||!APP.shown||document.hidden){restore();return true}
   const state=pendingPost={source:ADD_SRC,controller:new AbortController(),restore};
   const current=()=>state===pendingPost && ADD_SRC===state.source && !input.value.trim() &&
@@ -3857,7 +4010,7 @@ function showPost(raw,batch=shareParser.postBatch(raw),review=false){
     const choices=hits.map(postCandidate).filter(Boolean);
     if(!choices.length){
       sres.replaceChildren();
-      if(!shareParser.suggestPostNames(input,sres,result?.names,false))restore();
+      if(!shareParser.suggestPostNames(input,sres,result?.names,false))restore(result?.reason);
       return
     }
     if(!review && result.automatic===true && hits.length===1 && openPostPlace(choices[0]))return;
@@ -3874,7 +4027,9 @@ function postCandidate(pin){
   const jp=cc?cc==='JP':inJapanShare(lat,lon);
   if(!jp && !INAPP)return null;
   const n=txt(pin.n,120);
-  const match=jp && (landmarksJP.find(p=>p.lat===lat && p.lon===lon) || modelForPoint({n,lat,lon}));
+  // Different tenants can share an address. Coordinates alone do not make
+  // a named restaurant or shop the landmark in the same building.
+  const match=jp && modelForPoint({n,lat,lon});
   return {...match,n,lat,lon,cc:jp?'JP':cc,addr:txt(pin.detail,160),exact:pin.exact===true,prec:pin.exact?'exact':'area'};
 }
 function openPostPlace(place){
@@ -3890,8 +4045,8 @@ function openPostPlace(place){
   APP.up({t:'visit',name:place.n,cc:place.cc,lat:place.lat,lng:place.lon,postUrl:source.u,exact:place.exact===true,flat:false});
   return true;
 }
-function showPostMatches(matches){
-  const prompt=({zh:'未能读取链接，请输入地点名称。','zh-Hans':'未能读取链接，请输入地点名称。','zh-Hant':'無法讀取連結，請輸入地點名稱。',ja:'リンクを読み取れません。場所の名前を入力してください。'})[I18N.lang]||'Couldn’t read this link. Enter a place name.';
+function showPostMatches(matches,reason){
+  const prompt=shareParser.postIssue(reason,I18N.lang);
   if(matches.length){
     // Leave the available screen height to the choices on a phone.
     $('#sq').blur();
@@ -3918,7 +4073,7 @@ function beginIdentify(raw,automatic=false) {
   // Never keep a signed link or another link hidden inside a caption.
   if(shareParser.hasSecret(raw)||shareParser.isLink(share.t)||
      (share.u&&shareParser.isLink(raw.replace(/https?:\/\/[^\s，。！？、）)】\]"'<>]+/i,' '))))share.u=share.t='';
-  const owner = share.u && sourceOwner(share.u);
+  const owner = share.u && !shareParser.readLink(raw)?.p?.exact && sourceOwner(share.u);
   const state = identifying = {ticket, raw, share, automatic};
   sres.innerHTML = '<div class="searching"><span class="spin"></span>识别中…</div>';
   if(raw.length>=4096){finishIdentify({ticket,error:true});return}
@@ -4014,7 +4169,8 @@ function finishIdentify(m) {
   const n=txt(m.name,120) || I18N.T('地图上的位置');
   const exact = m.exact !== false;
   const place = {n,lat,lon,cat:'sight',exact,est:!exact};
-  const owner = s.owner || inList(place);
+  const saved = inList(place);
+  const owner = s.owner || (saved && kmBetween(saved,place)<.001 ? saved : null);
   const landmark = modelForPoint(place);
   const source = s.share.u ? {u:s.share.u,t:s.share.t,preview:true} : null;
   if(s.expanded&&exact&&INAPP){
@@ -4170,6 +4326,7 @@ $('#sform').onsubmit = async e => {
   e.preventDefault(); if (addp.hidden || step1.hidden) return;
   const raw = $('#sq').value.trim();
   if(!raw){
+    if(pendingMapLink||pendingPost)return;
     if(ADD_SRC?.post){
       const matches=$$('.cand',sres);
       if(matches.length===1)matches[0].click();else $('#sq').focus();
@@ -4181,6 +4338,10 @@ $('#sform').onsubmit = async e => {
   if (area && m3 && view==='3d') { closeAdd(); focusRegion(area); return; }
   const landmark = modelByName(raw);
   if (landmark && openLandmark(landmark,ADD_SRC)) return;
+  if(!landmark){
+    const key=plainName(raw),named=key&&landmarksJP.filter(p=>p.keys.includes(key));
+    if(named.length>1){renderCands(named);return}
+  }
   if (identifying?.raw === raw) {
     if (!identifying.failed) { identifying.automatic=true; identifying.choose?.(); return; }
     // Unsupported or shortened map links stay in the field. Do not geocode URL parameters.
@@ -4228,28 +4389,43 @@ $('#sform').onsubmit = async e => {
   }
   renderCands(list);
 };
-// a place found that is in the list already (the same name, within 250 m): it is said so on the candidate, and a tap
-// opens the place instead of the form (the recording of 2026-12-11: a hotel in the list was searched for and added again)
+// Keep the block and house number separate: 6丁目1番16号 is 6-1-16,
+// not 6-11-6. Do not collapse neighbouring branches of the same chain.
+const addressKey=s=>toKanji(String(s||'').normalize('NFKC')).toLowerCase()
+  .replace(/\s+/g,'').replace(/[‐‑‒–—―−]/g,'-')
+  .replace(/(\d)(?:丁目|番地?)(?:の)?(?=\d)/g,'$1-').replace(/(\d)号$/,'$1');
 function inList(c) {
   const lat = +c.lat, lon = +c.lon; if (!inJP(lat, lon)) return null;
-  const key = x => plainName(toKanji(x || '')), cn = [key(c.n), key(c.ja)].filter(x => x.length >= 2); if (!cn.length) return null;
-  let best = null, bd = 250;
+  const key=x=>plainName(toKanji(x||'')),cn=[key(c.n),key(c.ja)].filter(x=>x.length>=2);
+  if(!cn.length)return null;
+  const address=addressKey(c.addr);
+  let found=null;
   for (const p of ALL) {
     if (!inJP(p.lat, p.lon)) continue;
-    const d = Math.hypot((p.lat - lat) * 111320, (p.lon - lon) * 111320 * Math.cos(lat * Math.PI / 180)); if (d >= bd) continue;
-    const pn = [key(p.n), key(p.ja)].filter(x => x.length >= 2);
-    // (the same name, or all but the same: "Shibuya Sky" is not "Shibuya", a shop in the station is not the station -
-    // v15.19 took any name that held the other, and such a place could then not be added at all)
-    if (pn.some(a => cn.some(b => a === b || ((a.includes(b) || b.includes(a)) && Math.min(a.length, b.length) / Math.max(a.length, b.length) >= .8)))) { bd = d; best = p; }
+    if(c===p)return p;
+    const d=kmBetween({lat,lon},p);
+    if(d>=.25||![key(p.n),key(p.ja)].some(n=>cn.includes(n)))continue;
+    const other=addressKey(p.addr);
+    if(address&&other&&address!==other&&/\d/.test(address)&&/\d/.test(other))continue;
+    // A single monument can have distinct entrance pins under two matching
+    // language labels. A shop name alone is never a branch identifier.
+    const sight=p.cat==='sight'&&c.cat==='sight'&&key(c.ja)&&key(c.ja)===key(p.ja)&&key(c.n)===key(p.n);
+    if(d>=.001&&!(address&&address===other&&/\d/.test(address))&&!sight)continue;
+    if(found)return null;
+    found=p;
   }
-  return best;
+  return found;
 }
 function renderCands(list,post=false) {
-  const had = list.map(inList);
   const host=INAPP&&window.__tripMap,canSave=typeof host?.bookmarkPlace==='function';
   // Compare visible names without changing the search index or the selected place.
   const key = v => String(I18N.T(v) || '').normalize('NFKC').trim().toLowerCase();
   const names = list.map(c=>key(c.n));
+  const had=list.map((c,i)=>{
+    const p=inList(c);
+    if(!p||kmBetween(p,c)<.001)return p;
+    return names.indexOf(names[i])===names.lastIndexOf(names[i])?p:null;
+  });
   const details = list.map((c,i)=>{
     const shared = names.indexOf(names[i])!==names.lastIndexOf(names[i]);
     if (!shared && (c.stage || had[i] || post)) return '';
@@ -4275,6 +4451,13 @@ function renderCands(list,post=false) {
     const pick=`<button type="button" class="cand${had[i]?' had':''}${post?' post-choice':''}" data-i="${i}"><span><b dir="auto">${esc(c.n)}</b>${detail?'<small dir="auto">'+esc(detail)+'</small>':''}${saved?'<em class="hadm">'+esc(I18N.T('已在清单'))+'</em>':''}${notice?'<em>'+esc(notice)+'</em>':''}</span>${saved&&!canSave?mark:''}</button>`;
     return canSave?`<div class="cand-row">${pick}<button type="button" class="find-save" data-i="${i}">${mark}</button></div>`:pick
   }).join('')+'</div>';
+  if(!post&&$('#sq').value.trim()&&typeof window.venueThumbnail==='function'){
+    $$('.cands .cand',sres).forEach(button=>{
+      const i=+button.dataset.i,c=list[i];
+      if(c.est||c.exact===false||c.town||c.notVenue||c.photo||!(c.prec==='exact'||c.exact||c===had[i]))return;
+      window.venueThumbnail(button,{n:c.n,lat:c.lat,lon:c.lon,cc:'JP',wd:c.wd});
+    });
+  }
   if(canSave){
     const labels=({zh:['收藏','取消收藏','无法保存，请重试'],'zh-Hans':['收藏','取消收藏','无法保存，请重试'],'zh-Hant':['收藏','取消收藏','無法儲存，請重試'],ja:['保存','保存を解除','保存できませんでした']})[I18N.lang]||['Bookmark','Remove bookmark','Could not save. Try again.'];
     const source=post&&ADD_SRC?.post?ADD_SRC.u:'';
@@ -4356,17 +4539,20 @@ function regionByName(q) {
 }
 function modelByName(q) {
   const key=plainName(q);
-  return key && landmarksJP.find(p=>p.keys.includes(key));
+  const matches=key&&landmarksJP.filter(p=>p.keys.includes(key));
+  return matches.length===1?matches[0]:null;
 }
 function modelForPoint(p) {
   const named=modelByName(p.n || p.name);
-  if (named && kmBetween(named,p)<.3) return named;
-  // Pick a nearby 3D model without renaming the selected coordinates or
-  // moving the route endpoint to the centre of the landmark.
-  if (!p.n || p.n===I18N.T('地图上的位置') || /^[+\d.,\s-]+$/.test(p.n)) {
-    const model=landmarksJP.find(x=>kmBetween(x,p)<.055);
-    if (model) return {...p,id:model.id,stage:model.stage};
-  }
+  const anonymous=!p.n || p.n===I18N.T('地图上的位置') || /^[+\d.,\s-]+$/.test(p.n);
+  const model=named||anonymous&&landmarksJP.find(x=>kmBetween(x,p)<.001);
+  if(!model)return;
+  const distance=kmBetween(model,p);
+  if(distance>=.3)return;
+  if(named&&distance===0)return named;
+  // A named map pin may be an entrance, not the building centre. Only
+  // reuse the city's viewer; a landmark ID can re-centre the renderer.
+  return {...p,id:distance<.001?model.id:'',stage:model.stage};
 }
 function openLandmark(p,source) {
   const stage=p.stage || stageOf(p);
@@ -4404,34 +4590,62 @@ async function suggest(q, signal) {
   }
   return out.slice(0, 6);
 }
-let composingPlace=false,pastingPlace=null;
+let composingPlace=false;
+const placeLine=text=>text.replace(/[\r\n]/g,'');
+function rememberPlacePaste(text,whole,until=performance.now()+500){
+  clearPlacePaste();
+  const mark=pastingPlace={text,whole,until,controller:new AbortController()};
+  mark.timer=setTimeout(clearPlacePaste,text?Math.max(0,until-performance.now()):0);
+  watchPlaceExit(mark.controller.signal,clearPlacePaste);
+}
 // iOS can report a native paste as insertText without the pasted characters.
 $('#sq').addEventListener('paste',e=>{
-  if(e.defaultPrevented||composingPlace||e.isComposing)return;
+  clearPlacePaste();
+  if(e.defaultPrevented)return;
   const input=e.currentTarget,text=e.clipboardData?.getData('text/plain');
-  if(text&&e.cancelable){
-    const short=shareParser.shortMapURL(text);
-    if(short&&short===shareParser.shortMapURL(input.value.slice(0,input.selectionStart)+text+input.value.slice(input.selectionEnd))){
-      e.preventDefault();pastingPlace=null;resolvePastedMap(short);return
-    }
+  if(text&&text.length>input.maxLength)return;
+  const whole=input.selectionStart===0&&input.selectionEnd===input.value.length;
+  const short=whole&&text&&shareParser.pastedMapURL(text);
+  if(e.cancelable&&short&&!composingPlace&&!e.isComposing){
+    e.preventDefault();resolvePastedMap(short);return
   }
-  const mark=pastingPlace={text};
-  setTimeout(()=>{if(pastingPlace===mark)pastingPlace=null},0)
+  rememberPlacePaste(text,whole);
 });
+$('#sq').addEventListener('beforeinput',e=>{
+  if(e.defaultPrevented||e.inputType!=='insertFromPaste'||pastingPlace)return;
+  const input=e.currentTarget;
+  if(!e.data||e.data.length<=input.maxLength)
+    rememberPlacePaste(e.data,input.selectionStart===0&&input.selectionEnd===input.value.length);
+});
+$('#sform').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))clearPlacePaste()});
 $('#sq').addEventListener('compositionstart',()=>{composingPlace=true;endIdentify();sCtl?.abort();sCtl=null;sres.replaceChildren()});
 $('#sq').addEventListener('compositionend',e=>{composingPlace=false;suggestPlace(e)});
 $('#sq').addEventListener('input',suggestPlace);
 function suggestPlace(e){
   cancelMapLink();
-  const mark=pastingPlace;pastingPlace=null;
-  if(composingPlace||e.isComposing)return;
-  const q = $('#sq').value.trim();
-  const pasted=e.inputType==='insertFromPaste'||!!mark&&(!e.inputType||e.inputType==='insertText');
+  const mark=pastingPlace,native=e.inputType==='insertFromPaste';
+  const value=$('#sq').value,q=value.trim();
+  // input[type=search] removes line breaks. Use the original for local
+  // parsing only when it accounts for the complete, unmodified field.
+  const raw=mark?.text||(native&&e.data);
+  const matches=(!mark||mark.whole&&performance.now()<=mark.until)&&
+    (!raw||raw.length<=4096&&placeLine(raw)===value);
+  const pasted=matches&&(native||mark&&(!e.inputType||e.inputType==='insertText'));
+  if(composingPlace||e.isComposing){
+    if(!pasted||!q)clearPlacePaste();
+    else if(!mark?.text)rememberPlacePaste(raw||value,true,mark?.until);
+    return
+  }
   endIdentify();
   if (sCtl) { sCtl.abort(); sCtl = null; }
   sres.replaceChildren();
-  const short=pasted&&q&&shareParser.shortMapURL(q);
-  if(short&&(!mark?.text||shareParser.shortMapURL(mark.text)===short)){resolvePastedMap(short);return}
+  const short=pasted&&q&&(raw||mark?shareParser.pastedMapURL(raw||value):shareParser.shortMapURL(q));
+  if(short){resolvePastedMap(short);return}
+  if(pasted&&ADD_SRC?.post){
+    const extra=shareParser.supplement(ADD_SRC.u,raw||q);
+    if(extra&&showPost('',[],false,extra))return;
+  }
+  if(pasted&&raw&&raw!==value&&showPost(raw))return;
   if (q && (shareParser.isLink(q) || parseGmaps(q))) {
     // Do not interrupt someone typing a coordinate or URL one key at a time.
     beginIdentify(q, pasted||e.inputType==='insertFromDrop'||e.inputType==='insertReplacementText'||(e.data || '').length>1||!e.inputType); return;
@@ -4440,7 +4654,13 @@ function suggestPlace(e){
   // Show in-memory matches while typing. Submit a query explicitly to use the network.
   const key=plainName(q);
   const models=key ? landmarksJP.filter(p=>p.keys.some(k=>k.startsWith(key))).sort((a,b)=>Number(b.keys.includes(key))-Number(a.keys.includes(key))) : [];
-  const list=ALL.filter(p=>!models.some(m=>kmBetween(m,p)<.08)&&(carries(q,[p.n,p.ja].filter(Boolean).join(' '),p.addr)||String(p.addr||'').toLowerCase().includes(q.toLowerCase()))).slice(0,6);
+  const address=addressKey(q),block=address.match(/\d+(?:-\d+){2,}/)?.[0];
+  const list=ALL.filter(p=>{
+    if(models.some(m=>(m.id&&m.id===p.id)||(kmBetween(m,p)<.001&&m.keys.includes(plainName(p.n)))))return false;
+    const at=addressKey(p.addr);
+    if(block)return at.includes(address)&&at.match(/\d+(?:-\d+){2,}/g)?.includes(block);
+    return at.includes(address)||carries(q,[p.n,p.ja].filter(Boolean).join(' '),p.addr);
+  }).slice(0,6);
   const area = regionByName(q);
   if (list.length || models.length) renderCands([...models,...list].slice(0,6));
   if (area && view==='3d' && m3) {
@@ -4509,17 +4729,29 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopP
 const plain = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 async function placePhotos(lat, lon, inf, signal, names) {
   /* PREVIEW_PHOTOS_START */
+  function commonsAsset(value,page=false){
+    if(typeof value!=='string'||value.length>2048||/[#\\\x00-\x20\x7f]|%(?:00|0a|0d|2e|2f|5c)/i.test(value))return;
+    const allowed=page?/^https:\/\/commons\.wikimedia\.org\/wiki\/File:./:
+      /^https:\/\/(?:upload\.wikimedia\.org\/wikipedia\/commons\/|thumb\.wikimedia\.org\/wikipedia\/commons\/thumb\/)./;
+    if(!allowed.test(value)||/\/\.{1,2}(?:\/|$)/.test(value))return;
+    try{
+      const u=new URL(value);
+      if([...u.searchParams.keys()].some(k=>!/^utm_[a-z0-9_]+$/i.test(k)))return;
+      u.search='';
+      if(allowed.test(u.href))return u.href;
+    }catch{}
+  }
   const out = [], seen = new Set, api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo|coordinates&iiprop=url|extmetadata|mime|size&iiurlheight=272&iiextmetadatafilter=Artist|LicenseShortName';
   const add = pages => Object.values(pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).forEach(pg => {
     const i = pg?.imageinfo?.[0]; if (!i || !i.thumburl || !/^image\/(jpeg|png|webp)$/.test(i.mime || '') || i.width < 480 || i.width / i.height > 2.6 || i.width / i.height < .45 || seen.has(pg.title)) return;
     // Only display actual Commons file pages and their own image thumbnails.
-    if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(i.thumburl) ||
-        !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(i.descriptionurl) ||
+    const src=commonsAsset(i.thumburl),page=commonsAsset(i.descriptionurl,true);
+    if (!src || !page ||
         ![i.thumbwidth,i.thumbheight].every(v=>Number.isInteger(v)&&v>0&&v<=2048)) return;
     const m = i.extmetadata || {}, by = plain(m.Artist?.value), lic = plain(m.LicenseShortName?.value);
     if (!by || !/^(?:CC0(?: 1\.0)?|Public domain|CC BY(?:-SA)? (?:1\.0|2\.0|2\.5|3\.0|4\.0))$/.test(lic)) return;
     seen.add(pg.title);
-    out.push({ src: i.thumburl, w: i.thumbwidth, h: i.thumbheight, page: i.descriptionurl, by, lic });
+    out.push({ src, w: i.thumbwidth, h: i.thumbheight, page, by, lic });
   });
   let failure;
   const get = async u => {
@@ -4708,7 +4940,7 @@ function tick() {
   if (sel && !card.hidden) { const c = $('.cst', cbody); if (c) { c.className = 'cst ' + (sel.st.on === false ? 'off' : sel.st.on === null ? 'unk' : ''); c.innerHTML = `<i></i><b>${esc(sel.st.b)}</b>${esc(sel.st.s)}`; } }
 }
 addEventListener('keydown', e => {
-  if ($('#intro')) return;
+  if ($('#intro') || $('dialog.venue-lightbox[open]')) return;
   if (e.key === 'Escape') { if (list.classList.contains('open')) toggleList(false); else if (!addp.hidden) closeAdd(); else if (!card.hidden) closeCard(); else leaveRegion(true); }
   if (sel && !card.hidden && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest('input,textarea,select')) step(e.key === 'ArrowRight' ? 1 : -1);
 });
@@ -5369,6 +5601,7 @@ function tkOsmCard(o) {
     ${placeActions()}
   </div>
 `;
+  cardVenue(o);
   wirePlaceActions(o);
   $('#tkadd', cbody).onclick = () => { openAdd(); if (o.source) { ADD_SRC = o.source; paintCapCtx(); } fillForm({ n: o.name, ja: o.ja || (/[぀-ヿ]/.test(o.name) ? o.name : ''), cat, area: TKY.area, lat: o.lat, lon: o.lon, est: o.exact===false }); const e = $('#f_est'); if (e && o.exact!==false) e.textContent = '📍 位置取自街区沙盘'; };
   openSheet(); paintRows(); paintRegion(); if (m3) m3.select(null); tkPost({ t: 'sel', id: null, osm: true }); tkInsets();      // (paintRegion: the region's list steps down while a card is up - behind this short card its top showed)
@@ -5449,7 +5682,8 @@ if (INAPP) {
   document.addEventListener('visibilitychange',syncArrival);
   const showMap = on => {
     APP.shown = on;
-    if (!on) { cancelMapLink(); cancelPost(true); stopPreviews(); }
+    cardVenue(on ? sel||TKY.osm : null);
+    if (!on) { clearPlacePaste(); cancelMapLink(); cancelPost(true); stopPreviews(); }
     syncArrival();
     if (!on) { if (m3) m3.stop(); if (window.BGM) BGM.stop(true); if (TKY.on) tkPost({ t: 'pause', on: true }); }
     else { if (TKY.on) tkPost({ t: 'pause', on: false }); else if (m3 && view === '3d') m3.start(); if (window.BGM && BGM.wanted) BGM.start(); }
