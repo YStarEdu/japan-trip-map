@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '1eb0d611e7', PAGE = 'map';
+  var BUILD = 'fb52605d4d', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1582,11 +1582,11 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 <script>window.JTM_CONFIG={"url":"https://mdyekcudiwutxludehwv.supabase.co","key":"sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO","site":"https://ystaredu.github.io/japan-trip-map/"};</script>
 <script src="demo.js"></script>
 <script src="tripsync-949dae6377.js"></script>
-<script>window.ISLAND_BIN="island-ea95ca7616.bin";window.ISLAND_BIN_BYTES=3506385;window.ISLAND_FIELDS="fields-03697efbb0.jpg";window.ISLAND_DETAIL={"face14":"detail-face14-23e95d87f7.webp","face15":"detail-face15-ad1b361114.webp","face16":"detail-face16-528b6d8ded.webp","grassC":"detail-grassc-c84a61e196.webp","grassN":"detail-grassn-cede26ab83.webp","rockC":"detail-rockc-e1391dd693.webp","rockN":"detail-rockn-c8939a85fc.webp"};</script>
+<script>window.ISLAND_BIN="island-3f97410241.bin";window.ISLAND_BIN_BYTES=2952154;window.ISLAND_FIELDS="fields-03697efbb0.jpg";window.ISLAND_DETAIL={"face14":"detail-face14-23e95d87f7.webp","face15":"detail-face15-ad1b361114.webp","face16":"detail-face16-528b6d8ded.webp","grassC":"detail-grassc-c84a61e196.webp","grassN":"detail-grassn-cede26ab83.webp","rockC":"detail-rockc-e1391dd693.webp","rockN":"detail-rockn-c8939a85fc.webp"};</script>
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="map3d-256a2b5170.js"></script>
+<script src="map3d-2920242b27.js"></script>
 <script src="clouds3d-6032522678.js"></script>
 <script src="models3d-f561f7223c.js"></script>
 <script src="island3d-9655ed4518.js"></script>
@@ -4065,7 +4065,7 @@ async function islandBytes(){
 }
 async function readIsland(signal,activity) {
   if (window.ISLAND_BIN) {
-    const res=await fetch(window.ISLAND_BIN,{signal});
+    const res=await fetch(window.ISLAND_BIN,{signal,cache:retryModel?'reload':'default'});
     activity();
     if (!res.ok) throw new Error('island model ' + res.status);
     if (!res.body) return new Uint8Array(await res.arrayBuffer());
@@ -4088,6 +4088,7 @@ async function readIsland(signal,activity) {
         activity(); got+=chunk.length; if(total)ISLP.at(got/total); controller.enqueue(chunk);
       }}));
       const plain=head.value[0]===0x1f && window.DecompressionStream ? stream.pipeThrough(new window.DecompressionStream('gzip')) : stream;
+      if(head.value[0]!==0x1f || window.DecompressionStream)return Map3D.streamIsland(plain);
       return new Uint8Array(await new Response(plain).arrayBuffer());
     }
     const reader=res.body.getReader(), chunks=[];
@@ -4115,8 +4116,10 @@ async function readIsland(signal,activity) {
   for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
   return u;
 }
+let retryModel=false;
 const retryIsland=$('#retryIsland');
 retryIsland.onclick=()=>{
+  retryModel=true;
   retryIsland.hidden=true;
   ISLP.again();
   m3.retryIsland();
