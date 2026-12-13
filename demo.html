@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '242dc71755', PAGE = 'app';
+  var BUILD = 'ebe7b03d3b', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -262,8 +262,8 @@ var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location
 <script>
 // On direct entry fetch both modules alongside the application.
 if (/^#\/(?:mini\/|world|explore)/.test(location.hash)) {
- const warm=['mini-0faaf39992.js','three-97a6d3537c.js'];
- if(/^#\/mini\/(?!JP)[A-Z]{2}$/.test(location.hash))warm.push('countries-0ef5db5a41.js');
+ const warm=['mini-d47da936b5.js','three-97a6d3537c.js'];
+ if(/^#\/mini\/(?!JP)[A-Z]{2}$/.test(location.hash))warm.push('countries-8d7d7b6edc.js');
  for (const url of warm) {
    const el=document.createElement('link');
    el.rel='modulepreload';el.href=url;el.fetchPriority='low';document.head.append(el);
@@ -349,6 +349,6 @@ document.addEventListener('error',function entryError(e){
   box.append(title,note,button);document.body.append(box);button.focus();
 },true);
 </script>
-<script id="journeyEntry" src="app-fca4fa916d.js" defer></script>
+<script id="journeyEntry" src="app-1f206f0b5d.js" defer></script>
 </body>
 </html>

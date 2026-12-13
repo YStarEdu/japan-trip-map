@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'af4d8e24ea', PAGE = 'map';
+  var BUILD = 'ea9e80481d', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -690,8 +690,11 @@ body.ro #okc{pointer-events:none;opacity:.5}
 .cand:hover{background:var(--pinkl)}
 .cand b{display:block;font-size:16px;line-height:1.3}
 .cand small{display:block;font-size:13px;color:var(--ink2);line-height:1.35;overflow-wrap:anywhere}
-.cand em{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;padding:2px 7px;border-radius:4px;background:var(--card2)}
-.cand em.good{background:var(--pinkl);color:var(--redd)}
+.cand em{display:inline-block;margin-top:4px;font-style:normal;font-size:14px;padding:2px 7px;border-radius:4px;background:var(--card2)}
+.cands .cand small{font-size:14px}
+.cand.had:not(.post-choice){grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.cand.had>svg{width:18px;height:18px;fill:var(--acc);stroke:none}
+.cand em.hadm{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
 .searching{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--ink2)}
 .spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--pink);border-top-color:var(--red);animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -3415,13 +3418,7 @@ function showPost(raw,batch=shareParser.postBatch(raw)){
   const matches=owner?[{...owner,existing:true}]:post.p?(inJapanShare(post.p.lat,post.p.lon)?[{...post.p,prec:'exact'}]:[])
    :shareParser.postMatches(post.caption,landmarksJP,plainName);
   if(matches.length){
-    renderCands(matches.slice(0,8));
-    // The place name and an optional neighbourhood distinguish venues.
-    // Don't repeat the Japanese name, a stock icon and a precision badge.
-    for(const item of $$('.cand',sres)){
-      for(const extra of $$('img,small,em',item))extra.remove();
-      item.classList.add('post-choice')
-    }
+    renderCands(matches.slice(0,8),true);
     const label=({'zh-Hans':'可能的地点',zh:'可能的地点','zh-Hant':'可能的地點',ja:'候補の場所'})[I18N.lang]||'Possible matches';
     const hint=document.createElement('b');hint.className='post-prompt';hint.textContent=label;if(matches.length>1)sres.prepend(hint)
   }else{
@@ -3754,9 +3751,35 @@ function inList(c) {
   }
   return best;
 }
-function renderCands(list) {
+function renderCands(list,post=false) {
   const had = list.map(inList);
-  sres.innerHTML = `<div class="cands">${list.map((c, i) => `<button type="button" class="cand${had[i] ? ' had' : ''}" data-i="${i}"><span><b>${esc(c.n)}</b><small>${esc([c.ja && c.ja !== c.n ? c.ja : '', c.addr].filter(Boolean).join(' · '))}</small>${had[i] ? '<em class="good hadm">已在清单</em>' : `<em class="${c.prec === 'exact' || c.prec === 'street' ? 'good' : ''}">${c.prec === 'exact' || c.prec === 'street' ? '位置较准' : '位置是估算的'}${c.src?' · '+esc(c.src):''}</em>`}</span></button>`).join('')}</div>`;
+  // Compare visible names without changing the search index or the selected place.
+  const key = v => String(I18N.T(v) || '').normalize('NFKC').trim().toLowerCase();
+  const names = list.map(c=>key(c.n));
+  const details = list.map((c,i)=>{
+    const shared = names.indexOf(names[i])!==names.lastIndexOf(names[i]);
+    if (!shared && (c.stage || had[i] || post)) return '';
+    const seen = new Set([names[i],key(c.ja),'']);
+    const parts = [c.addr,shared&&c.sub,shared&&c.area].filter(Boolean).flatMap(v=>String(v).split(/[,，、·]/));
+    return parts.map(v=>I18N.T(v.trim())).filter(v=>{
+      const k=key(v); if(seen.has(k))return false;
+      seen.add(k);return true
+    }).join(' · ')
+  });
+  sres.innerHTML = '<div class="cands">'+list.map((c,i)=>{
+    let detail=details[i];
+    if (list.some((p,j)=>j!==i && names[j]===names[i] && key(details[j])===key(detail) &&
+        (+p.lat!==+c.lat || +p.lon!==+c.lon)) && inJP(+c.lat,+c.lon)) {
+      detail=[detail,(+c.lat).toFixed(5)+', '+(+c.lon).toFixed(5)].filter(Boolean).join(' · ')
+    }
+    const precise=c.prec==='exact'||c.prec==='street';
+    const credit=c.src==='OpenStreetMap'||c.src==='国土地理院地址'?I18N.T(c.src):'';
+    const warning=precise || (had[i]&&!c.prec&&!c.est) ? '' : I18N.T('位置是估算的');
+    const notice=[warning,!had[i]&&credit].filter(Boolean).join(' · ');
+    const saved=had[i]&&!post;
+    const mark='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20V5q0-2 2-2h10q2 0 2 2v15l-7-4z"/></svg>';
+    return `<button type="button" class="cand${had[i]?' had':''}${post?' post-choice':''}" data-i="${i}"><span><b dir="auto">${esc(c.n)}</b>${detail?'<small dir="auto">'+esc(detail)+'</small>':''}${saved?'<em class="hadm">'+esc(I18N.T('已在清单'))+'</em>':''}${notice?'<em>'+esc(notice)+'</em>':''}</span>${saved?mark:''}</button>`
+  }).join('')+'</div>';
   const take = c => fillForm({ n: c.n, ja: c.ja, cat: c.cat || 'sight', area: c.area || '', addr: c.addr, lat: c.lat, lon: c.lon, est: !(c.prec === 'exact' || c.prec === 'street'), hours: c.hours ? { ...c.hours, note: c.hnote || '' } : c.cat === 'stay' && !c.hnote ? { mode: '24h', note: '' } : { mode: 'unknown', note: c.hnote || '' }, guess: !c.hours && c.cat === 'stay' && !c.hnote, price: c.price || (c.info && c.info.charge) || '', bk: c.bk || (c.info && c.info.bk) || '', bkhow: c.bkhow, url: c.url, tip: c.desc, info: c.info || null, exact: c.prec === 'exact', fresh: true });
   $$('.cand', sres).forEach(b => b.onclick = async () => {
     let c = list[+b.dataset.i];
