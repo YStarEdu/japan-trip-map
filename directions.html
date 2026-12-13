@@ -44,7 +44,7 @@ header strong{font-size:1.32rem;letter-spacing:-.042em;flex:1;min-width:0;line-h
 .mode button{background:none;box-shadow:none;border-radius:14px;flex:1;min-width:0;padding:5px 2px;gap:6px;line-height:1.15;color:#405952;font-size:.94rem}
 .mode button[aria-pressed=true]{background:#fff;box-shadow:0 0 0 .5px #0d3e2b12,0 2px 5px #12322322;color:#075d53}
 .mode .ico{width:22px;height:22px}
-#map{flex:1;min-width:0;min-height:135px;isolation:isolate;background:#e9ede6;box-shadow:0 0 0 .5px var(--line)}
+#map{flex:1;min-width:0;min-height:135px;container:nav-map / size;isolation:isolate;background:#e9ede6;box-shadow:0 0 0 .5px var(--line)}
 #map .nav-vector{position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transform-origin:center}
 #map .nav-vector *{pointer-events:none}
 #map .nav-raster{filter:saturate(.67) contrast(.96)}
@@ -52,13 +52,22 @@ header strong{font-size:1.32rem;letter-spacing:-.042em;flex:1;min-width:0;line-h
 #map .nav-turn{display:grid;place-items:center;color:white;background:#064961;border-radius:12px;box-shadow:0 0 0 2px #fff,0 4px 7px #0c374549;pointer-events:none}
 #map .nav-turn:after{content:"";position:absolute;bottom:-5px;left:11px;width:10px;height:10px;transform:rotate(45deg);background:#064961;box-shadow:2px 2px #fff}
 #map .nav-turn svg{width:22px;height:22px}
-#overview{position:absolute;left:12px;bottom:37px;z-index:500;box-shadow:0 0 0 .5px #133a2c21,0 3px 13px #12332826;color:var(--green)}
+#overview{position:absolute;left:10px;bottom:calc(var(--credit-bottom,8px) + 64px);z-index:500;box-shadow:0 0 0 .5px #133a2c21,0 3px 13px #12332826;color:var(--green)}
 #map .leaflet-control-zoom{border:0;border-radius:20px;box-shadow:0 0 0 .5px #133a2c21,0 3px 13px #12332826;margin:12px max(12px,env(safe-area-inset-right)) 0 0;overflow:hidden}
 #map .leaflet-bar a{display:grid;place-items:center;width:44px;height:44px;border-color:var(--line);color:var(--ink);font-size:17px}
 #map .leaflet-bar .leaflet-disabled{color:#73827d}
 #map .leaflet-bar a:focus-visible{outline-offset:-4px}
-#map .leaflet-control-attribution{font:500 10px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;max-width:100%;overflow-wrap:anywhere;background:#fffef9ed;border-top-left-radius:7px;padding:2px 5px;text-align:right;text-wrap:balance;color:#344d4a}
-#map .leaflet-control-attribution a{white-space:nowrap}
+#map .nav-credits{position:absolute;z-index:750;left:10px;bottom:var(--credit-bottom,8px);right:calc(max(12px,env(safe-area-inset-right)) + 52px);align-items:flex-end}
+#map .nav-credits .source-tap{transform:translateY(-14px)}
+#map .source-line{padding-bottom:2px;padding-left:7px;padding-right:7px}
+#map .source-line a{color:inherit}
+#map .nav-credits .source-copy{margin:0;float:none;position:static;max-height:115px;overflow:auto;padding:5px 8px;font:500 11.5px/1.5 system-ui;white-space:normal}
+#map .nav-credits a{white-space:normal}
+/* Below the zoom stack, use the full narrow row to keep the pin visible. */
+@container nav-map (min-height:170px) and (max-width:380px){
+ #map .nav-credits{right:max(8px,env(safe-area-inset-right))}
+ #map .nav-credits .source-copy{font-size:11px;line-height:1.45;padding:5px 6px}
+}
 #status:empty{display:none}
 #status:empty+#fine{margin-top:0}
 .leaflet-container a{color:var(--ink)}
@@ -134,7 +143,8 @@ input::placeholder{color:#536960}
 @media(min-width:840px),(max-height:540px) and (orientation:landscape){
  :root{--left:390px;--edge:18px}
  body{display:block;overflow-y:auto;width:var(--left)}
- #map{position:fixed!important;inset:0 0 0 var(--left);height:100dvh}
+ #map .source-line{padding-right:max(7px,env(safe-area-inset-right));padding-bottom:calc(2px + env(safe-area-inset-bottom))}
+ #map{--credit-bottom:calc(8px + env(safe-area-inset-bottom));position:fixed!important;inset:0 0 0 var(--left);height:100dvh}
  #fields,#paper,body.follow #paper{overflow:visible;max-height:none}
  header,#paper,#fields{padding-left:max(var(--edge),env(safe-area-inset-left))}
  header{padding-block:22px 18px}
@@ -159,4 +169,4 @@ input::placeholder{color:#536960}
 <details id="steps" hidden><summary></summary><ol id="stepList"></ol></details></section>
 <dialog id="picker" aria-labelledby="pickerTitle"><div class="h"><h2 id="pickerTitle" tabindex="-1"></h2><button class="round" id="cancel">×</button></div>
 <form class="h"><input type="search" id="query" maxlength="90" autocomplete="off" enterkeyhint="search"><button class="primary" id="search"></button></form><div id="categories" role="group" hidden></div><p id="nearCaption" hidden></p><div id="options" aria-live="polite"></div></dialog>
-<script src="vendor/leaflet.js"></script><script src="navigation-2f3d371b9b.js"></script></body></html>
+<script src="vendor/leaflet.js"></script><script src="navigation-8606a00413.js"></script></body></html>
