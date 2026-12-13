@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'f5b204a46f', PAGE = 'app';
+  var BUILD = 'c329ba67a0', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -255,7 +255,7 @@
 <script>
 // On direct entry fetch both modules alongside the application.
 if (/^#\/(?:mini\/|world|explore)/.test(location.hash)) {
- for (const url of ['mini-bb88012503.js','three-97a6d3537c.js']) {
+ for (const url of ['mini-ed720f6e56.js','three-97a6d3537c.js']) {
    const el=document.createElement('link');
    el.rel='modulepreload';el.href=url;el.fetchPriority='low';document.head.append(el);
  }
@@ -340,6 +340,6 @@ document.addEventListener('error',function entryError(e){
   box.append(title,note,button);document.body.append(box);button.focus();
 },true);
 </script>
-<script id="journeyEntry" src="app-06423dd736.js" defer></script>
+<script id="journeyEntry" src="app-aabd66a41b.js" defer></script>
 </body>
 </html>
