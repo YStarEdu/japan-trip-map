@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'e2ab9044ae', PAGE = 'map';
+  var BUILD = 'de0c32c202', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1579,7 +1579,7 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="map3d-2920242b27.js"></script>
+<script src="map3d-d842a3fd34.js"></script>
 <script src="clouds3d-6032522678.js"></script>
 <script src="models3d-f561f7223c.js"></script>
 <script src="island3d-9655ed4518.js"></script>
@@ -2261,7 +2261,7 @@ async function startAccount() {
   } catch (e) { }
   TripSync.savedKeys().then(k => { ACC.saved = k; if (sel) refreshFav(); }).catch(() => { });
   TripSync.subscribe(onRow, t => { ACC.trip = t; paintTrip(); }, st => {
-    if (st === 'members') TripSync.open(TRIPID).then(x => { ACC.role = x.role; document.body.classList.toggle('ro', RO()); paintMode(); }).catch(e => { if (e.code === 'notfound') { return lockAccount('#/world'); } });
+    if (st === 'members') TripSync.open(TRIPID).then(x => { ACC.role = x.role; paintTrip(); document.body.classList.toggle('ro', RO()); paintMode(); }).catch(e => { if (e.code === 'notfound') { return lockAccount('#/world'); } });
     // (no live channel — a blocked socket, a flaky network: keep saving as usual and check for others' changes every 15 s)
     if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') { if (!ACC.poll) ACC.poll = setInterval(() => { if (APP.shown && document.visibilityState === 'visible') pull().catch(() => { ACC.fail = true; paintMode(); }); }, 15000); }
     if (st === 'SUBSCRIBED') { clearInterval(ACC.poll); ACC.poll = 0; }
@@ -2273,10 +2273,14 @@ async function startAccount() {
   addEventListener('focus', again);
 }
 function paintTrip() {
-  if (!ACC.trip) return;
-  const h = $('.bar .brand h1');
-  if (h) h.textContent = ACC.trip.title;
-  document.title = ACC.trip.title + ' · 日本旅行地图';
+  if (!ACC.trip || ACC.locked) return;
+  const t=ACC.trip,h=$('.bar .brand h1'),hint=APP.jpTitle;
+  // The map's dictionary must never translate a user-entered name.
+  const label=hint&&hint.names.includes(t.title)&&t.id===TRIPID&&ACC.role==='owner'&&!t.legacy&&!t.shared&&
+    (!t.country||t.country==='JP')&&!(t.members>1||t.people?.length>1)?(hint[I18N.lang]||hint.en):t.title;
+  if(h){h.setAttribute('data-raw','');h.textContent=label}
+  document.querySelector('title')?.setAttribute('data-raw','');
+  document.title=label+' · My Journey';
 
 }
 function startRemote() {
@@ -4230,6 +4234,11 @@ function ensure3D() {
   return m3;
 }
 // ---------- regions: the trip's areas as labels on the 3D map; one click looks at that area on its own ----------
+function resumeIsland(){
+  if (!document.hidden && (!INAPP || APP.shown) && !TKY.on && view==='3d') m3?.resume?.();
+}
+window.addEventListener('pageshow', resumeIsland);
+document.addEventListener('visibilitychange', resumeIsland);
 const rgEl = $('#rgns'), zoomInKey = $('#zin'), zoomOutKey = $('#zout');
 { const remeasure = () => { for (const b of rgEl.children) b._w = 0; }; addEventListener('resize', remeasure); if (document.fonts) document.fonts.addEventListener('loadingdone', remeasure); }   // (the pins' sizes: again when the fonts come or the screen changes)
 let REG = [], focusArea = null;
@@ -4692,6 +4701,10 @@ if (INAPP) {
     if (e.source !== parent || e.origin !== location.origin || !e.data || e.data.jtm !== 1) return;
     const m = e.data;
     if(typeof m.checkIn==='string')APP.checkIn=m.checkIn;
+    if(m.show&&'jpTitle' in m){
+      APP.jpTitle=typeof m.jpTitle?.en==='string'&&Array.isArray(m.jpTitle.names)?m.jpTitle:null;
+      paintTrip()
+    }
     if(m.show&&typeof m.world==='boolean'){
       const back=$('#jback');
       back.href=m.world?'./#/mini/JP':ACC.on?'./#/trip/'+TRIPID:'./#/world';
