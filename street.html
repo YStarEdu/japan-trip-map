@@ -1,6 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="origin">
 <link rel="icon" href="logo.svg"><title>City view · My Journey</title>
+<script>(()=>{const t=new URLSearchParams(location.search);if(parent!==self&&!t.has("tour")&&!t.has("city")||navigator.onLine===!1||navigator.connection?.saveData||document.hidden||!window.WebGL2RenderingContext||!window.AbortController||!window.fetch)return;const o=new AbortController,e=()=>o.abort(),r=setTimeout(e,14500);addEventListener("pagehide",e,{once:!0});const i=fetch("https://tiles.openfreemap.org/planet",{credentials:"omit",referrerPolicy:"origin",redirect:"error",cache:"no-cache",priority:"high",signal:o.signal}).then(n=>n.ok?n.json():null).then(n=>n?.tiles?.[0]).catch(()=>null).finally(()=>{clearTimeout(r),removeEventListener("pagehide",e)});window.__journeyIndex={result:i,stop:e,at:Date.now()}})();
+</script>
 <style>
 *{box-sizing:border-box}html,body{width:100%;height:100%;overflow:hidden}body{margin:0;overflow:hidden;background:linear-gradient(#6eabc6,#ffdfbc 52%,#829e8e);color:#163434;font:600 14px/1.4 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}
 canvas{display:block;position:absolute;inset:0;touch-action:none;outline-offset:-4px}
@@ -31,4 +33,4 @@ html.tour #postcard{left:max(12px,env(safe-area-inset-left));bottom:calc(105px +
 </style></head><body><script>if(new URLSearchParams(location.search).has('tour'))document.documentElement.classList.add('tour')</script><div id="pins"></div><div id="hint" role="status">My Journey · 3D</div>
 <button type="button" id="postcard" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4.5"/></svg></button>
 <footer hidden><span><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></footer>
-<script src="street-main-913fb23c4b.js" onerror="document.querySelector('#hint').textContent='3D offline · 请联网重试';parent.postMessage({tk:1,t:'error'},location.origin)"></script></body></html>
+<script src="street-main-56313b2cbc.js" onerror="document.querySelector('#hint').textContent='3D offline · 请联网重试';parent.postMessage({tk:1,t:'error'},location.origin)"></script></body></html>
