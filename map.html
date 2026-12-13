@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '497005cc53', PAGE = 'map';
+  var BUILD = '2d753980ab', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -278,14 +278,12 @@ window.I18N = (function (DATA) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', blocks); else blocks();
     document.title = T(document.title);
   }
-  // the lettering: Japanese and Traditional Chinese in their own letterforms (the page's fonts are cut for Simplified
-  // Chinese), from Google Fonts where the page may load it, else the reader's own system fonts
-  var FONT = lang === 'ja' ? { sans: '"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",', serif: '"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",', css: 'family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700' }
-    : lang === 'zh-Hant' ? { sans: '"Noto Sans TC","PingFang TC","Microsoft JhengHei",', serif: '"Noto Serif TC","Songti TC","PMingLiU",', css: 'family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700' } : { sans: '', serif: '' };
-  if (FONT.css) {
+  // Match regional glyphs on the device. Never contact a font provider on a map visit.
+  var FONT = lang === 'ja' ? { sans: '"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",', serif: '"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",' }
+    : lang === 'zh-Hant' ? { sans: '"Noto Sans TC","PingFang TC","Microsoft JhengHei",', serif: '"Noto Serif TC","Songti TC","PMingLiU",' } : { sans: '', serif: '' };
+  if (FONT.sans) {
     var st = document.createElement('style'); st.textContent = ':root{--sans:' + FONT.sans + '"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif!important;--serif:' + FONT.serif + '"TripSerif","Noto Serif SC","Songti SC","SimSun",serif!important}';
     document.head.appendChild(st);
-    if (!/claude/i.test(location.hostname)) { var lk = document.createElement('link'); lk.rel = 'stylesheet'; lk.href = 'https://fonts.googleapis.com/css2?' + FONT.css + '&display=swap'; document.head.appendChild(lk); }
   }
   // ----- names -----
   // a region's name as the page keeps it (the Chinese one), from any of its names: lists made in different languages
@@ -1343,19 +1341,42 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
 <style>
 @media(max-width:700px){
  body.tokyo.inreg .list{--lpk:calc(148px + var(--sa-b));background:rgba(250,249,242,.95)!important}
- body.tokyo.inreg .list:not(.open) #rows{position:absolute;top:6px;left:39%;width:58%;display:block}
- body.tokyo.inreg .list:not(.open) .row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:6px;padding:5px 7px;min-height:42px;height:42px;background:#e8eee9}
- body.tokyo.inreg .list:not(.open) .row small{display:none}
- body.tokyo.inreg .list:not(.open) .row .th,body.tokyo.inreg .list:not(.open) .row .th img{width:30px;height:30px}
- body.tokyo.inreg .list:not(.open) .row b{font-size:14px;display:block;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
- body.tokyo.inreg .list:not(.open) .lhead{width:40%;margin:0;padding-inline:0;max-width:37%}
+ /* One shared row lets the title use its natural width without covering the first visible place. */
+ body.tokyo.inreg .list:not(.open){
+  display:grid;grid-template-columns:fit-content(50%) minmax(0,1fr);grid-template-rows:44px;
+  gap:8px;align-content:start;overflow:clip;
+  /* Match the width and safe margins of the dock below. */
+  padding:6px max(12px,(100% - 374px)/2,(var(--sa-l) + var(--sa-r) + 14px)/2) 0
+ }
+ body.tokyo.inreg .list:not(.open) .lhead{
+  position:relative;margin:0;padding:0;gap:7px;justify-content:center;
+  min-width:0;background:transparent;touch-action:manipulation
+ }
  body.tokyo.inreg .list:not(.open) .lhead:before{display:none}
- body.tokyo.inreg .list:not(.open) .lhead #ltitle{font-size:15px}
- body.tokyo.inreg .list:not(.open) .lhead .lcount{font-size:12px;min-width:18px}
- body.tokyo.inreg .list:not(.open) .lhead h2{gap:4px}
- body.tokyo.inreg .list:not(.open) .lhead{display:flex;justify-content:center;align-items:center;padding-top:15px}
- body.tokyo.inreg .list:not(.open) .lhead h2{font-size:17px;color:#173939;letter-spacing:-.02em}
- body.tokyo.inreg .list:not(.open) .lhead:after{content:'⌃';font:600 17px system-ui;margin:3px 0 0 4px}
+ body.tokyo.inreg .list:not(.open) .lhead:after{
+  content:'';flex:none;width:8px;height:8px;margin:4px 3px 0 0;
+  border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(-45deg)
+ }
+ body.tokyo.inreg .list:not(.open) .lhead h2{margin:0;gap:5px;font-size:15px;color:#173939}
+ body.tokyo.inreg .list:not(.open) .lcount{font-size:12px;min-width:21px;padding:4px 6px;text-align:center}
+ body.tokyo.inreg .list:not(.open) #rows,
+ body.tokyo.inreg .list:not(.open) #lempty{grid-area:1/2;min-width:0}
+ body.tokyo.inreg .list:not(.open) #lempty{align-self:center;margin:0}
+ body.tokyo.inreg .list:not(.open) .row:not([hidden]){
+  display:grid;visibility:inherit;grid-template-columns:30px minmax(0,1fr);gap:6px;
+  padding:4px 7px;min-height:44px;background:#e8eee9
+ }
+ body.tokyo.inreg .list:not(.open) .row:not([hidden])~.row,
+ body.tokyo.inreg .list:not(.open) .row :is(small,.lvb),
+ body.tokyo.inreg .list:not(.open) #hiddenNote{display:none}
+ body.tokyo.inreg .list:not(.open) .row :is(.th,.th img){width:30px;height:30px}
+ body.tokyo.inreg .list:not(.open) .row b{font-size:14px}
+ body.tokyo.inreg .list :is(#ltitle,.row b){white-space:normal;overflow-wrap:anywhere}
+ body.tokyo.inreg .list:not(.open) :is(#ltitle,.row b){
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.15
+ }
+ /* The wider dock has an 18px bottom margin instead of 14px. */
+ @media(min-width:601px){body.tokyo.inreg .list:not(.open){padding-top:4px}}
  body.tokyo .rhead{max-width:calc(100% - 22px);background:#fffdf4ed!important}
  body.tokyo .rhead #rsub{max-width:32vw}
  body.tokyo .dock{background:#ffffffeb!important}

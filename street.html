@@ -21,6 +21,13 @@ html.tour #hint.fail:has(button){--credit-clearance:133px}
  html.tour #hint.fail:has(button){--credit-clearance:158px}
 }
 @media(min-width:500px){html.tour #hint.fail:has(button){--credit-clearance:112px}}
+/* Keep compact Retry left of the focal point and full notices clear of tall models. */
+@media(max-width:700px){
+ html:not(.tour) body[data-ready] #hint.fail:has(button){
+  translate:clamp(-44px,calc(50% - 100px),0px) 0;
+  top:max(calc(var(--notice,0px) - 32px),calc(var(--credit-clearance) + env(safe-area-inset-top)))!important
+ }
+}
 footer{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));max-width:calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)))}
 #pins .target{pointer-events:none;min-height:0;width:26px;height:26px;color:transparent;background:#d54531;border:4px solid white;border-radius:50% 50% 50% 0;transform:translate(-50%,-119%) rotate(-45deg);padding:0;box-shadow:-3px 3px 6px #102e3844}
 #pins .target:before{background:white;margin:5px}
