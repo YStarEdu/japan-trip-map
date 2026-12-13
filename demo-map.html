@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'fb52605d4d', PAGE = 'map';
+  var BUILD = '3b669a1865', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -4028,7 +4028,7 @@ function loadLine() {
     return `Last opening on this device: map ${v.frame ? s(v.frame) : '—'} · island ${s(v.island)}` + (v.bin != null ? ` · model ${s(v.bin)} from the ${v.from}` : '') + (t ? ` · ${t.id} street table ${s(t.ms)}` : '') + (LITE.on ? ` · tables laid lighter (the page closed while ${LITE.why || 'a table'} was being laid)` : '') + ' · ' + screenLine();
   } catch (e) { return ''; }
 }
-let loadingLayers;
+let loadingLayers,openingLayers;
 function loadLayers(){
   if(!window.ISLAND_LAYERS||window.TERRAIN3D)return;
   if(loadingLayers)return loadingLayers;
@@ -4059,7 +4059,9 @@ async function islandBytes(){
   };
   activity();
   try{
-    const [bytes]=await Promise.all([readIsland(request.signal,activity),loadLayers()]);
+    // Reuse even an early failed attempt. A retry can make a fresh request.
+    const layers=openingLayers;openingLayers=null;
+    const [bytes]=await Promise.all([readIsland(request.signal,activity),layers||loadLayers()]);
     return bytes;
   }finally{clearTimeout(timer)}
 }
@@ -4139,6 +4141,15 @@ function islandReady(island,error){
 }
 function ensure3D() {
   if (m3 || !has3D) return m3;
+  // Once the host has opened this map, overlap its required textures with
+  // synchronous grid decoding. Keep the model behind the normal show message.
+  try {
+    if (INAPP && !document.hidden && window.WebGL2RenderingContext &&
+        window.ISLAND_BIN && window.ISLAND3D && !navigator.connection?.saveData &&
+        !/2g/.test(navigator.connection?.effectiveType || '') &&
+        window.frameElement && parent.document.querySelector('html.inmap iframe.mapframe') === window.frameElement)
+      openingLayers = loadLayers()?.catch(() => {});
+  } catch {}
   try {
     m3 = Map3D.create(el3, { lite: LITE.on, relief: T3, island: window.ISLAND3D || null, islandBytes: islandBytes, onIsland: islandReady, rail: RAIL, cities: CITIES.map(c => [I18N.T(c[0]), c[1], c[2]]), cityNoLabel: CITIES.filter(c => STAGES.some(st => st.city && st.area === c[0])).map(c => I18N.T(c[0])), regions: RL.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), seas: SEAS.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), T: I18N.T, lang: I18N.lang, font: I18N.font, cats: CATS, decos: DECO3D, clouds: window.CLOUDS3D || {}, reduce, jst: () => J(0), onDepart: () => SFX.whoosh(), onArrive: () => SFX.chime(), label: '可以拖动、旋转和缩放的立体日本地图',
       onFollow: n => { $('#fname').textContent = n || ''; $('#fhead').hidden = !n; if (n) { closeCard(); leaveRegion(false); toast('正在跟随' + n + ' · 滚轮远近，点一下地图结束'); } },
