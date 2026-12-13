@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'feb66f5e94', PAGE = 'map';
+  var BUILD = 'fc530ea54c', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -2882,7 +2882,11 @@ function openFlat(p) {
 }
 // Only an explicit place card is a destination. A camera centre, city
 // overview, journal checkbox or imprecise search result cannot earn a stamp.
-const stampable = p => INAPP && p && !p.est && !p.town && p.exact!==false && inJP(p.lat,p.lon);
+const stampable = p => {
+  if (!INAPP || !p || p.est || p.town || p.exact===false || !inJP(p.lat,p.lon)) return false;
+  const name = (p.n || p.name || '').trim();
+  return !!name && name!==I18N.T('地图上的位置') && !/^[-+−\d.,;°\s]+$/.test(name.normalize('NFKC'));
+};
 const stampButton = p => stampable(p) ? '<button type="button" class="act" data-jstamp aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 3 3 5-6"/></svg><span data-raw></span></button>' : '';
 function arrival(){
   if(!APP.shown||document.hidden||card.hidden||document.querySelector(".mj-navigation[open]"))return null;
@@ -3248,13 +3252,15 @@ function readLink(input){
   const raw=destination&&pair.exec(destination)||(!route&&!destination&&(
    Array.from(data.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)/g)).pop()
     || (get('mlat')&&get('mlon')&&pair.exec(get('mlat')+','+get('mlon')))
-    || pair.exec(query)||pair.exec(get('coordinate'))||pair.exec(get('ll'))||pair.exec(pathPlace||'')
-    || (u.protocol==='geo:'&&pair.exec(path.split(';')[0]))
-    || u.hash.match(/#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)/i)
+    || pair.exec(query)||pair.exec(get('coordinate'))||pair.exec(pathPlace||'')
+    || (u.protocol==='geo:'&&!query&&pair.exec(path.split(';')[0]))
     ));
-  // A Google /@ position is the camera centre. Prefer a locally known
-  // place to that approximation. Never use a route origin as destination.
-  const camera=!route&&!destination&&!get('origin')&&(path.match(/@(-?[\d.]+),(-?[\d.]+)/)||pair.exec(get('center')));
+  // A map centre or a search origin can be kilometres from the venue.
+  // Keep it for exploration, never as evidence for a named destination.
+  const camera=!route&&!destination&&!get('origin')&&(path.match(/@(-?[\d.]+),(-?[\d.]+)/)
+    ||pair.exec(get('center'))||pair.exec(get('ll'))
+    ||u.hash.match(/#map=[\d.]+\/(-?[\d.]+)\/(-?[\d.]+)/i)
+    ||(u.protocol==='geo:'&&pair.exec(path.split(';')[0])));
   const m=raw||camera,n=clean(raw?.[3]||label);
   if(!m)return {n};
   const lat=+m[1],lon=+m[2];
@@ -3550,7 +3556,7 @@ function finishIdentify(m) {
 // Standalone fallback for coordinate links
 function parseGmaps(s) {
   const link=shareParser.readLink(s), p=link?.p;
-  if(!p && link?.n){
+  if(!p?.exact && link?.n){
     const known=modelByName(link.n);
     if(known)return {lat:known.lat,lon:known.lon,name:known.n,exact:true};
   }
@@ -3807,8 +3813,11 @@ function modelByName(q) {
 function modelForPoint(p) {
   const named=modelByName(p.n || p.name);
   if (named && kmBetween(named,p)<.3) return named;
+  // Pick a nearby 3D model without renaming the selected coordinates or
+  // moving the route endpoint to the centre of the landmark.
   if (!p.n || p.n===I18N.T('地图上的位置') || /^[+\d.,\s-]+$/.test(p.n)) {
-    return landmarksJP.find(x=>kmBetween(x,p)<.055);
+    const model=landmarksJP.find(x=>kmBetween(x,p)<.055);
+    if (model) return {...p,id:model.id,stage:model.stage};
   }
 }
 function openLandmark(p,source) {
