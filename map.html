@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '6cc21e8a32', PAGE = 'map';
+  var BUILD = 'd609768dfc', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1376,6 +1376,18 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
   }
 }
 
+/* Street controls need to leave room for the info button and bottom sheets. */
+body.tokyo #stage .zoom :is(#zin,#zout){width:44px;height:44px;touch-action:manipulation}
+@media(max-width:700px){
+ body.tokyo #stage .zoom{display:flex!important;top:calc(max(12px,var(--sa-t)) + 112px);right:max(12px,var(--sa-r));transform:none;padding:2px 0}
+ body.tokyo #stage .zoom #znorth{display:none}
+ body.tokyo #stage .zoom #zin{border:0}
+ body.tokyo #stage:has(#addp:not([hidden])) .zoom,body.tokyo #list.open~#stage .zoom{display:none!important}
+}
+@media(min-width:701px) and (max-height:400px){
+ body.tokyo #stage .zoom #znorth{display:none}
+ body.tokyo #stage .zoom #zin{border:0}
+}
 /* Street credits sit clear of the lower action bar and of the iframe's controls. */
 #stage #attr:not(:empty),#stage #attri{
   z-index:19;top:calc(max(12px,var(--sa-t)) + 58px);bottom:auto;right:max(12px,var(--sa-r));
@@ -1525,17 +1537,29 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 #sres .area-choice{display:flex;align-items:center;width:100%;text-align:left;margin-top:10px;padding:10px;gap:10px;background:#e0eee8;border:0;border-radius:14px;cursor:pointer;color:#134c47}
 .area-choice svg{fill:none;width:32px;height:32px;stroke:currentColor;stroke-width:1.75}
 .area-choice small{margin-left:9px;font-size:14px}
+
+/* Keep the national map zoom keys reachable on touch screens too.
+   Region labels already avoid the measured footprint of this control. */
+.zoom{--g-fill:rgba(255,253,248,.91);--g-ink:#163637}
+.zoom :is(#zin,#zout){width:44px;height:44px;touch-action:manipulation}
+.zoom button:disabled{opacity:.4;cursor:default}
+.zoom button:focus-visible{outline:2px solid #175954;outline-offset:-4px;border-radius:20px}
+@media(max-width:700px){
+ body:not(.tokyo) #stage.v3 #rgns:not([hidden])~.zoom{display:flex!important;top:calc(max(12px,var(--sa-t)) + 56px);right:max(12px,var(--sa-r));transform:none;padding:2px 0}
+ .zoom #znorth{display:none}
+ .zoom #zin{border-top:none}
+}
 </style>
 <script>window.JTM_CONFIG={"url":"https://mdyekcudiwutxludehwv.supabase.co","key":"sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO","site":"https://ystaredu.github.io/japan-trip-map/"};</script>
 <script src="tripsync-949dae6377.js"></script>
-<script>window.ISLAND_BIN="island-4537a77821.bin";window.ISLAND_BIN_BYTES=6305800;</script>
+<script>window.ISLAND_BIN="island-9867f171f9.bin";window.ISLAND_BIN_BYTES=4511683;window.ISLAND_FIELDS="fields-03697efbb0.jpg";</script>
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="map3d-81e32e6c71.js"></script>
-<script src="clouds3d-2c7508f79f.js"></script>
+<script src="map3d-23655d036f.js"></script>
+<script src="clouds3d-e00f636505.js"></script>
 <script src="models3d-f561f7223c.js"></script>
-<script src="island3d-18bb1384d6.js"></script>
+<script src="island3d-9655ed4518.js"></script>
 <script>
 {
 // Paper-cut sticker art. Every sticker is drawn in a 120x120 box with five paper colours:
@@ -3927,7 +3951,7 @@ function ensure3D() {
   return m3;
 }
 // ---------- regions: the trip's areas as labels on the 3D map; one click looks at that area on its own ----------
-const rgEl = $('#rgns');
+const rgEl = $('#rgns'), zoomInKey = $('#zin'), zoomOutKey = $('#zout');
 { const remeasure = () => { for (const b of rgEl.children) b._w = 0; }; addEventListener('resize', remeasure); if (document.fonts) document.fonts.addEventListener('loadingdone', remeasure); }   // (the pins' sizes: again when the fonts come or the screen changes)
 let REG = [], focusArea = null;
 const kmBetween = (a, b) => { const x = (b.lon - a.lon) * Math.PI / 180 * Math.cos((a.lat + b.lat) * Math.PI / 360), y = (b.lat - a.lat) * Math.PI / 180; return Math.hypot(x, y) * 6371; };
@@ -3970,6 +3994,9 @@ function layoutRegions() {
   // The island is drawn with its own proportions (Tohoku about half its real length), so from closer in a city a few
   // hundred kilometres away would stand right beside the one looked at - Sendai beside Tokyo (the owner 2026-12-10). Short of
   // the whole-country view only the names within reach of the view's centre show, by real distance.
+  const limit = show && !TKY.on ? m3.zoomLimit?.() : 0;
+  if (zoomInKey.disabled !== (limit === 1)) zoomInKey.disabled = limit === 1;
+  if (zoomOutKey.disabled !== (limit === -1)) zoomOutKey.disabled = limit === -1;
   const dv = show ? m3.dist() : 0, ctr = show && dv < 1400 && m3.centerLL ? m3.centerLL() : null,
     sb = $('#stage').getBoundingClientRect(), reach = Math.max(60, dv * .35 * Math.max(1, sb.width / Math.max(1, sb.height)));      // (a wide screen sees farther)
   if (!show) {
@@ -4095,7 +4122,7 @@ function islandRegion(lat, lon, name) {
   paintRegion();
 }
 function leaveRegion(fit) { closeTokyo(); if (!focusArea) return; focusArea = null; $('#rhead').hidden = true; paintRegion(); panel3d(); if (m3) { m3.clearFocus(); if (fit) m3.fit(); } }
-$('#rback').onclick = () => { const was = TKY.on; closeTokyo(); if (focusArea) leaveRegion(true); else if (was && m3 && view === '3d') m3.fit(); };
+$('#rback').onclick = () => { if(TKY.on&&TKY.district){tkPost({t:'districtBack'});return} const was = TKY.on; closeTokyo(); if (focusArea) leaveRegion(true); else if (was && m3 && view === '3d') m3.fit(); };
 $('#fback').onclick = () => { if (m3 && m3.follow) m3.follow(null); };
 requestAnimationFrame(layoutRegions);
 
@@ -4190,7 +4217,7 @@ function openTokyo(o = {}) {
 }
 // the table is laid: hand it the places and the light, and come down from all of Tokyo to where the trip is
 function tkEnter() {
-  tkPost({ t:'creditHost' });
+  tkPost({ t:'creditHost',jp:true });
   $('#tkv').classList.add('in');
   tkSync(true); tkLight(true); tkInsets(); tkPost({ t: 'show', k: { names: tkNames(), trip: true } });
   if (TKY.draft) { tkDraft(); return; }
@@ -4257,6 +4284,7 @@ addEventListener('pointerdown', e => { if (TKY.on && !e.target.closest('#attr, #
 function closeTokyo(keep) {
   if (!TKY.on) return;
   tkPost({ t: 'pause', on: true });
+  TKY.district=false;tkPost({t:'districtBack'});
   TKY.on = false; TKY.osm = null; document.body.classList.remove('tokyo');
   $('#tkv').hidden = true; $('#tkv').classList.remove('in'); $('#tkscale').hidden = true; $('#tkjump').hidden = true; tkPanel(false);
   if (!focusArea) $('#rhead').hidden = true; $('#rsub').textContent = '';
@@ -4324,6 +4352,8 @@ addEventListener('message', e => {
   }
   else if (m.t === 'pick') { if (m.kind === 'trip') { const q = ALL.find(x => x.id === m.id); if (q) select(q); } else tkOsmCard(m); }
   else if (m.t === 'tap') { if (picking() && form && inJP(m.lat,m.lon)) { if (form.board && !form.board.at(m)) { toast('请在当前城市的陆地上选点'); return; } pinMoved(m.lat, m.lon); } }
+  else if (TKY.on && m.t==='district') { TKY.district=!!m.on; }
+  else if (TKY.on && m.t==='districtMessage' && typeof m.message==='string') toast(m.message);
   else if (m.t === 'north') toast(m.to === 0 ? '已朝北' : '已回到默认视角');
   else if (TKY.on && (m.t === 'firstTile' || (m.t === 'drawn' && !(m.partial===true && m.displayOnly===true)))) attrNotice();
   else if (m.t === 'mapInteraction') attrFold();
@@ -4377,7 +4407,7 @@ if (INAPP) {
   addEventListener('click', e => {
     const a = e.target.closest && e.target.closest('a[href]'); if (!a || e.defaultPrevented) return;
     const u = new URL(a.getAttribute('href'), location.href), f = u.pathname.split('/').pop();
-    if (u.origin === location.origin && (f === '' || f === 'index.html' || f === 'demo.html')) { e.preventDefault(); e.stopPropagation(); APP.up({ t: 'go', hash: u.hash }); }
+    if (u.origin === location.origin && (f === '' || f === 'index.html' || f === 'demo.html')) { e.preventDefault(); e.stopPropagation(); APP.up({ t: 'go', hash: u.hash, back: a.id==='jback' }); }
   }, true);
   APP.up({ t: 'hello' });
 }
