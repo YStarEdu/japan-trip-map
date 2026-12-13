@@ -31,13 +31,8 @@ html.tour #hint.fail:has(button){--credit-clearance:133px}
 footer{position:fixed;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));max-width:calc(100% - max(12px,env(safe-area-inset-left)) - max(12px,env(safe-area-inset-right)))}
 #pins .target{pointer-events:none;min-height:0;width:26px;height:26px;color:transparent;background:#d54531;border:4px solid white;border-radius:50% 50% 50% 0;transform:translate(-50%,-119%) rotate(-45deg);padding:0;box-shadow:-3px 3px 6px #102e3844}
 #pins .target:before{background:white;margin:5px}
-#postcard{position:fixed;left:var(--start,9px);bottom:calc(var(--base,9px) + 30px);width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#fffdf4ed;color:#103d40;box-shadow:0 3px 13px #0d273337}
-#postcard[hidden]{display:none}
 #pins button.building-pin{min-height:37px;transform:translate(-50%,-115%);border-radius:20px;border:2px solid #fffefa;font-weight:650;padding-inline:14px;box-shadow:0 4px 16px #001e2f55}
 #pins button.building-pin:before{width:9px;height:9px;background:#ffbd63}
-html.tour #postcard{left:max(12px,env(safe-area-inset-left));bottom:calc(105px + env(safe-area-inset-bottom));backdrop-filter:blur(18px);background:linear-gradient(#ffffffed,#f1f7f9e6);color:#172d3c;box-shadow:0 2px 13px #142a3c30}
-@media(max-height:495px){html.tour #postcard{bottom:calc(28px + env(safe-area-inset-bottom))}}
 </style></head><body><script>if(new URLSearchParams(location.search).has('tour'))document.documentElement.classList.add('tour')</script><div id="pins"></div><div id="hint" role="status">My Journey · 3D</div>
-<button type="button" id="postcard" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4.5"/></svg></button>
 <footer hidden><span><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></span></footer>
-<script src="street-main-8d942d821e.js" onerror="document.querySelector('#hint').textContent='3D offline · 请联网重试';parent.postMessage({tk:1,t:'error'},location.origin)"></script></body></html>
+<script src="street-main-5f5b6c88ba.js" onerror="document.querySelector('#hint').textContent='3D offline · 请联网重试';parent.postMessage({tk:1,t:'error'},location.origin)"></script></body></html>
