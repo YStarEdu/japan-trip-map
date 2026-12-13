@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '2d753980ab', PAGE = 'map';
+  var BUILD = '03310de5c1', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -738,7 +738,7 @@ body.ro #okc{pointer-events:none;opacity:.5}
   <form id="step2" hidden>
     <div class="fgrid">
       <div class="locline"><span id="f_est">📍 点地图可以调整位置</span><button type="button" class="linkbtn" id="f_back" hidden>用回原来的位置</button><b id="f_ll" hidden></b><button type="button" id="f_gmap" class="gmlink">路线</button></div>
-      <div class="pvw" id="pvw" hidden><div class="pvrow" id="pvrow"></div><p class="pvcred" id="pvcred"></p></div>
+      <details class="pvw" id="pvw" hidden><summary data-raw></summary><div class="pvrow" id="pvrow"></div><button type="button" class="linkbtn" id="pvphotos" data-raw hidden></button><div class="pvrow" id="pvresults" data-raw aria-live="polite" hidden></div></details>
       <label>名称<input id="f_n" required maxlength="40"></label>
       <div class="f2"><label>分类<select id="f_cat"></select></label><label>预约<select id="f_bk"><option value="none">不用预约</option><option value="rec">最好预约</option><option value="must">要预约</option></select></label></div>
       <div class="hbox" role="group" aria-label="营业时间">
@@ -997,6 +997,11 @@ body.inreg .scrim{display:none!important}
 .addr p{flex:1;margin:0;font:400 14px/1.5 var(--ui);overflow-wrap:anywhere}
 .addr button{display:grid;place-items:center;flex:none;width:34px;height:34px;border:0;border-radius:50%;background:var(--fill);color:var(--acc);cursor:pointer}
 .addr button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.map-preview summary,.addp .pvw summary{min-height:44px;line-height:44px;font-size:15px;color:var(--acc);cursor:pointer;touch-action:manipulation}
+.map-preview{margin-top:8px}
+.map-preview [hidden],.addp .pvw[hidden],.addp .pvw [hidden]{display:none!important}
+.map-preview summary,.map-preview .linkbtn{width:100%;min-height:44px;margin:0;padding:0 14px;text-align:start;background:var(--cell);border-radius:14px}
+.addp .pvw summary{margin:0 16px}
 .card .gmap{height:176px;margin-top:10px;border:0;border-radius:14px}
 .card .lv{padding:4px 7px;border-radius:6px;box-shadow:none;background:var(--fill);color:var(--l2);font:600 11px/1 var(--ui)}
 .card .lv1{background:rgba(191,74,60,.13);color:var(--acc)}.card .lv2{background:var(--acc);color:#fff}
@@ -1201,16 +1206,17 @@ html[lang=en] #sSsn{flex-wrap:wrap}html[lang=en] #sSsn button{flex:1 1 30%}
 .toast{padding:11px 18px;border-radius:14px;background:rgba(28,28,30,.84);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);box-shadow:0 10px 30px rgba(8,24,52,.3);color:#fff;font:500 14px/1.35 var(--ui)}
 .toast.show{animation:none}
 @keyframes cardIn{0%{opacity:0;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:none}}
-/* v14.2 — the add-a-place form: a strip of pictures (a small Google map of the spot first), the hours laid out in rows,
+/* The add-a-place form with optional previews and opening hours,
    the week's closed days as seven chips, and what the map's own record says of the place */
 .addp .pvw{margin:0 -16px}
 .addp .pvrow{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 6px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
 .addp .pvrow::-webkit-scrollbar{display:none}
 .addp .pvmap,.addp .pvimg{flex:none;height:136px;border-radius:14px;overflow:hidden;background:var(--fill);scroll-snap-align:start;box-shadow:0 0 0 1px var(--sep)}
-.addp .pvmap{width:232px}.addp .pvmap iframe{display:block;width:100%;height:100%;border:0}
-.addp .pvimg{transition:transform .15s ease}.addp .pvimg:active{transform:scale(.97)}
-.addp .pvimg img{display:block;height:136px;width:auto;max-width:236px;object-fit:cover}
-.addp .pvcred{margin:0 16px;min-height:15px;font:400 11px/1.35 var(--ui);color:var(--l3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.addp .pvmap{width:100%}.addp .pvmap iframe{display:block;width:100%;height:100%;border:0}
+.addp #pvphotos{min-height:44px;margin:0 16px;color:var(--acc);font:600 15px var(--ui)}
+.addp .pvimg{width:min(228px,70vw);height:auto;background:transparent;box-shadow:none;border-radius:0;overflow-wrap:anywhere;font:500 13px/1.45 var(--ui);color:var(--ink)}
+.addp .pvimg img{display:block;height:136px;width:100%;object-fit:cover;border-radius:14px;margin-bottom:5px}
+.map-preview summary:focus-visible,.addp .pvw summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .addp .hbox{display:grid;gap:12px;padding:12px;border:0;border-radius:16px;background:rgba(255,255,255,.46)}
 .addp #hfix{display:grid;gap:8px}
 .addp .trow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
@@ -2977,11 +2983,24 @@ function jrnlHTML(p) {
     ${src.length ? `<div class="srcs">${src.map(x => `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer"${x.t ? ` title="${esc(x.t)}"` : ''}>${esc(platOf(x.u))}<span aria-hidden="true">↗</span></a>`).join('')}</div>` : ''}
   </div>`;
 }
+const previewWords = (en, cn, tw, ja) => ({'zh-Hans':cn,'zh-Hant':tw,ja})[I18N.lang] || en;
+const previewLabel = previewWords('Map preview','地图预览','地圖預覽','地図プレビュー');
+function stopCardPreview(){
+  const box = document.querySelector('[data-map-preview] details');
+  if (box) { box.open = false; box.querySelector('iframe').removeAttribute('src'); }
+}
 function previewConnection(){
   const panel = document.querySelector('[data-map-preview]'); if (!panel) return;
   const frame = panel.querySelector('iframe'), copy = panel.querySelector('button'), offline = navigator.onLine===false;
-  frame.hidden=offline; copy.hidden=panel.querySelector('p').hidden=!offline;
-  if (offline) frame.removeAttribute('src'); else if (!frame.hasAttribute('src')) frame.src=frame.dataset.src;
+  // Lazy frames near the viewport still fetch tiles. Only load on explicit expansion.
+  const box = panel.querySelector('details');
+  box.hidden=offline; copy.hidden=!offline;
+  if (offline) stopCardPreview();
+  copy.setAttribute('aria-label',previewWords('Copy coordinates','复制坐标','複製座標','座標をコピー')+' '+copy.textContent);
+  box.ontoggle=()=>{
+    if (!box.open || !box.isConnected || card.hidden || navigator.onLine===false) frame.removeAttribute('src');
+    else if (!frame.hasAttribute('src')) frame.src=frame.dataset.src;
+  };
   copy.onclick=async()=>{try{await navigator.clipboard.writeText(copy.textContent);toast('坐标已复制');}catch{const r=document.createRange();r.selectNodeContents(copy);getSelection().removeAllRanges();getSelection().addRange(r);}};
 }
 addEventListener('online',previewConnection);addEventListener('offline',previewConnection);
@@ -3013,8 +3032,8 @@ function cardHTML(p) {
   </section>
   <section><h3>地址</h3>
     <div class="cell">${p.addr ? `<div class="addr"><p lang="ja" id="addr">${esc(p.addr)}</p><button type="button" id="cpy" aria-label="复制日文地址（给司机看）" title="复制日文地址（给司机看）">${IC.copy}</button></div>` : '<div class="kv"><span>地址</span><p>还没有填</p></div>'}
-    <button type="button" class="rowlink" data-open-route>${IC.map} <span>${INAPP ? '地图' : '路线'}</span></button></div>
-    ${EMBED ? `<div class="map-preview" data-map-preview><iframe class="gmap" loading="lazy" title="${esc(p.n)} · My Journey" data-src="preview.html#${(+p.lat).toFixed(6)},${(+p.lon).toFixed(6)}" referrerpolicy="no-referrer"></iframe><p class="fine" hidden role="status">离线时可复制坐标，联网后地图会自动恢复</p><button class="linkbtn" type="button" hidden>${(+p.lat).toFixed(6)}, ${(+p.lon).toFixed(6)}</button></div>` : ''}
+    </div>
+    ${EMBED ? `<div class="map-preview" data-map-preview><details><summary data-raw>${previewLabel}</summary><iframe class="gmap" loading="lazy" title="${esc(p.n)} · My Journey" data-src="preview.html#${(+p.lat).toFixed(6)},${(+p.lon).toFixed(6)}" referrerpolicy="no-referrer"></iframe></details><button class="linkbtn" type="button" hidden>${(+p.lat).toFixed(6)}, ${(+p.lon).toFixed(6)}</button></div>` : ''}
   </section>
   ${p.acc || p.dur || p.tip ? `<section><h3>交通与贴士</h3><div class="cell">${p.acc ? `<div class="kv"><span>交通</span><p>${esc(p.acc)}</p></div>` : ''}${p.dur ? `<div class="kv"><span>建议停留</span><p>${esc(p.dur)}</p></div>` : ''}${p.tip ? `<div class="kv"><span>小贴士</span><p>${esc(p.tip)}</p></div>` : ''}</div></section>` : ''}
   <div class="cell danger">${p.user ? '<button type="button" id="edit">编辑</button><button type="button" class="warn" id="del">删除这个地点</button>' : '<button type="button" class="warn" id="del">从清单移除</button>'}</div>
@@ -3101,7 +3120,6 @@ function select(p, fly = true) {
   const ok = $('#okc', cbody); if (ok) ok.onchange = () => setBooked(p.id, ok.checked);
   wireJrnl(p);
   wirePlaceActions(p);
-  $('[data-open-route]',cbody).onclick=()=>INAPP?openFlat(p):window.myDirections(p,ALL,I18N.lang);
   const tg = $('#tkgo', cbody); if (tg) tg.onclick = () => openTokyo({ place: p });
   const cp = $('#cpy', cbody);
   if (cp) cp.onclick = () => { navigator.clipboard.writeText(p.addr).then(() => { toast('已复制日文地址'); }).catch(() => { const r = document.createRange(); r.selectNodeContents($('#addr', cbody)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); toast('已选中地址，请手动复制'); }); };
@@ -3167,7 +3185,7 @@ function ensureVisible(p) {
   if (dx || dy) map.panBy([dx, dy], { animate: !reduce });
 }
 function step(d) { const vis = ALL.filter(q => q.vis); if (!sel || !vis.length) return; select(vis[(vis.indexOf(sel) + d + vis.length) % vis.length]); }
-function closeCard() { if (!card.hidden) SFX.close(); card.hidden = true; syncArrival(); SHEET.on = false; if (TKY.on) { TKY.osm = null; tkPost({ t: 'sel', id: null }); } const prev = sel; sel = null; if (prev) refreshMarker(prev.id); paintRows(); if (m3) m3.select(null); paintRegion(); panel3d(); }
+function closeCard() { stopCardPreview(); if (!card.hidden) SFX.close(); card.hidden = true; syncArrival(); SHEET.on = false; if (TKY.on) { TKY.osm = null; tkPost({ t: 'sel', id: null }); } const prev = sel; sel = null; if (prev) refreshMarker(prev.id); paintRows(); if (m3) m3.select(null); paintRegion(); panel3d(); }
 $('#cx').onclick = closeCard;
 
 // ---------- adding places ----------
@@ -3184,6 +3202,7 @@ const picking = () => !addp.hidden && !step2.hidden;
 const syncGmap=()=>{const a=$('#f_gmap');if(a)a.onclick=()=>{if(form&&inJP(form.lat,form.lon))window.myDirections({...form,n:f('n').value||I18N.T('地图上的位置')},ALL,I18N.lang)}};
 function setDraft(lat, lon, fly) {
   if (!form) return;
+  if (pvCtl || $('#pvw').open) resetPreview();
   form.lat = +lat.toFixed(6); form.lon = +lon.toFixed(6);
   f('ll').textContent = `${form.lat.toFixed(4)}, ${form.lon.toFixed(4)}`;
   syncGmap();
@@ -3220,9 +3239,9 @@ function openAdd(edit) {
   if (edit) { fillForm({ ...edit }, true); $('#addt').textContent = '编辑地点'; }
   else { $('#addt').textContent = '搜索地点'; step1.hidden = false; step2.hidden = true; sres.innerHTML = ''; $('#sq').value = ''; setTimeout(() => { if (!addp.hidden && !step1.hidden) $('#sq').focus(); }, 50); }
 }
-function closeAdd() { endIdentify(); addp.hidden = true; ADD_SRC = null; paintCapCtx(); if (sCtl) sCtl.abort(); if (draft) { map.removeLayer(draft); draft = null; } form = null; if (m3) { m3.clearDraft(); m3.setPicking(false); } TKY.draft = null; tkDraft(); paintRegion(); panel3d(); }
+function closeAdd() { resetPreview(); endIdentify(); addp.hidden = true; ADD_SRC = null; paintCapCtx(); if (sCtl) sCtl.abort(); if (draft) { map.removeLayer(draft); draft = null; } form = null; if (m3) { m3.clearDraft(); m3.setPicking(false); } TKY.draft = null; tkDraft(); paintRegion(); panel3d(); }
 $('#addbtn').onclick = () => { openAdd(); $('#sq').focus(); }; $('#ax').onclick = closeAdd;
-$('#back1').onclick = () => { step2.hidden = true; step1.hidden = false;
+$('#back1').onclick = () => { resetPreview(); step2.hidden = true; step1.hidden = false;
   if (ADD_SRC?.preview) { ADD_SRC = null; paintCapCtx(); }
   if ($('.link-match',sres)) beginIdentify($('#sq').value.trim());
   if (draft) { map.removeLayer(draft); draft = null; } if (m3) { m3.clearDraft(); m3.setPicking(false); } TKY.draft = null; tkDraft(); };
@@ -3951,30 +3970,62 @@ function fillForm(d, editing) {
   syncGmap(); showExtras(d);
   addp.scrollTop = 0; setTimeout(() => f('n').focus(), 60);
 }
-// What is shown with a place just found: where its hours came from, what the map's record says of it (telephone, site,
-// what it serves), and a strip of pictures - a small Google map of the spot first, then photographs taken there
-// (Wikimedia Commons, each linked to its own page, where its author and licence are given).
+// Map and photo requests have separate opt-ins. A stale form cannot launch a
+// second lookup on reconnection or use a previous position after a pin moves.
 let pvCtl = null;
+function resetPreview() {
+  if (pvCtl) { pvCtl.abort(); pvCtl = null; }
+  $('#pvw').open = false;
+  $('#pvrow').replaceChildren();
+  const photos = $('#pvphotos'), results = $('#pvresults');
+  photos.hidden = results.hidden = true;
+  photos.onclick = null; photos.disabled = false;
+  results.replaceChildren();
+}
+function stopPreviews(){ stopCardPreview(); resetPreview(); }
+function previewAvailability(){
+  const box = $('#pvw'), offline = navigator.onLine === false;
+  if (offline) resetPreview();
+  box.hidden = offline || !box.ontoggle;
+}
+addEventListener('online', previewAvailability);
+addEventListener('offline', previewAvailability);
+addEventListener('pagehide', stopPreviews);
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopPreviews(); });
 const plain = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 async function placePhotos(lat, lon, inf, signal, names) {
   /* PREVIEW_PHOTOS_START */
-  const out = [], seen = new Set, api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|extmetadata|mime|size&iiurlheight=272&iiextmetadatafilter=Artist|LicenseShortName';
+  const out = [], seen = new Set, api = 'https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo|coordinates&iiprop=url|extmetadata|mime|size&iiurlheight=272&iiextmetadatafilter=Artist|LicenseShortName';
   const add = pages => Object.values(pages || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).forEach(pg => {
-    const i = pg.imageinfo && pg.imageinfo[0]; if (!i || !i.thumburl || !/^image\/(jpeg|png|webp)$/.test(i.mime || '') || i.width < 480 || i.width / i.height > 2.6 || i.width / i.height < .45 || seen.has(pg.title)) return;
-    seen.add(pg.title); const m = i.extmetadata || {};
-    out.push({ src: i.thumburl, w: i.thumbwidth, h: i.thumbheight, page: i.descriptionurl, by: plain(m.Artist && m.Artist.value).slice(0, 40), lic: plain(m.LicenseShortName && m.LicenseShortName.value).slice(0, 24) });
+    const i = pg?.imageinfo?.[0]; if (!i || !i.thumburl || !/^image\/(jpeg|png|webp)$/.test(i.mime || '') || i.width < 480 || i.width / i.height > 2.6 || i.width / i.height < .45 || seen.has(pg.title)) return;
+    // Only display actual Commons file pages and their own image thumbnails.
+    if (!/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\//.test(i.thumburl) ||
+        !/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/.test(i.descriptionurl) ||
+        ![i.thumbwidth,i.thumbheight].every(v=>Number.isInteger(v)&&v>0&&v<=2048)) return;
+    const m = i.extmetadata || {}, by = plain(m.Artist?.value), lic = plain(m.LicenseShortName?.value);
+    if (!by || !/^(?:CC0(?: 1\.0)?|Public domain|CC BY(?:-SA)? (?:1\.0|2\.0|2\.5|3\.0|4\.0))$/.test(lic)) return;
+    seen.add(pg.title);
+    out.push({ src: i.thumburl, w: i.thumbwidth, h: i.thumbheight, page: i.descriptionurl, by, lic });
   });
-  const get = u => fetch(u, { signal }).then(r => r.json());
+  let failure;
+  const get = async u => {
+    if (signal.aborted) throw signal.reason;
+    const res = await fetch(u, {signal, credentials:'omit', referrerPolicy:'no-referrer', redirect:'error'});
+    if (!res.ok) throw Error('photo-service');
+    const data = await res.json();
+    if (data?.error || !data) throw Error('photo-service');
+    return data;
+  };
   // Only pictures OF the place: its own picture and its own Commons category where the map's record names them
   // (Wikidata P18, P373), then photographs taken within 300 m whose title carries the place's name. A photograph that
   // merely was taken nearby is not shown (it used to be: a hotel got a garden trellis from down the street) - no
   // picture is better than a wrong one.
-  if (inf && inf.wd) try {
+  if (/^Q[1-9]\d{0,14}$/.test(inf?.wd)) try {
     const j = await get('https://www.wikidata.org/w/api.php?action=wbgetclaims&format=json&origin=*&entity=' + inf.wd), val = k => { const c = j.claims && j.claims[k] && j.claims[k][0]; return c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value; };
     const fn = val('P18'), cat = val('P373');
     if (typeof fn === 'string') add(((await get(api + '&titles=' + encodeURIComponent('File:' + fn))).query || {}).pages);
     if (typeof cat === 'string') add(((await get(api + '&generator=categorymembers&gcmtype=file&gcmlimit=24&gcmtitle=' + encodeURIComponent('Category:' + cat))).query || {}).pages);
-  } catch (e) { if (signal.aborted) throw e; }
+  } catch (e) { if (signal.aborted) throw e; failure=e; }
   // a title "carries the name": a name in kana or kanji appears in it whole; of a name in Latin letters every word of
   // four letters or more does ("The Tokyo EDITION, Toranomon" ~ "Tokyo Edition Toranomon lobby 2021.jpg")
   const low = t => String(t || '').toLowerCase().normalize('NFKC'), cjk = /[\u3040-\u9fff]/;
@@ -3982,15 +4033,72 @@ async function placePhotos(lat, lon, inf, signal, names) {
     if (cjk.test(n)) { const k = n.replace(/[\s\-_·・,.()（）]/g, ''); return k.length >= 2 ? t => t.replace(/[\s\-_·・,.()（）]/g, '').includes(k) : null; }
     const ws = n.split(/[^a-z0-9\u00c0-\u024f]+/).filter(w => w.length >= 4); return ws.length ? t => ws.every(w => t.includes(w)) : null; }).filter(Boolean);
   if (out.length < 6 && tests.length) try {
-    const pages = ((await get(api + `&generator=geosearch&ggsnamespace=6&ggslimit=50&ggsradius=300&ggscoord=${lat}%7C${lon}`)).query || {}).pages || {}, mine = {};
-    for (const k in pages) { const t = low(pages[k].title.replace(/^File:/, '').replace(/\.[a-z0-9]+$/i, '')); if (tests.some(f => f(t))) mine[k] = pages[k]; }
+    // The provider gets the grid centre only. Across Japan a 0.01 degree
+    // cell's half diagonal is under 790 m. Apply the 300 m test locally.
+    const centre = lat.toFixed(2) + '%7C' + lon.toFixed(2);
+    const pages = (await get(api + '&generator=geosearch&ggsnamespace=6&ggslimit=50&ggsradius=1100&ggscoord=' + centre)).query?.pages;
+    const mine = [];
+    for (const item of Object.values(pages || {})) {
+      const pos = item?.coordinates?.[0];
+      if (!pos || !inJP(pos.lat,pos.lon) || map.distance([lat,lon],[pos.lat,pos.lon])>300) continue;
+      const title = low(item.title).replace(/^file:/,'').replace(/\.[a-z0-9]+$/i,'');
+      if (tests.some(f => f(title))) mine.push(item);
+    }
     add(mine);
-  } catch (e) { if (signal.aborted) throw e; }
+  } catch (e) { if (signal.aborted) throw e; failure=e; }
+  if (!out.length && failure) throw failure;
   return out.slice(0, 10);
   /* PREVIEW_PHOTOS_END */
 }
+function offerPhotos(d,lat,lon) {
+  /* PREVIEW_PHOTOS_START */
+  if (lat !== +(+d.lat).toFixed(6) || lon !== +(+d.lon).toFixed(6) || !(d.n || d.ja || d.info?.wd)) return;
+  const button = $('#pvphotos'), results = $('#pvresults');
+  const label = previewWords('Photos','照片','相片','写真');
+  button.textContent = label + ' · Wikimedia';
+  button.hidden = false;
+  button.onclick = async () => {
+    if (button.disabled || !$('#pvw').open || !form || addp.hidden || step2.hidden ||
+        navigator.onLine === false || lat!==form.lat || lon!==form.lon) return;
+    const ctl = pvCtl = new AbortController();
+    const current = () => pvCtl === ctl && !ctl.signal.aborted && $('#pvw').open;
+    button.disabled = true;
+    const deadline = setTimeout(() => ctl.abort(), 8000);
+    try {
+      const list = await placePhotos(lat,lon,d.info,ctl.signal,[d.ja,d.n]);
+      if (!current()) return;
+      for (const ph of list) {
+        const a = document.createElement('a'), img = new Image();
+        a.className='pvimg'; a.href=ph.page; a.target='_blank'; a.rel='noopener noreferrer';
+        img.alt=label; img.width=ph.w; img.height=ph.h;
+        img.crossOrigin='anonymous'; img.loading='lazy'; img.referrerPolicy='no-referrer';
+        img.onerror=()=>{ a.remove(); if(current()&&!results.children.length) empty(); };
+        img.src=ph.src;
+        a.append(img, ph.by+' · '+ph.lic);
+        results.append(a);
+      }
+      if (!results.children.length) return empty();
+      results.hidden=false; results.scrollLeft=0;
+      button.hidden=true;
+    } catch { if (current()) retry(); }
+    finally {
+      clearTimeout(deadline);
+      if (pvCtl===ctl && ctl.signal.aborted) retry();
+    }
+    function empty(){
+      results.hidden=true;
+      button.hidden=false;
+      button.textContent=previewWords('No photos','暂无照片','暫無相片','写真なし');
+    }
+    function retry(){
+      button.disabled=false;
+      button.textContent=previewWords('Retry','重试','重試','再試行')+' · Wikimedia';
+    }
+  };
+  /* PREVIEW_PHOTOS_END */
+}
 function showExtras(d) {
-  const inf = d.info || {}, rows = [], h = d.hours || {}, known = h.mode === 'fixed' || h.mode === '24h', src = $('#hsrc'), box = $('#pvw'), row = $('#pvrow'), cred = $('#pvcred');
+  const inf = d.info || {}, rows = [], h = d.hours || {}, known = h.mode === 'fixed' || h.mode === '24h', src = $('#hsrc'), box = $('#pvw'), row = $('#pvrow');
   src.hidden = true; src.textContent = '';      // (no notes under the hours: the form says what it knows)
   if (inf.oh && !known) rows.push(['营业', esc(inf.oh)]);
   if (inf.tel) rows.push(['电话', `<a href="tel:${esc(inf.tel.replace(/[^\d+]/g, ''))}">${esc(inf.tel)}</a>`]);
@@ -3998,17 +4106,20 @@ function showExtras(d) {
   if (d.fresh && d.addr) rows.push(['地址', esc(d.addr)]);
   if (inf.tags && inf.tags.length) rows.push(['特点', inf.tags.map(t => `<em>${esc(t)}</em>`).join('')]);
   $('#finf').innerHTML = rows.map(([k, v]) => `<div><span>${k}</span><p>${v}</p></div>`).join(''); $('#finf').hidden = !rows.length;
-  if (pvCtl) pvCtl.abort(); pvCtl = new AbortController(); const signal = pvCtl.signal;
-  row.innerHTML = ''; cred.textContent = ''; box.hidden = true;
-  const lat = +d.lat, lon = +d.lon; if (d.board || !inJP(lat, lon) || INCLAUDE || navigator.onLine === false) return;
-  const q = d.exact && (d.ja || d.n) ? [d.ja || d.n, d.addr].filter(Boolean).join(' ') : lat.toFixed(6) + ',' + lon.toFixed(6);
-  row.innerHTML = `<div class="pvmap"><iframe title="My Journey" loading="lazy" referrerpolicy="no-referrer" src="preview.html#${lat.toFixed(6)},${lon.toFixed(6)}"></iframe></div>`;
-  box.hidden = false; row.scrollLeft = 0;
-  placePhotos(lat, lon, inf, signal, [d.ja, d.n]).then(list => {
-    if (signal.aborted || !list.length) return;
-    row.insertAdjacentHTML('beforeend', list.map((ph, i) => `<a class="pvimg" href="${esc(ph.page)}" target="_blank" rel="noopener" data-i="${i}" aria-label="照片 ${i + 1}，在 Wikimedia Commons 打开"><img src="${esc(ph.src)}" width="${ph.w}" height="${ph.h}" alt="" loading="lazy"></a>`).join(''));
-    $$('.pvimg', row).forEach(a => { const ph = list[+a.dataset.i], t = '照片：' + [ph.by || '作者见原页', ph.lic].filter(Boolean).join(' · ') + ' · Wikimedia Commons'; a.title = t; a.querySelector('img').onerror = () => a.remove(); });
-  }).catch(() => { });
+  resetPreview();
+  box.ontoggle = null;
+  if (!d.board && inJP(+d.lat, +d.lon) && !INCLAUDE) {
+    box.querySelector('summary').textContent = previewLabel;
+    box.ontoggle = () => {
+      if (!box.open || addp.hidden || step2.hidden || !form || navigator.onLine === false ||
+          !inJP(form.lat,form.lon)) return resetPreview();
+      if (row.childElementCount) return;
+      const {lat,lon} = form;
+      row.innerHTML = `<div class="pvmap"><iframe title="${previewLabel}" referrerpolicy="no-referrer" src="preview.html#${lat.toFixed(6)},${lon.toFixed(6)}"></iframe></div>`;
+      offerPhotos(d,lat,lon);
+    };
+  }
+  previewAvailability();
 }
 const syncHours = () => { const m = ($('input[name=hm]:checked', step2) || {}).value; $('#hfix').style.display = $('#f_off').style.display = m === 'fixed' ? '' : 'none'; };
 $$('input[name=hm]', step2).forEach(r => r.onchange = syncHours);
@@ -4820,6 +4931,7 @@ if (INAPP) {
   document.addEventListener('visibilitychange',syncArrival);
   const showMap = on => {
     APP.shown = on;
+    if (!on) stopPreviews();
     syncArrival();
     if (!on) { if (m3) m3.stop(); if (window.BGM) BGM.stop(true); if (TKY.on) tkPost({ t: 'pause', on: true }); }
     else { if (TKY.on) tkPost({ t: 'pause', on: false }); else if (m3 && view === '3d') m3.start(); if (window.BGM && BGM.wanted) BGM.start(); }
