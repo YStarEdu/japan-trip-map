@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '4b4f328cdd', PAGE = 'map';
+  var BUILD = 'c325542c72', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -2502,7 +2502,8 @@ function favButton(p, box) {
   const del = $('#del', box); if (!del) return;
   const b = document.createElement('button'); b.type = 'button'; b.id = 'fav'; b.className = 'fav'; del.parentNode.insertBefore(b, del.parentNode.firstChild); refreshFav();
   b.onclick = async () => { const rec = placeRecord(p), k = TripSync.keyOf(rec), on = ACC.saved.has(k);
-    try { if (on) { await TripSync.unsave(rec); ACC.saved.delete(k); toast('已取消收藏'); } else { await TripSync.save(rec); ACC.saved.add(k); toast('已收藏，在 My Journeys 的「收藏地点」里'); } refreshFav(); } catch (e) { toast('没收藏成功，稍后再试'); } };
+    if (!on && ((rec.cc && rec.cc!=='JP') || !inJapanShare(rec.lat,rec.lon))) return toast('请在日本范围内选点。');
+    try { if (on) { await TripSync.unsave(rec); ACC.saved.delete(k); toast('已取消收藏'); } else { await TripSync.save({...rec,cc:'JP'}); ACC.saved.add(k); toast('已收藏，在 My Journeys 的「收藏地点」里'); } refreshFav(); } catch (e) { toast('没收藏成功，稍后再试'); } };
 }
 function paintMode() {
   const el = $('#mode'), t = $('#modet');
@@ -4538,13 +4539,28 @@ function closeTokyo(keep) {
   TKY.idle = setTimeout(() => { if (TKY.on) return; const f = $('#tkframe'), nf = f.cloneNode(false); nf.src = 'about:blank'; delete nf.dataset.live; f.replaceWith(nf); TKY.ready = false; TKY.idx = null; }, phoneMem()?1800:8500);
 }
 // a shop or a station of the sand-table (not one of the trip's places): a light card, with a way to keep it
+// Category is still used for saving and filters. The street card can be more
+// specific. Draw only fixed paths, never interpolate a place name into SVG.
+function streetBadge(o,cat) {
+  if(cat!=='sight')return catIcon(cat);
+  const n=String(o.name||'').normalize('NFKC');
+  if(/神社|神宮|神宫|大社|天満宮|鳥居|鸟居|\b(?:shrine|torii|jingu)\b/i.test(n))return catIcon(cat);
+  const [kind,color,path]=/水族[館馆園园]|海洋[館馆]|\b(?:aquarium|sea life park)\b/i.test(n)
+    ? ['aquarium','#116b80','M6.7 11.9C10 5.5 17.6 5.1 22 12c-4.4 6.9-12 6.5-15.3.1L2 16.6V7.4zM17 10.3a1.3 1.3 0 1 0 .01 0zM8.5 7.6Q10 4 14.7 4.5l.4 1.4Q11 6 8.5 7.6z']
+    : /team\s*lab|チームラボ/i.test(n)
+    ? ['art','#6a52a5','M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM18 1Q18.4 6 23 6.5Q18.4 7 18 12Q17.6 7 13 6.5Q17.6 6 18 1Z']
+    : /博物[館馆]|資料館|资料馆|たてもの園|建物園|建[築筑](?:公)?[园園]|美[術术][館馆]|\bmuseum\b/i.test(n)
+    ? ['museum','#96612c','M2 7l10-5 10 5v2H2zM4 10h3v8H4zm6.5 0h3v8h-3zm6.5 0h3v8h-3zM2 19h20v2H2z']
+    : ['place','#1e635f','M12 2a8 8 0 0 0-8 8c0 5.2 8 12 8 12s8-6.8 8-12a8 8 0 0 0-8-8zm0 4.6a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8z'];
+  return `<i class="ci" data-symbol="${kind}" style="background:${color};color:white" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path}"/></svg></i>`;
+}
 function tkOsmCard(o) {
   if (!addp.hidden) closeAdd();
   const prev = sel; sel = null; if (prev) refreshMarker(prev.id);
   TKY.want = null; TKY.osm = o; const cat = o.k === 9 ? 'food' : o.k === 8 ? 'shop' : 'sight';
   if (card.hidden) SFX.open();
   card.hidden = false; card.scrollTop = 0;
-  cbody.innerHTML = `<header class="ch"><span class="art tkart">${catIcon(cat)}</span><div><h2>${esc(o.name)}</h2></div></header>${o.desc ? `<p class="cdesc">${esc(o.desc)}</p>` : ''}
+  cbody.innerHTML = `<header class="ch"><span class="art tkart">${streetBadge(o,cat)}</span><div><h2>${esc(o.name)}</h2></div></header>${o.desc ? `<p class="cdesc">${esc(o.desc)}</p>` : ''}
   <div class="cact">
     ${INAPP?'<button type="button" class="act" data-jstamp aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 3 3 5-6"/></svg><span data-raw></span></button>':''}
     <button type="button" class="act" id="tkadd">${IC.plus}<span>加入清单</span></button>
