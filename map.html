@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'c325542c72', PAGE = 'map';
+  var BUILD = '81e01723ab', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1580,7 +1580,7 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="map3d-23655d036f.js"></script>
+<script src="map3d-c306017b63.js"></script>
 <script src="clouds3d-021298942e.js"></script>
 <script src="models3d-f561f7223c.js"></script>
 <script src="island3d-9655ed4518.js"></script>
@@ -4123,7 +4123,21 @@ function ensure3D() {
       busy: () => !card.hidden || !addp.hidden || $('#list').classList.contains('open') || !$('#sett').hidden || !!$('#intro') || !!focusArea || view !== '3d',
       onSelect: p => { if (!picking()) visit(p); },
       // (a tap on the map that lands on a region's pin: on a touch screen the pins let the fingers through, so a pinch may begin on one)
-      tapAt: (x, y) => { if (rgEl.hidden) return false; for (const b of rgEl.children) { if (b.style.visibility === 'hidden') continue; const r = b.getBoundingClientRect(); if (r.width && x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) { const u = [...b.querySelectorAll('u[data-j]')].find(q => { const k = q.getBoundingClientRect(); return x >= k.left - 4 && x <= k.right + 6; }); (u || b).click(); return true; } } return false; },
+      // A pin can change lanes between touch-down and release as terrain or fonts arrive.
+      // Keep the original button (even for a merged label), never a re-used index after a rebuild.
+      pinTap: (x, y) => {
+        if (rgEl.hidden || focusArea || TKY.on || view !== '3d') return;
+        for (const b of rgEl.children) {
+          if (b.style.visibility === 'hidden') continue;
+          const r = b.getBoundingClientRect();
+          if (!r.width || x < r.left - 6 || x > r.right + 6 || y < r.top - 6 || y > r.bottom + 6) continue;
+          const u = [...b.querySelectorAll('u[data-j]')].find(q => { const k = q.getBoundingClientRect(); return x >= k.left - 4 && x <= k.right + 6; });
+          const target = u ? rgEl.children[+u.dataset.j] : b;
+          return () => {
+            if (target?.parentElement === rgEl && !rgEl.hidden && !focusArea && !TKY.on && view === '3d') target.click();
+          };
+        }
+      },
       onPick: (la, lo) => { if (picking()) pinMoved(la, lo); } });
     m3.setSpots(ALL.filter(p => p.vis).map(p => (p.staged = staged(p), p)));
     window.__mapNight = () => m3.nightK(); window.__m3 = () => m3;      // (the second for checks: tools/qa)
