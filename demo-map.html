@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'eae5889870', PAGE = 'map';
+  var BUILD = '4b4f328cdd', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1556,6 +1556,29 @@ body:has(#rhead:not([hidden])) .bar{display:none}
  .zoom #znorth{display:none}
  .zoom #zin{border-top:none}
 }
+
+/* Align Japan with the country controls. The zoom pair starts below the
+   header, including the top inset on landscape devices. */
+#quick{top:calc(max(12px,var(--sa-t)) + 2px);right:max(12px,var(--sa-r));gap:9px}
+#quick button{width:44px;height:44px}
+#quick button:before{inset:0}
+#app>.bar{top:max(12px,var(--sa-t));left:max(12px,var(--sa-l));min-height:48px;padding:4px 13px 4px 5px;max-width:calc(100% - 129px - var(--sa-l) - var(--sa-r))}
+#app>.bar .brand{min-width:0}
+#rhead #rback{width:44px;height:44px;min-height:44px;flex:none}
+#rhead #rback:before{inset:0}
+#rhead:not([hidden]){padding:2px 13px 2px 2px;gap:6px;border-radius:24px}
+#rhead #rname{max-width:calc(100vw - 202px - var(--sa-l) - var(--sa-r));font-size:16px;line-height:1.14;white-space:normal;overflow-wrap:anywhere}
+#capctx:has(>button){justify-content:space-between;color:#164e4c;background:#e2f0ec;padding:0 4px;border-radius:18px}
+#capctx>a:not(.cbtn),#capctx>button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;font:600 16px/1.25 var(--ui);padding:0 10px;color:inherit;background:none;border:none;border-radius:16px;text-decoration:none}
+#capctx>button{font-size:23px;cursor:pointer}
+#capctx>a svg{height:18px;width:18px}
+#sres .post-prompt{display:block;font:600 16px/1.3 var(--ui);padding-block:9px}
+#capctx>a svg{stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#sres .post-choice{display:flex;min-height:48px;padding:12px 14px;align-items:center;font-size:16px}
+#sres .post-choice span,#sres .post-choice b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+#sres .post-choice:after{content:"›";margin-left:auto;font-size:19px}
+:is(#sres,#root) .note-choices{display:grid;gap:6px;padding:4px 0;max-height:38dvh;overflow:auto;overscroll-behavior:contain}
+:is(#sres,#root) .note-choices button{display:block;overflow:hidden;text-align:start;padding:12px;min-height:48px;background:#eaf3ef;color:#163838;font:600 16px/1.35 system-ui;border-radius:14px;overflow-wrap:anywhere;border:none;cursor:pointer}
 </style>
 <script>window.JTM_CONFIG={"url":"https://mdyekcudiwutxludehwv.supabase.co","key":"sb_publishable_MBKrOqIWu1sLJTLgCLUvKg_LFT7UIXO","site":"https://ystaredu.github.io/japan-trip-map/"};</script>
 <script src="demo.js"></script>
@@ -1565,7 +1588,7 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
 <script src="map3d-23655d036f.js"></script>
-<script src="clouds3d-e00f636505.js"></script>
+<script src="clouds3d-021298942e.js"></script>
 <script src="models3d-f561f7223c.js"></script>
 <script src="island3d-9655ed4518.js"></script>
 <script>
@@ -2446,6 +2469,14 @@ let ADD_SRC = null;
 function paintCapCtx() {
   const el = $('#capctx'); if (!el) return;
   el.hidden = !ADD_SRC; if (!ADD_SRC) { el.innerHTML = ''; return; }
+  if(ADD_SRC.post){
+    const link=document.createElement('a'),remove=document.createElement('button');
+    link.href=ADD_SRC.u;link.rel='noopener noreferrer';link.target='_blank';
+    link.textContent=shareParser.postLabel(I18N.lang);link.insertAdjacentHTML('beforeend',IC_OUT);
+    remove.type='button';remove.textContent='×';remove.ariaLabel=({'zh-Hans':'移除链接',zh:'移除链接','zh-Hant':'移除連結',ja:'リンクを削除'})[I18N.lang]||'Remove link';
+    remove.onclick=()=>{ADD_SRC=null;paintCapCtx();if(!step1.hidden){sres.replaceChildren();$('#sq').focus()}};
+    el.replaceChildren(link,remove);return
+  }
   el.innerHTML = `<span class="cp">${esc(capLabel(ADD_SRC))}</span><span class="ct" data-raw>${esc(ADD_SRC.t || shortUrl(ADD_SRC.u))}</span>${ADD_SRC.u ? `<a class="cbtn" href="${esc(ADD_SRC.u)}" target="_blank" rel="noopener" aria-label="打开原帖">${IC_OUT}</a>` : ''}`;
 }
 function paintEmpty() {
@@ -2814,7 +2845,9 @@ const IC = {
 // Exploring the model never changes to the flat map without a separate tap.
 function openFlat(p) {
   if (!INAPP || !APP.shown || !p || !inJP(p.lat,p.lon)) return;
-  APP.up({t:'visit',name:txt(p.n || p.name || I18N.T(p.area) || I18N.T('地图上的位置'),120),lat:p.lat,lng:p.lon,exact:p.exact !== false && !p.est,flat:true});
+  // Only the clean public URL survives the explicit switch to Map.
+  const postUrl=p.source?.post?shareParser.readPost(p.source.u)?.url:undefined;
+  APP.up({t:'visit',postUrl,name:txt(p.n || p.name || I18N.T(p.area) || I18N.T('地图上的位置'),120),lat:p.lat,lng:p.lon,exact:p.exact !== false && !p.est,flat:true});
 }
 function collectStamp(p){
   if(!INAPP||!APP.shown||!p||!inJP(p.lat,p.lon))return;
@@ -3123,7 +3156,9 @@ const pair=/^\s*([+-]?\d+(?:\.\d+)?)\s*,\s*([+-]?\d+(?:\.\d+)?)(?:\s*\(([^()]{1,
 function readLink(input){
  if(typeof input!=='string'||input.length>=4096)return {};
  const str=input.normalize('NFKC').trim().replace(/−/g,'-');
- if(!isLink(str))return null;
+ const post=readPost(str);
+ if(!post&&!isLink(str))return null;
+ if(post)return {post,p:post.p};
  if(!/^(?:https?:\/\/|geo:|www\.|(?:[\w-]+\.)+[a-z]{2,}[/?#])/i.test(str))return {};
  try{
   if(/^[a-z][\w+.-]*:/i.test(str)&&!/^(?:https?:\/\/|geo:)/i.test(str))return {};
@@ -3161,8 +3196,109 @@ function readLink(input){
   return {n,p:{n:n||lat+', '+lon,lat,lon,cc:'',exact:!!raw}}
  }catch{return {}}
 }
+// Only recognise public post paths. A short code contains no location.
+// Strip tracking/signature fields; never follow redirects or search post text online.
+function readPost(input) {
+ if(typeof input!=='string'||input.length>=4096||!/(?:xhslink|xiaohongshu)\.com\//i.test(input.normalize('NFKC')))return null;
+ const s=input.normalize('NFKC').replace(/\\~/g,'~').replace(/https?\\:\/\//gi,m=>m.replace('\\','')).replace(/[\u200b\ufeff]/g,'').trim();
+ const m=/(?:^|[\s（(【，,。!！:：\]】]|[^\x00-\x7f])((?:https?:\/\/)?(?:(?:www|m|xhslink)\.)?(?:xhslink|xiaohongshu)\.com\/[a-z0-9_/-]+(?:[?#][^\s，。！、）)】\]"'<>]*)?)/i.exec(s);
+ if(!m)return null;
+ const rest=s.replace(m[1],' ').trim();
+ if(isLink(rest.replace(/^(?!https?:|geo:)([a-z]+):\s+/i,'$1 '))||/[<>\\\u202a-\u202e\u2066-\u2069]/.test(rest))return null;
+ const suffix=s.slice(m.index+m[0].length);
+ if(/^[.\/\\@:~+%a-z0-9_-]/i.test(suffix)&&!(/^[.](?:\s|$)/.test(suffix)))return null;
+ try {
+  const u=new URL(/^https?:/i.test(m[1])?m[1]:'https://'+m[1]);
+  const short=/^(?:www\.)?xhslink\.com$/i.test(u.hostname);
+  const full=/^(?:www\.|m\.)?xiaohongshu\.com$/i.test(u.hostname);
+  if(!(short&&/^\/(?:[a-z0-9_-]{1,12}\/)?[a-z0-9_-]{3,120}\/?$/i.test(u.pathname)||
+      full&&/^\/(?:explore|discovery\/item|user\/profile\/[a-z0-9_-]+)\/[a-z0-9_-]{5,96}\/?$/i.test(u.pathname)))return null;
+  const caption=rest.replace(/(?:跳转【?小红书|跳轉【?小紅書|复制|複製|打开|打開|copy (?:and|this)|open (?:rednote|xiaohongshu))[\s\S]*$/i,' ')
+   .replace(/[^|｜【】\n]{0,60}(?:发布了|發佈了)一篇小[红紅][书書]笔记[^!！]*[!！]?/g,' ')
+   .replace(/📍/gu,' 坐标 ').replace(/\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])(?=[a-zA-Z0-9]*[A-Z])[a-zA-Z0-9]{10,}\b|[\u200d\ufe0f]|\p{Extended_Pictographic}/gu,' ')
+   .replace(/\s+/g,' ').trim().slice(0,640);
+  // Only explicit fields provided for a pin, never the author's location or the URL's tracking data.
+  const coord=caption.match(/(?:📍|坐标|座標|coordinates?)\s*[:：]?\s*([+-]?\d{1,2}\.\d{3,9})\s*,\s*([+-]?\d{1,3}\.\d{3,9})(?!\d)/i);
+  const p=coord&&Math.abs(+coord[1])<=85.05&&Math.abs(+coord[2])<=180?
+    {n:coord[1]+', '+coord[2],lat:+coord[1],lon:+coord[2],exact:true,cc:''}:null;
+  return {url:'https://'+u.host+u.pathname,caption,p}
+ } catch {return null}
+}
+function postMatches(caption,items,fold){
+ const key=fold(caption);
+ if(!key)return [];
+ const hits=[];
+ // Names shared by different venues are suggestions. Never route from
+ // a subject such as "Edo period" or the name of a museum group alone.
+ const tokyo=/(?:东京|東京|tokyo)/i.test(key);
+ const group=!tokyo?[]:key.includes('teamlab')||key.includes(fold('チームラボ'))?[1,2]:
+   /(?:江户时代|江戶時代|江戸時代|edoperiod)/i.test(key)?[3,4]:[];
+ for(const p of items){
+  const k=p.keys.filter(x=>x&&((/[\u3040-\u9fff\uac00-\ud7af]/.test(x)?x.length>=3:x.length>=5)||x===key)&&key.includes(x))
+   .sort((a,b)=>b.length-a.length)[0];
+  if(k)hits.push({p,k,index:key.indexOf(k)});
+ }
+ if(!hits.length&&group.length)return items.filter(p=>group.some(i=>p.keys.includes(fold(tokyoPlaces[i][0]))));
+ // A longer name beats a shorter match inside the same phrase.
+ return hits.filter(a=>!hits.some(b=>b.k.length>a.k.length&&b.index<=a.index&&b.index+b.k.length>=a.index+a.k.length))
+  .sort((a,b)=>a.index-b.index||b.k.length-a.k.length).map(h=>h.p)
+}
 
-  return {isLink,readLink,hasSecret};
+// Search pins, not promises of individual 3D buildings. Shared by the
+// standalone Japan map and the international on-device search index.
+const tokyoPlaces=[
+ ['Tokyo Sea Life Park',35.6399,139.8622,'葛西临海水族馆','葛西臨海水族園','葛西臨海水族館','葛西临海水族园','葛西水族馆','Kasai Aquarium','Kasai Rinkai Aquarium'],
+ ['teamLab Planets',35.6492,139.7898,'teamLab Planets 丰洲','チームラボプラネッツ TOKYO','teamLab丰洲','丰洲teamLab','teamLab豊洲','チームラボ豊洲','豊洲チームラボ','teamLab Toyosu','Toyosu teamLab','豊洲teamLab','teamLab豐洲','豐洲teamLab'],
+ ['teamLab Borderless',35.662,139.74342,'teamLab Borderless 麻布台','チームラボボーダレス','teamLab麻布台','麻布台teamLab','チームラボ麻布台','麻布台チームラボ','teamLab Azabudai','Azabudai teamLab','无界美术馆','無界美術館'],
+ ['Fukagawa Edo Museum',35.68105,139.80055,'深川江户资料馆','深川江戸資料館','深川江戶資料館','深川江户博物馆'],
+ ['Edo-Tokyo Open Air Architectural Museum',35.71637,139.5129,'江户东京建筑园','江戸東京たてもの園','江戶東京建築園','江户东京建筑公园','江户东京露天建筑博物馆']
+];
+function postLabel(lang){
+ return /^(?:zh|ja)/.test(lang)?'小红书':'RedNote'
+}
+
+// A chat message can contain several copied shares. Let the traveller
+// choose the note first so a title can never silently use the next URL.
+function postBatch(raw){
+ if(typeof raw!=='string'||raw.length>=4096||hasSecret(raw))return [];
+ const text=raw.normalize('NFKC').replace(/https?\\:\/\//gi,m=>m.replace('\\',''));
+ const links=Array.from(text.matchAll(/https?:\/\/[^\s，。！、）)】\]"'<>]+/ig));
+ if(links.length<2||links.length>12)return [];
+ const posts=[];let start=0;
+ for(const m of links){
+  let caption=text.slice(start,m.index).trim();
+  if(start)caption=caption.replace(/^[,，\s]*(?:跳转|跳轉|复制|複製|打开|打開)[^~。!！\n]{0,110}[~。!！\n]+/,'').trim();
+  const parsed=readPost(caption+' '+m[0]);
+  if(!parsed)return [];
+  posts.push(parsed);start=m.index+m[0].length
+ }
+ return isLink(text.slice(start))?[]:posts
+}
+// A single-line search input silently drops line breaks. Preserve the
+// association between each caption and its URL before the native edit.
+function onPostPaste(input,choose){
+ input.addEventListener('paste',e=>{
+  if(e.defaultPrevented||!e.cancelable)return;
+  const text=e.clipboardData?.getData('text/plain');
+  if(!text||text.length>=4096||!/[\r\n]/.test(text))return;
+  const raw=input.value.slice(0,input.selectionStart)+text+input.value.slice(input.selectionEnd);
+  const posts=postBatch(raw);
+  if(!posts.length)return;
+  e.preventDefault();
+  choose(posts)
+ })
+}
+function postChoices(list,lang,choose){
+ const block=document.createElement('div');block.className='note-choices';
+ list.forEach((post,i)=>{
+  const b=document.createElement('button');b.type='button';
+  b.textContent=(i+1)+' · '+(post.caption||postLabel(lang));
+  b.onclick=()=>choose(post);block.append(b)
+ });
+ return block
+}
+
+  return {isLink,readLink,hasSecret,readPost,postMatches,tokyoPlaces,postLabel,postBatch,postChoices,onPostPaste};
 })();
 // Pasting is a preview, never a save or a request to visit the pasted URL.
 // Responses are tied to both the current request and the active field.
@@ -3171,7 +3307,43 @@ function endIdentify() {
   if (identifying) clearTimeout(identifying.timer);
   identifying = null;
 }
+// A copied post is a local preview, not consent to fetch the page or save a note.
+shareParser.onPostPaste($('#sq'),posts=>showPost('',posts));
+function showPost(raw,batch=shareParser.postBatch(raw)){
+  if(batch.length){
+    endIdentify();sCtl?.abort();sCtl=null;ADD_SRC=null;paintCapCtx();$('#sq').value='';
+    sres.replaceChildren(shareParser.postChoices(batch,I18N.lang,p=>showPost(p.caption+' '+p.url)));
+    return true
+  }
+  const post=shareParser.readPost(raw);
+  if(!post)return false;
+  const input=$('#sq');
+  endIdentify();sCtl?.abort();sCtl=null;
+  const owner=sourceOwner(post.url);
+  ADD_SRC={u:post.url,t:'',post:true,preview:true};
+  paintCapCtx();input.value='';
+  const prompt=({'zh-Hans':'输入地点名称',zh:'输入地点名称','zh-Hant':'輸入地點名稱',ja:'場所の名前を入力'})[I18N.lang]||'Enter a place name';
+  const matches=owner?[{...owner,existing:true}]:post.p?(inJapanShare(post.p.lat,post.p.lon)?[{...post.p,prec:'exact'}]:[])
+   :shareParser.postMatches(post.caption,landmarksJP,plainName);
+  if(matches.length){
+    renderCands(matches.slice(0,8));
+    // The place name and an optional neighbourhood distinguish venues.
+    // Don't repeat the Japanese name, a stock icon and a precision badge.
+    for(const item of $$('.cand',sres)){
+      for(const extra of $$('img,small,em',item))extra.remove();
+      item.classList.add('post-choice')
+    }
+    const label=({'zh-Hans':'可能的地点',zh:'可能的地点','zh-Hant':'可能的地點',ja:'候補の場所'})[I18N.lang]||'Possible matches';
+    const hint=document.createElement('b');hint.className='post-prompt';hint.textContent=label;if(matches.length>1)sres.prepend(hint)
+  }else{
+    sres.replaceChildren();
+    const hint=document.createElement('b');hint.className='post-prompt';hint.textContent=prompt;sres.append(hint);
+  }
+  return true
+}
 function beginIdentify(raw,automatic=false) {
+  if(automatic&&showPost(raw))return;
+  if(ADD_SRC?.post){ADD_SRC=null;paintCapCtx()}
   const ticket = 'jp-' + (++identifySequence);
   const share = splitShare(raw);
   // Never keep a signed link or another link hidden inside a caption.
@@ -3419,7 +3591,15 @@ async function claudeSearch(q, g, signal) {
 const ERR = { not_granted: '这个页面现在不能用 Claude 搜索。可以手动填写，或粘贴 Google 地图链接。', sampling_disabled: '这个账号暂时不能用 Claude 搜索。可以手动填写，或粘贴 Google 地图链接。', rate_limited: '搜索太频繁了，等一会儿再试。', session_expired: '需要重新登录 Claude 后再试。', refused: '这个没法查，换个说法试试。' };
 $('#sform').onsubmit = async e => {
   e.preventDefault(); if (addp.hidden || step1.hidden) return;
-  const raw = $('#sq').value.trim(); if (!raw) return;
+  const raw = $('#sq').value.trim();
+  if(!raw){
+    if(ADD_SRC?.post){
+      const matches=$$('.cand',sres);
+      if(matches.length===1)matches[0].click();else $('#sq').focus();
+    }
+    return
+  }
+  if(showPost(raw))return;
   const area = regionByName(raw);
   if (area && m3 && view==='3d') { closeAdd(); focusRegion(area); return; }
   const landmark = modelByName(raw);
@@ -3463,7 +3643,7 @@ $('#sform').onsubmit = async e => {
   if (signal.aborted || sCtl?.signal !== signal || addp.hidden || step1.hidden) return;
   if (g) list.unshift({ n: (list[0] && list[0].n) || g.name || I18N.T('地图上的位置'), ja: (list[0] && list[0].ja) || g.name || '', cat: (list[0] && list[0].cat) || 'food', area: (list[0] && list[0].area) || '', addr: (list[0] && list[0].addr) || '', lat: g.lat, lon: g.lon, prec: 'exact', src: 'Google 地图链接', hours: list[0] && list[0].hours, hnote: list[0] && list[0].hnote, price: list[0] && list[0].price, bk: list[0] && list[0].bk, bkhow: list[0] && list[0].bkhow, url: list[0] && list[0].url, desc: list[0] && list[0].desc });
   if (!list.length) {
-    sres.innerHTML = `<p class="fine">${esc(msg || (sampleFn || !EMBED ? '没有找到。' : '没有找到，或者这里连不上搜索服务。'))}${ADD_SRC ? '已存进待整理。' : ''}可以换个写法（加上城市名），或者点下面手动填写。</p>${ADD_SRC ? '' : '<button type="button" class="linkbtn" id="keepq">先存进待整理 ›</button>'}`;
+    sres.innerHTML = `<p class="fine">${esc(msg || (sampleFn || !EMBED ? '没有找到。' : '没有找到，或者这里连不上搜索服务。'))}${ADD_SRC?.cap ? '已存进待整理。' : ''}可以换个写法（加上城市名），或者点下面手动填写。</p>${ADD_SRC ? '' : '<button type="button" class="linkbtn" id="keepq">先存进待整理 ›</button>'}`;
     const kq = $('#keepq'); if (kq) kq.onclick = () => { const c = addCapture('', q); if (c) { closeAdd(); toast('已存进待整理'); } };
     return;
   }
@@ -3487,10 +3667,11 @@ function inList(c) {
 }
 function renderCands(list) {
   const had = list.map(inList);
-  sres.innerHTML = `<div class="cands">${list.map((c, i) => `<button type="button" class="cand${had[i] ? ' had' : ''}" data-i="${i}"><img src="${esc(catSticker(c.cat || 'sight', c.n))}" alt=""><span><b>${esc(c.n)}</b><small>${esc([c.ja && c.ja !== c.n ? c.ja : '', c.addr].filter(Boolean).join(' · '))}</small>${had[i] ? '<em class="good hadm">已在清单</em>' : `<em class="${c.prec === 'exact' || c.prec === 'street' ? 'good' : ''}">${c.prec === 'exact' || c.prec === 'street' ? '位置较准' : '位置是估算的'} · ${esc(c.src)}</em>`}</span></button>`).join('')}</div>`;
+  sres.innerHTML = `<div class="cands">${list.map((c, i) => `<button type="button" class="cand${had[i] ? ' had' : ''}" data-i="${i}"><img src="${esc(catSticker(c.cat || 'sight', c.n))}" alt=""><span><b>${esc(c.n)}</b><small>${esc([c.ja && c.ja !== c.n ? c.ja : '', c.addr].filter(Boolean).join(' · '))}</small>${had[i] ? '<em class="good hadm">已在清单</em>' : `<em class="${c.prec === 'exact' || c.prec === 'street' ? 'good' : ''}">${c.prec === 'exact' || c.prec === 'street' ? '位置较准' : '位置是估算的'}${c.src?' · '+esc(c.src):''}</em>`}</span></button>`).join('')}</div>`;
   const take = c => fillForm({ n: c.n, ja: c.ja, cat: c.cat || 'sight', area: c.area || '', addr: c.addr, lat: c.lat, lon: c.lon, est: !(c.prec === 'exact' || c.prec === 'street'), hours: c.hours ? { ...c.hours, note: c.hnote || '' } : c.cat === 'stay' && !c.hnote ? { mode: '24h', note: '' } : { mode: 'unknown', note: c.hnote || '' }, guess: !c.hours && c.cat === 'stay' && !c.hnote, price: c.price || (c.info && c.info.charge) || '', bk: c.bk || (c.info && c.info.bk) || '', bkhow: c.bkhow, url: c.url, tip: c.desc, info: c.info || null, exact: c.prec === 'exact', fresh: true });
   $$('.cand', sres).forEach(b => b.onclick = async () => {
     let c = list[+b.dataset.i];
+    if(c.existing){closeAdd();visit(c);return}
     if (c.stage && openLandmark(c,ADD_SRC)) return;
     if (had[+b.dataset.i] && ALL.includes(had[+b.dataset.i])) { const p = had[+b.dataset.i]; closeAdd(); visit(p); return; }
     if (c.osm) {                                                                                // a suggestion: its Chinese and Japanese names, hours and website, looked up once it is chosen
@@ -3525,6 +3706,13 @@ const landmarksJP = Object.entries(JP_MODELS).flatMap(([id,[area,lat,lon,en,zh,m
   const n=I18N.lang==='en'?en:I18N.lang==='ja'?ja:I18N.lang==='zh-Hant'?(traditionalJP[id] || zh):zh;
   return [{id,stage,lat,lon,n,ja,area,addr:I18N.T(area),prec:'exact',cat:'sight',src:model?'3D':I18N.T('街区'),keys:[en,zh,ja,n,traditionalJP[id],...aliases].filter(Boolean).map(plainName)}];
 });
+for (const [en,lat,lon,zh,ja,hant,...aliases] of shareParser.tokyoPlaces){
+  const n=I18N.lang==='en'?en:I18N.lang==='ja'?ja:I18N.lang==='zh-Hant'?zh.replace(/户/g,'戶').replace('资料馆','資料館').replace('临海水族馆','臨海水族館').replace('建筑园','建築園').replace('丰洲','豐洲'):zh;
+  // These landmarks belong to the Tokyo street viewer even when the old
+  // island land mask misses a coastal point or a park in the outer suburbs.
+  landmarksJP.push({n,lat,lon,ja,area:'东京',src:'',stage:STAGES.find(x=>x.id==='tokyo'),addr:'',cat:'sight',prec:'exact',
+   keys:[en,n,zh,ja,hant,...aliases].filter(Boolean).map(plainName)});
+}
 function regionByName(q) {
   const key=plainName(q);
   return key && REG.find(g=>g.stage && [g.stage.id,g.stage.area,I18N.T(g.stage.area),g.name].some(t=>plainName(t)===key));
@@ -3583,7 +3771,7 @@ $('#sq').addEventListener('input', e => {
   sres.replaceChildren();
   if (q && (shareParser.isLink(q) || parseGmaps(q))) {
     // Do not interrupt someone typing a coordinate or URL one key at a time.
-    beginIdentify(q, e.inputType==='insertFromPaste' || (e.data || '').length>1 || !e.inputType); return;
+    beginIdentify(q, e.inputType==='insertFromPaste'||e.inputType==='insertFromDrop' || (e.data || '').length>1 || !e.inputType); return;
   }
   if (q.length < 2 || /^https?:/i.test(q)) return;
   // Show in-memory matches while typing. Submit a query explicitly to use the network.
@@ -3731,7 +3919,10 @@ step2.onsubmit = async e => {
   if (form.board && (form.est || !form.board.at(form))) { toast('先在地图上点一下，选好位置'); return; }
   const d = { id: form.id || 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: f('n').value.trim(), ja: f('ja').value.trim(), cat: f('cat').value, area: area || '', sub: sub.join(' · '), addr: f('addr').value.trim(), lat: form.lat, lon: form.lon, est: !!form.est, hours, price: f('price').value.trim(), bk: f('bk').value, bkhow: f('bkhow').value.trim(), url: /^https:\/\//.test(url) ? url : '', tip: f('tip').value.trim(), photo: form.photo || '', photoCut: !!(form.photo && form.cut), by: by || form.by || '', at: form.at || Date.now(), edited: Date.now() };
   if (!d.n) { f('n').focus(); return; }
-  const src = ADD_SRC; pendingSel = d.id; closeAdd();
+  // Saving a point to a cloud trip should not silently share a pasted post.
+  // The traveller can still add a public link explicitly in the form.
+  const src = ACC.on && ADD_SRC?.post ? null : ADD_SRC;
+  pendingSel = d.id; closeAdd();
   await savePlace(d);
   if (src) { if (src.u) addSource(d.id, { u: src.u, t: src.t ? src.t.split('\n')[0] : '' }); else if (src.t && !(NOTE.get(d.id) || {}).why) setNote(d.id, { why: src.t.slice(0, 500) }, true); if (src.cap) dropCapture(src.cap); }
   toast(`「${d.n}」已经贴到地图上了`);
@@ -4353,7 +4544,7 @@ function tkOsmCard(o) {
   TKY.want = null; TKY.osm = o; const cat = o.k === 9 ? 'food' : o.k === 8 ? 'shop' : 'sight';
   if (card.hidden) SFX.open();
   card.hidden = false; card.scrollTop = 0;
-  cbody.innerHTML = `<header class="ch"><span class="art tkart">${catIcon(cat)}</span><div><h2>${esc(o.name)}</h2><p class="carea">${esc(o.type)} · ${TKY.area}</p></div></header>${o.desc ? `<p class="cdesc">${esc(o.desc)}</p>` : ''}
+  cbody.innerHTML = `<header class="ch"><span class="art tkart">${catIcon(cat)}</span><div><h2>${esc(o.name)}</h2></div></header>${o.desc ? `<p class="cdesc">${esc(o.desc)}</p>` : ''}
   <div class="cact">
     ${INAPP?'<button type="button" class="act" data-jstamp aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.3"/><path d="m8 12 3 3 5-6"/></svg><span data-raw></span></button>':''}
     <button type="button" class="act" id="tkadd">${IC.plus}<span>加入清单</span></button>
