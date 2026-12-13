@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '8d386b7a24', PAGE = 'map';
+  var BUILD = '5850abf9c7', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3888,8 +3888,11 @@ function shareLabels(caption){
 // A second paste after an inaccessible post may be just the copied
 // location field. Keep the earlier source, without repeating the lookup
 // or sending the caption to the address provider.
-function supplement(url,raw){
+function supplement(url,raw,isVenue){
  if(!url||typeof raw!=='string'||raw.length>640||readPost(url)?.url!==url)return;
+ // Plain names are sufficient only for a complete, local venue alias.
+ // Keep partial text and unrecognised businesses in the normal search field.
+ if(isVenue&&cleanPlace(raw,84)&&isVenue(raw))raw='📍 '+raw;
  const post=readPost(raw+' '+url);
  if(post?.url===url&&(post.p||shareLabels(post.caption).length))return {...post,localOnly:true}
 }
@@ -4821,7 +4824,7 @@ function suggestPlace(e){
   const short=pasted&&q&&(raw||mark?shareParser.pastedMapURL(raw||value):shareParser.shortMapURL(q));
   if(short){resolvePastedMap(short);return}
   if(pasted&&ADD_SRC?.post){
-    const extra=shareParser.supplement(ADD_SRC.u,raw||q);
+    const extra=shareParser.supplement(ADD_SRC.u,raw||q,window.__tripMap?.knowsVenue);
     if(extra&&showPost('',[],false,extra))return;
   }
   if(pasted&&raw&&raw!==value&&showPost(raw))return;
