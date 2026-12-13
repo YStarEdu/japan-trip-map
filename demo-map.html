@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '42ef9e7f56', PAGE = 'map';
+  var BUILD = '8d386b7a24', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1294,6 +1294,10 @@ body.tokyo .quick button span,body.tokyo .quick .snd::after{text-shadow:0 0 3px 
 #card .ch .jp-venue:not([hidden])+.art{display:none}
 #card .jp-venue .venue-open{width:60px;padding-inline:2px;overflow-wrap:anywhere}
 #card .jp-venue .venue-thumb{padding:0}
+#card .cact:has(>#jp-bookmark){grid-template-columns:44px;gap:4px}
+#card .cact:has(>#jp-bookmark) .act{min-width:0;overflow-wrap:anywhere}
+#card #jp-bookmark{min-width:44px;min-height:44px;touch-action:manipulation}
+#jp-bookmark[aria-pressed=true] svg{fill:currentColor}
 .card .tknote{margin-top:14px;font-size:13px;line-height:1.55;color:var(--l2)}
 @media (max-width:700px){
   .tkscale{left:10px;bottom:calc(96px + var(--sa-b));min-height:26px;padding:0 10px}.tkscale span{display:none}
@@ -2664,7 +2668,7 @@ function paintCapCtx() {
   if(ADD_SRC.post){
     const link=document.createElement('a'),remove=document.createElement('button');
     link.href=ADD_SRC.u;link.rel='noopener noreferrer';link.target='_blank';
-    link.textContent=shareParser.postLabel(I18N.lang);link.insertAdjacentHTML('beforeend',IC_OUT);
+    link.textContent=shareParser.postLabel(I18N.lang,ADD_SRC.u);link.insertAdjacentHTML('beforeend',IC_OUT);
     remove.type='button';remove.textContent='×';remove.ariaLabel=({'zh-Hans':'移除链接',zh:'移除链接','zh-Hant':'移除連結',ja:'リンクを削除'})[I18N.lang]||'Remove link';
     remove.onclick=()=>{endIdentify();ADD_SRC=null;paintCapCtx();if(!step1.hidden){sres.replaceChildren();$('#sq').focus()}};
     el.replaceChildren(link,remove);return
@@ -3423,7 +3427,129 @@ function manualOrigin() {
 }
 $('#manual').onclick = () => { const c = manualOrigin(); fillForm({ board:c.board, area:c.area, n: shareParser.isLink($('#sq').value)?'':$('#sq').value.trim(), lat: c.lat, lon: c.lng, est: true, cat: 'food', hours: { mode: 'unknown' } }); f('est').textContent = '📍 点地图放好位置'; };
 // Keep standalone and embedded Japan on the same post resolver.
-const shareParser=(()=>{// Local parsing. Only the separate public article resolver receives a canonical path.
+const shareParser=(()=>{// Shared by the world and Japan views and by the public-post resolver.
+// Only post IDs survive. No profile, pasted caption, auth field or redirect
+// parameter is part of the canonical URL. A valid path is not proof of access.
+const socialTracking=new Set((
+ 'utm_source utm_medium utm_campaign utm_content utm_term utm_id utm_name utm_social utm_brand '+
+ 'igsh igshid img_index ig_rid ig_mid fbclid mibextid ref ref_src '+
+ 'si feature t start time_continue app ab_channel pp share share_id source from via s xmt '+
+ 'sender_device sender_web_id web_id is_from_webapp is_copy_url is_from_webapp_v1 '+
+ 'is_from_webapp_v2 _r _t tt_from share_app_id share_iid share_link_id sharer_language '+
+ 'social_share_type u_code user_id sec_user_id timestamp enable_checksum checksum '+
+ 'share_source share_medium share_plat share_session_id share_tag spm_id_from bsource '+
+ 'vd_source unique_k buvid is_story_h5 mid plat_id share_times ts up_id '+
+ 'p wvr type wm luicode lfid featurecode retcode wx_header scene subscene clicktime enterid '+
+ 'chksm sharer_shareinfo sharer_shareinfo_first ascene lang context rd '+
+ 'pin_share sent inv_sender_id'
+).split(' '));
+const socialUnsafe=/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/u;
+const socialSecret=/(?:\bbearer\s+\S|(?:token|authorization|passwd|password|session(?:[_-]?id)?|secret|signature|sig|api[_-]?key|cookie)\s*[:=])/iu;
+function socialFields(raw){
+ const fields=new Map();
+ if(!raw)return fields;
+ for(const part of raw.replace(/&amp;/g,'&').split('&')){
+  const m=/^([a-z0-9_]{1,48})=([^&]{0,512})$/i.exec(part);
+  if(!m||fields.has(m[1]))return null;
+  let value;
+  try{value=decodeURIComponent(m[2])}catch{return null}
+  if(/[\x00-\x1f\x7f<>\\#?&/]|%[a-f0-9]{2}/i.test(value)||socialSecret.test(value)||socialUnsafe.test(value))return null;
+  if(!socialTracking.has(m[1]))fields.set(m[1],value)
+ }
+ return fields
+}
+
+// User-editable path text can be inaccurate. Keep a small readable hint
+// separate from both a caption and a destination, never in the outgoing URL.
+function socialHint(post,slug){
+ if(!post||!slug||slug.length>96)return post;
+ const hint=slug.replace(/[-_]+/g,' ').trim();
+ if(!/[A-Za-z]{2}/.test(hint)||/[a-z0-9]{24,}|\d{7}|\b(?:session|password|token|key|bearer|private|secret)\b/i.test(hint))return post;
+ if(!hint.split(' ').some(s=>s.length>1&&!/^(?:\d+|a|an|the|my|our|this|me|it|in|of|at|and|on|to|is|for|from|with|here|there|view|location|place|unknown|untitled|deleted|removed|redacted|link|url|shared?|comments?|posts?|text|pics?|images?|photos?|picture[s]?|video[s]?|reel[s]?|reddit|instagram|oc|travel|trip|visit|new|first|last|today|yesterday|night|day|beautiful|amazing|favorite|favourite|what|where|was|taken|by)$/i.test(s)))return post;
+ return {...post,hint}
+}
+
+function socialURL(raw){
+ if(typeof raw!=='string'||raw.length>2048||socialUnsafe.test(raw))return null;
+ // Parse ASCII authority and raw path before URL normalization. Do not
+ // accept encoded hosts, ports, dot-segments or invisible lookalikes.
+ const s=raw.trim().replace(/^https?\\:\/\//i,x=>x.replace('\\',''));
+ if(/[\s<>\\]/.test(s))return null;
+ const parts=/^(?:https?:\/\/)?([a-z0-9.-]{3,80})\/([^?#]{1,600})(?:\?([^#]*))?(?:#([\w.=-]{0,96}))?$/i.exec(s);
+ if(!parts||socialSecret.test(parts[4]||''))return null;
+ const host=parts[1].toLowerCase(),path=parts[2].replace(/\/$/,'');
+ if(/(?:^|\/)\.{1,2}(?:\/|$)|\/\//.test(path))return null;
+ const fields=socialFields(parts[3]);
+ if(!fields)return null;
+ const result=(platform,origin,target,field='')=>{
+  if(fields.size!==(field?1:0)||field&&!fields.has(field))return null;
+  return {url:'https://'+origin+'/'+target,platform,caption:''}
+ };
+ let m;
+ if(/^(?:www\.|m\.)?instagram\.com$/.test(host)){
+  if((m=/^(?:[\w.]{1,30}\/)?(p|reels?|tv)\/([\w-]{5,40})$/.exec(path)))
+   return result('Instagram','www.instagram.com',(m[1]==='reels'?'reel':m[1])+'/'+m[2]+'/');
+  if((m=/^explore\/locations\/(\d{1,22})(?:\/([\w-]{1,128}))?$/.exec(path)))
+   return socialHint(result('Instagram','www.instagram.com','explore/locations/'+m[1]+'/'),m[2])
+ }
+ if(/^(?:www\.|m\.)?tiktok\.com$/.test(host)){
+  if(/^@[\w.]{1,32}\/(?:video|photo)\/\d{10,22}$/.test(path))return result('TikTok','www.tiktok.com',path);
+  if(/^t\/[\w-]{5,48}$/.test(path))return result('TikTok','www.tiktok.com',path+'/')
+ }
+ if(/^(?:vm|vt)\.tiktok\.com$/.test(host)&&/^[\w-]{5,48}$/.test(path))return result('TikTok',host,path+'/');
+ if(host==='v.douyin.com'&&/^[\w-]{4,48}$/.test(path))return result('Douyin',host,path+'/');
+ if(/^(?:www\.|m\.)?(?:ies)?douyin\.com$/.test(host)&&(m=/^(?:share\/)?((?:video|note)\/\d{10,22})$/.exec(path)))return result('Douyin','www.douyin.com',m[1]);
+ if(/^(?:www\.|m\.)?youtube\.com$/.test(host)||host==='youtu.be'){
+  const watch=host!=='youtu.be'&&path==='watch';
+  const id=watch?fields.get('v'):host==='youtu.be'?path:/^(?:shorts|live|embed)\/([\w-]{11})$/.exec(path)?.[1];
+  if(id&&/^[\w-]{11}$/.test(id))return result('YouTube','www.youtube.com','watch?v='+id,watch?'v':'')
+ }
+ if(/^(?:www\.|m\.|mobile\.)?facebook\.com$/.test(host)){
+  if(path==='watch'&&/^\d{5,24}$/.test(fields.get('v')))return result('Facebook','www.facebook.com','watch/?v='+fields.get('v'),'v');
+  if(/^(?:groups|messages|profile|settings|login|pages|business|help)\//i.test(path))return null;
+  if(/^(?:reel\/\d{5,24}|[\w.]{1,80}\/(?:posts|videos)\/(?:\d{5,24}|pfbid[\w-]{8,138}))$/.test(path))return result('Facebook','www.facebook.com',path);
+  if(/^share\/[rvp]\/[\w-]{5,80}$/.test(path))return result('Facebook','www.facebook.com',path+'/')
+ }
+ if(host==='fb.watch'&&/^[\w-]{5,64}$/.test(path))return result('Facebook',host,path+'/');
+ if(/^(?:www\.)?threads\.(?:com|net)$/.test(host)&&/^@[\w.]{1,30}\/post\/[\w-]{5,48}$/.test(path))return result('Threads','www.threads.com',path);
+ if(/^(?:www\.|mobile\.)?(?:x|twitter)\.com$/.test(host)&&(m=/^(\w{1,15}|i\/web)\/status\/(\d{5,22})(?:\/(?:photo|video)\/[1-4])?$/.exec(path)))
+  return result('X','x.com',(m[1]==='i/web'?'i':m[1])+'/status/'+m[2]);
+ if(host==='pin.it'&&/^[\w-]{4,40}$/.test(path))return result('Pinterest',host,path);
+ if(/^(?:www\.|[a-z]{2}\.)?pinterest\.(?:com|ca|fr|de|es|it|jp|co\.uk|com\.au)$/.test(host)&&(m=/^pin\/(?:[\w-]{1,160}--)?(\d{5,24})$/.exec(path)))return result('Pinterest','www.pinterest.com','pin/'+m[1]+'/');
+ if(host==='b23.tv'&&/^[\w-]{4,32}$/.test(path))return result('Bilibili',host,path);
+ if(/^(?:www\.|m\.)?bilibili\.com$/.test(host)&&/^video\/(?:BV[0-9A-Za-z]{10}|av\d{1,18})$/.test(path))return result('Bilibili','www.bilibili.com',path);
+ if(/^(?:www\.)?weibo\.com$/.test(host)&&/^\d{4,18}\/[a-zA-Z0-9]{6,24}$/.test(path))return result('Weibo','weibo.com',path);
+ if(host==='m.weibo.cn'&&/^(?:detail|status)\/[a-zA-Z0-9]{6,24}$/.test(path))return result('Weibo',host,path);
+ if(host==='mp.weixin.qq.com'&&/^s\/[\w-]{12,64}$/.test(path))return result('WeChat',host,path);
+ if(host==='redd.it'&&/^[a-z0-9]{4,12}$/.test(path))return result('Reddit',host,path);
+ if(/^(?:www\.|old\.|m\.)?reddit\.com$/.test(host)){
+  if((m=/^(r\/[\w]{2,32}\/comments\/[a-z0-9]{4,12})(?:\/([\w-]{1,300}))?$/.exec(path)))return socialHint(result('Reddit','www.reddit.com',m[1]+'/'),m[2]);
+  if(/^r\/\w{2,32}\/s\/[a-zA-Z0-9]{5,24}$/.test(path))return result('Reddit','www.reddit.com',path)
+ }
+ return null
+}
+
+// A mobile share sheet can put its text above or below a URL. Do not
+// recover an embedded or second link from an untrusted wrapper.
+function socialShare(input){
+ if(typeof input!=='string'||input.length>=4096)return null;
+ const text=input.trim().replace(/^[\u200b\ufeff]+|[\u200b\ufeff]+$/g,'').replace(/https?\\:\/\//gi,x=>x.replace('\\',''));
+ if(socialUnsafe.test(text.replace(/\u200d/g,'')))return null;
+ const m=/(?:^|[\s(（<「【"'“，。！、：)）】」]|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}](?=https?:\/\/))((?:https?:\/\/)?[a-z0-9.-]{1,70}\.[a-z]{2,12}\/[^\s)\]>"'“”」】）。，！、]+)/iu.exec(text);
+ if(!m)return null;
+ const post=socialURL(m[1].replace(/[.,!;]+$/,''));
+ if(!post)return null;
+ const pos=m.index+m[0].length-m[1].length;
+ const before=text.slice(0,pos).replace(/[\s(（<「【"'“，、：]+$/u,'');
+ const after=text.slice(pos+m[1].length).replace(/^[\s)）>」】"'”。，、！]+/u,'');
+ const rest=(before+(before&&after?' | ':'')+after).normalize('NFKC').trim();
+ if(socialSecret.test(rest)||/(?:[<>]|[:/][\\/]|\\|%[\da-f]{2}|https?:|geo:|www\.|\.[a-z]{2,}(?:[\s/?#:]|$)|[?&][\w.-]+=|[\w.+-]@[\w.-]+\.)/i.test(rest))return null;
+ post.caption=rest.replace(/(?:复制|複製)(?:此|这|這)?(?:段|条|條|个|個)?(?:链接|鏈接|口令)?[，, ]*(?:后|後)?[，, ]*(?:打开|打開)(?:抖音|哔哩哔哩|微博)[^【\n]*/g,' ')
+  .replace(/\u200d/g,' ').replace(/📍/gu,' 坐标 ').replace(/[\t\r\n]+/g,' | ').replace(/\s+/g,' ').trim().slice(0,640);
+ return post
+}
+
+// Local parsing. Only the separate public article resolver receives a canonical path.
 // Tracking parameters are never given to a remote provider.
 // Also keep pasted share messages and unrecognised links off remote search.
 const shared=s=>/(?:[:/][\\/]|%3a%2f|https?:|geo(?:\\?:|%3a)|www\.|\.[a-z]{2,}(?:[/?#]|:\d+\/)|[?&][\w.-]+=|[\w.+-]@[\w.-]+\.)/i.test(s);
@@ -3458,13 +3584,14 @@ function mapURL(input){
  if(google&&!host.startsWith('maps.')&&!/^\/maps(?:\/|$)/i.test(u.pathname))return null;
  // Keep legacy standalone pin links. Only known map providers can be
  // extracted from prose, so ordinary messages can't become search queries.
- if(rest&&!mobile&&!osm&&!google&&host!=='maps.apple.com')return null;
+ if(!mobile&&!osm&&!google&&host!=='maps.apple.com'&&
+    (rest||!(u.pathname==='/'&&pair.test(u.searchParams.get('q')||'')||/^#map=/.test(u.hash))))return null;
  return u
 }
-function readLink(input){
+function basicLink(input,parse=readNote){
  if(typeof input!=='string'||input.length>=4096)return {};
  const str=input.normalize('NFKC').trim().replace(/−/g,'-');
- const post=readPost(str);
+ const post=parse(input);
  if(!post&&!isLink(str))return null;
  if(post)return {post,p:post.p};
  try{
@@ -3518,8 +3645,8 @@ function readLink(input){
 }
 // Only recognise public post paths. A short code contains no location.
 // Strip tracking and signature fields before proceeding to the public lookup.
-function readPost(input) {
- if(typeof input!=='string'||input.length>=4096||!/(?:xhslink|xiaohongshu|rednote)\.com\//i.test(input.normalize('NFKC')))return null;
+function readNote(input) {
+ if(typeof input!=='string'||input.length>=4096||!input.includes('/'))return null;
  const s=input.normalize('NFKC').trim()
   .replace(/^(?:"([^"]+)"|'([^']+)'|<([^<>]+)>|“([^”]+)”)$/u,(_,a,b,c,d)=>a||b||c||d)
   .replace(/\\~/g,'~').replace(/https?\\:\/\//gi,m=>m.replace('\\','')).replace(/[\u200b\ufeff]/g,'').trim();
@@ -3540,12 +3667,14 @@ function readPost(input) {
    .replace(/[^|｜【】\n]{0,60}(?:发布了|發佈了)一篇小[红紅][书書]笔记[^!！]*[!！]?/g,' ')
    .replace(/📍/gu,' 坐标 ').replace(/\b(?=[a-z0-9]*\d)(?=[a-z0-9]*[a-z])(?=[a-zA-Z0-9]*[A-Z])[a-zA-Z0-9]{10,}\b|[\u200d\ufe0f]|\p{Extended_Pictographic}/gu,' ')
    .replace(/\s+/g,' ').trim().slice(0,640);
-  // Only explicit fields provided for a pin, never the author's location or the URL's tracking data.
-  const coord=caption.match(/(?:📍|坐标|座標|coordinates?)\s*[:：]?\s*([+-]?\d{1,2}\.\d{3,9})\s*,\s*([+-]?\d{1,3}\.\d{3,9})(?!\d)/i);
-  const p=coord&&Math.abs(+coord[1])<=85.05&&Math.abs(+coord[2])<=180?
-    {n:Number(coord[1])+', '+Number(coord[2]),lat:+coord[1],lon:+coord[2],exact:true,cc:''}:null;
-  return {url:'https://'+u.host+u.pathname,caption,p}
+  return {url:'https://'+u.host+u.pathname,caption,p:labelledPin(caption)}
  } catch {return null}
+}
+// Only coordinates explicitly supplied with a place, never tracking fields.
+function labelledPin(caption){
+ const c=caption.match(/(?:📍|坐标|座標|coordinates?)\s*[:：]?\s*([+-]?\d{1,2}\.\d{3,9})\s*,\s*([+-]?\d{1,3}\.\d{3,9})(?!\d)/i);
+ return c&&Math.abs(+c[1])<=85.05&&Math.abs(+c[2])<=180?
+  {n:Number(c[1])+', '+Number(c[2]),lat:+c[1],lon:+c[2],exact:true,cc:''}:null
 }
 function postMatches(caption,items,fold){
  const key=fold(caption);
@@ -3576,7 +3705,40 @@ const tokyoPlaces=[
  ['Fukagawa Edo Museum',35.68105,139.80055,'深川江户资料馆','深川江戸資料館','深川江戶資料館','深川江户博物馆'],
  ['Edo-Tokyo Open Air Architectural Museum',35.71637,139.5129,'江户东京建筑园','江戸東京たてもの園','江戶東京建築園','江户东京建筑公园','江户东京露天建筑博物馆']
 ];
-function postLabel(lang){
+
+
+
+
+
+function copiedShare(input){
+ // The share identifier is not necessarily a shortcode for the reel.
+ if(/instagram\.com\/share\//i.test(input))return null;
+ if(/(?:^|[./])(?:v\.)?douyin\.com\//i.test(input)){
+  input=input.replace(/(https?\\?:\/\/v\.douyin\.com\/[\w-]{4,48}\/?)\s+(?:[A-Za-z]@[A-Za-z]\.[A-Za-z]{2}\s+)?[A-Za-z]{3}:\/\s+\d{1,2}\/\d{1,2}\s*$/i,'$1')
+   .replace(/(?:[\d.]{1,6}\s*)?(?:复制打开抖音[，, ]*(?:看看)?)?【[^【】\n<>:/\\@=]{1,48}的作品】/g,' ')
+ }
+ // Keep the individual video ID, never send a playlist or playback position.
+ input=input.replace(/(?:^|[\s(])(?:https?:\/\/)?(?:(?:(?:www|m)\.)?youtube\.com\/watch|youtu\.be\/[\w-]{11})\?[^\s#]+/gi,
+  s=>{
+   const i=s.indexOf('?'),q=s.slice(i+1).split('&').filter(x=>!/^(?:list=[\w-]{2,96}|index=\d{1,6})$/.test(x));
+   return s.slice(0,i)+(q.length?'?'+q.join('&'):'')
+  });
+ return socialShare(input)
+}
+function readPost(input){
+ if(typeof input!=='string'||input.length>=4096||!input.includes('/'))return null;
+ if(/(?:xhslink|xiaohongshu|rednote)\.com\//i.test(input.normalize('NFKC')))return readNote(input);
+ const post=copiedShare(input);
+ return post?{...post,p:labelledPin(post.caption)}:null
+}
+const readLink=input=>basicLink(input,readPost);
+
+function postLabel(lang,url){
+ const platform=socialURL(url)?.platform;
+ if(platform){
+  if(/^zh/.test(lang))return ({Douyin:'抖音',Bilibili:'哔哩哔哩',Weibo:'微博',WeChat:'微信'})[platform]||platform;
+  return platform
+ }
  return /^(?:zh|ja)/.test(lang)?'小红书':'RedNote'
 }
 
@@ -3588,8 +3750,9 @@ function postBatch(raw){
  const links=Array.from(text.matchAll(/https?:\/\/[^\s，。！、）)】\]"'<>]+/ig));
  if(links.length<2||links.length>12)return [];
  const posts=[];let start=0;
- for(const m of links){
-  let caption=text.slice(start,m.index).trim();
+ const following=!text.slice(0,links[0].index).trim()&&!!text.slice(links.at(-1).index+links.at(-1)[0].length).trim();
+ for(const [i,m] of links.entries()){
+  let caption=(following?text.slice(m.index+m[0].length,links[i+1]?.index):text.slice(start,m.index)).trim();
   if(start)caption=caption.replace(/^[,，\s]*(?:跳转|跳轉|复制|複製|打开|打開)[^~。!！\n]{0,110}[~。!！\n]+/,'').trim();
   const parsed=readPost(caption+' '+m[0]);
   if(!parsed)return [];
@@ -3620,11 +3783,12 @@ function onPostPaste(input,choose){
   input.dispatchEvent(new Event('input',{bubbles:true}))
  })
 }
+const postCaption=text=>String(text||'').replace(/(?:^|\s)(?:坐标|座標)\s*/gu,' 📍 ').trim();
 function postChoices(list,lang,choose){
  const block=document.createElement('div');block.className='note-choices';
  list.forEach((post,i)=>{
   const b=document.createElement('button');b.type='button';
-  b.textContent=(i+1)+' · '+(post.caption||postLabel(lang));
+  b.textContent=(i+1)+' · '+(postCaption(post.caption)||post.hint||postLabel(lang,post.url));
   b.onclick=()=>choose(post);block.append(b)
  });
  return block
@@ -3705,6 +3869,7 @@ async function expandMap(short,signal){
 // Also inlined into the standalone Japan map. The lookup callback only
 // consults local landmarks, never an address service or a user's location.
 const noteEndpoint='https://mdyekcudiwutxludehwv.supabase.co/functions/v1/journey-rednote';
+const socialEndpoint='https://mdyekcudiwutxludehwv.supabase.co/functions/v1/journey-social-link';
 const pinOK=p=>Number.isFinite(p.lat)&&Math.abs(p.lat)<=85.05&&Number.isFinite(p.lon)&&Math.abs(p.lon)<=180&&!!(p.lat||p.lon);
 const cleanPlace=(s,max=100)=>typeof s==='string'&&s.trim()&&s.length<=max&&!/[<>\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/.test(s)&&!isLink(s);
 const key=s=>s.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
@@ -3735,7 +3900,11 @@ function supplement(url,raw){
  const post=readPost(raw+' '+url);
  if(post?.url===url&&(post.p||shareLabels(post.caption).length))return {...post,localOnly:true}
 }
-function postIssue(reason,lang='en'){
+function postIssue(reason,lang='en',url){
+ if(reason==='restricted'&&readPost(url)?.platform){
+  const message={en:'Post unavailable. Paste the place name.',zh:'无法读取帖子，请粘贴地名。','zh-Hant':'無法讀取貼文，請貼上地名。',ja:'投稿を開けません。場所の名前を貼り付けてください。',ko:'게시물을 열 수 없습니다. 장소 이름을 붙여넣으세요.',fr:'Publication indisponible. Collez le nom du lieu.',de:'Beitrag nicht verfügbar. Ortsnamen einfügen.',es:'Publicación no disponible. Pega el nombre del lugar.',pt:'Publicação indisponível. Cole o nome do local.'};
+  return lang==='zh-Hans'?message.zh:Object.hasOwn(message,lang)?message[lang]:message.en
+ }
  const i=reason==='restricted'?0:reason==='network'?1:2;
  const messages={
   en:['Note unavailable. Paste the text with the place name.','Couldn’t connect. Paste the link again or enter a place.','No place found. Paste the place name.'],
@@ -3753,12 +3922,15 @@ function postIssue(reason,lang='en'){
 }
 
 async function fetchArticle(url,signal){
+ const post=readPost(url);
+ if(!post||post.url!==url||signal.aborted)return;
+ const endpoint=post.platform?socialEndpoint:noteEndpoint;
  const task=new AbortController();
  const stop=()=>task.abort();
  const clock=setTimeout(stop,7400);
  signal.addEventListener('abort',stop,{once:true});
  try{
-  const res=await fetch(noteEndpoint,{method:'POST',body:JSON.stringify({url}),
+  const res=await fetch(endpoint,{method:'POST',body:JSON.stringify({url}),
    headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',
    referrerPolicy:'no-referrer',cache:'no-store',signal:task.signal});
   if(task.signal.aborted)return;
@@ -3827,32 +3999,46 @@ async function lookupPost(post,preferred,lang,signal,local){
    if(names.length&&hits.length)complete=false;
   }else await match(post.caption)
  }
- if(!hits.length&&!post.localOnly&&!signal.aborted){
+ if(!hits.length&&!post.localOnly&&!signal.aborted&&!(post.platform&&names.length)){
   const article=await fetchArticle(post.url,signal);
   if(signal.aborted)return none;
   if(!article)return {...none,names,reason:'network'};
   reason=article.reason;
+  if(article.review===true)complete=false;
   if(article.places.length)names.length=0;
   for(const p of article.places){
    if(!cleanPlace(p?.name,88)||p.country!=null&&!/^[A-Z]{2}$/.test(p.country)){complete=false;continue}
    if(p.lat!=null||p.lon!=null){
     if(!add({n:p.name,detail:cleanPlace(p.address,158)?p.address:'',lat:p.lat,lon:p.lon,cc:p.country||'',exact:true}))complete=false;
-   }else if(!await match(p.name,p.country)){
+   }else if(needsReview(p.name)||p.address||!await match(p.name,p.country)){
     complete=false;
     if(!names.includes(p.name))names.push(p.name);
    }
   }
   // A title is less precise than an explicit venue field. Never substitute
   // a city or a nearby attraction for a named place we could not resolve.
-  if(!article.places.length&&!names.length&&cleanPlace(article.title)){
+  const title=post.platform&&typeof article.title==='string'?article.title.replace(/^(?!(?:https?|geo):)([\p{L} ]{2,18}):\s+/iu,'$1 · '):article.title;
+  if(!article.places.length&&!names.length&&cleanPlace(title)){
+   if(needsReview(title))complete=false;
    const labels=shareLabels(article.title);
-   if(!labels.length)await match(article.title);
+   if(!labels.length)await match(title);
    else for(const name of labels)if(!await match(name))names.push(name)
   }
  }
+ // A URL slug may be changed without changing the post. It can only
+ // suggest a place for review when the public preview was unavailable.
+ if(!signal.aborted&&!hits.length&&!names.length&&!post.caption&&post.hint&&cleanPlace(post.hint,120)){
+  if(await match(post.hint))complete=false
+ }
+ if(post.caption&&!post.p&&needsReview(post.caption))complete=false;
  if(signal.aborted)return none;
  hits.sort((a,b)=>Number(b.cc===preferred)-Number(a.cc===preferred));
  return {hits,automatic:complete&&!names.length&&hits.length===1,names,...(reason?{reason}:{})}
+}
+
+function needsReview(text){
+ if(/\b(?:replica|miniature|las vegas|instead of|not the|library|bakery|bistro|mall|souvenirs?|gift shop)\b|拉斯维加斯|拉斯維加斯|不是|仿造|复刻|複刻|近く|隣の|カフェ|レストラン|商店|图书馆|圖書館|카페/iu.test(text))return true;
+ return /(?:^|\s)#|(?:near|beside|opposite|overlooking|around the corner from|view of|next to|not at|café|cafe|restaurant|hotel|hostel|apartments?)\b|附近|旁边|旁邊|对面|對面|周辺|周边|咖啡|酒店|餐厅|餐廳|饭店|飯店|民宿|旅館|ホテル|근처|\.{3}|…/iu.test(text)
 }
 
 // An explicit POI without coordinates can populate the existing field.
@@ -4046,7 +4232,7 @@ function openPostPlace(place){
   return true;
 }
 function showPostMatches(matches,reason){
-  const prompt=shareParser.postIssue(reason,I18N.lang);
+  const prompt=shareParser.postIssue(reason,I18N.lang,ADD_SRC?.u);
   if(matches.length){
     // Leave the available screen height to the choices on a phone.
     $('#sq').blur();
@@ -4560,7 +4746,7 @@ function openLandmark(p,source) {
   ++visiting;
   if (!addp.hidden) closeAdd();
   if (focusArea && focusArea.stage!==stage) leaveRegion(false);
-  const place={id:p.id || '',name:p.n,lat:p.lat,lon:p.lon,ja:p.ja,type:p.stage?p.src:I18N.T('地点'),exact:p.exact!==false,source};
+  const place={id:p.id || '',name:p.n,lat:p.lat,lon:p.lon,ja:p.ja,cc:p.cc,detail:txt(p.addr||p.detail||'',165),type:p.stage?p.src:I18N.T('地点'),exact:p.exact!==false,source};
   if (TKY.on && TKY.cur===stage) { tkOsmCard(place); if(TKY.ready) tkFocusLandmark(place); }
   else openTokyo({stage,landmark:place});
   return true;
@@ -5588,6 +5774,31 @@ function streetBadge(o,cat) {
     : ['place','#1e635f','M12 2a8 8 0 0 0-8 8c0 5.2 8 12 8 12s8-6.8 8-12a8 8 0 0 0-8-8zm0 4.6a3.4 3.4 0 1 1 0 6.8 3.4 3.4 0 0 1 0-6.8z'];
   return `<i class="ci" data-symbol="${kind}" style="background:${color};color:white" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="${path}"/></svg></i>`;
 }
+function streetBookmark(o) {
+  const host=INAPP&&window.__tripMap,row=$('.cact',cbody);
+  if(!row||!o||o!==TKY.osm||!APP.shown||card.hidden||typeof host?.bookmarkPlace!=='function')return;
+  const pin={n:o.name,lat:o.lat,lon:o.lon,cc:o.cc||'JP',exact:o.exact!==false,detail:txt(o.addr||o.detail||'',165),
+    ...(o.source?.post&&o.source.u?{postUrl:o.source.u}:{})};
+  let b=$('#jp-bookmark',row);
+  if(!b){
+    b=document.createElement('button');b.type='button';b.id='jp-bookmark';b.className='act';
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5Z"/></svg>';
+    row.prepend(b);
+  }
+  const labels=({zh:['收藏','取消收藏','无法保存，请重试'],'zh-Hans':['收藏','取消收藏','无法保存，请重试'],'zh-Hant':['收藏','取消收藏','無法儲存，請重試'],ja:['保存','保存を解除','保存できませんでした']})[I18N.lang]||['Bookmark','Remove bookmark','Could not save. Try again.'];
+  const paint=on=>{
+    b.setAttribute('aria-pressed',String(on));b.title=labels[+on];
+    b.setAttribute('aria-label',b.title+' · '+pin.n);
+  };
+  try{paint(host.bookmarkPlace(pin))}catch{paint(false)}
+  b.onclick=()=>{
+    if(!b.isConnected||!APP.shown||card.hidden||document.hidden||TKY.osm!==o)return;
+    try{
+      const current=host.bookmarkPlace(pin);
+      paint(String(current)===b.getAttribute('aria-pressed')?host.bookmarkPlace(pin,true):current);
+    }catch{toast(labels[2])}
+  };
+}
 function tkOsmCard(o) {
   if (!addp.hidden) closeAdd();
   const prev = sel; sel = null; if (prev) refreshMarker(prev.id);
@@ -5601,6 +5812,7 @@ function tkOsmCard(o) {
     ${placeActions()}
   </div>
 `;
+  streetBookmark(o);
   cardVenue(o);
   wirePlaceActions(o);
   $('#tkadd', cbody).onclick = () => { openAdd(); if (o.source) { ADD_SRC = o.source; paintCapCtx(); } fillForm({ n: o.name, ja: o.ja || (/[぀-ヿ]/.test(o.name) ? o.name : ''), cat, area: TKY.area, lat: o.lat, lon: o.lon, est: o.exact===false }); const e = $('#f_est'); if (e && o.exact!==false) e.textContent = '📍 位置取自街区沙盘'; };
@@ -5682,6 +5894,7 @@ if (INAPP) {
   document.addEventListener('visibilitychange',syncArrival);
   const showMap = on => {
     APP.shown = on;
+    if(on&&!sel&&TKY.osm)streetBookmark(TKY.osm);
     cardVenue(on ? sel||TKY.osm : null);
     if (!on) { clearPlacePaste(); cancelMapLink(); cancelPost(true); stopPreviews(); }
     syncArrival();
