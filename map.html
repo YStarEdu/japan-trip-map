@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '03310de5c1', PAGE = 'map';
+  var BUILD = 'e2bac4be50', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1728,8 +1728,8 @@ const CATART = {
 // This host passes only place names and coordinates to the same-origin route viewer.
 window.myDirections=function(to,items=[],language,owner=document.body,options={}){
  const read=p=>({lat:+p.lat,lon:+p.lon,n:String(p.n||p.name||'').slice(0,96),
-  exact:p.exact===true&&!p.est&&!p.town,
-  ...(p.est||p.town?{notVenue:true}:{}),
+  exact:p.exact===true&&!p.est&&!p.town&&!p.notVenue,
+  ...(p.est||p.town||p.notVenue?{notVenue:true}:{}),
   ...(/^[A-Z]{2}$/.test(p.cc)?{cc:p.cc}:{})});
  const d=document.createElement('dialog'),frame=document.createElement('iframe');
  // Also injected as a classic script by the Japan map (no imports).
