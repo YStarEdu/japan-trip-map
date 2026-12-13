@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '25be925f69', PAGE = 'map';
+  var BUILD = '3301645beb', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1588,7 +1588,7 @@ body:has(#rhead:not([hidden])) .bar{display:none}
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
 <script src="map3d-c306017b63.js"></script>
-<script src="clouds3d-021298942e.js"></script>
+<script src="clouds3d-12cabbe318.js"></script>
 <script src="models3d-f561f7223c.js"></script>
 <script src="island3d-9655ed4518.js"></script>
 <script>
@@ -3284,9 +3284,18 @@ function onPostPaste(input,choose){
   if(!text||text.length>=4096||!/[\r\n]/.test(text))return;
   const raw=input.value.slice(0,input.selectionStart)+text+input.value.slice(input.selectionEnd);
   const posts=postBatch(raw);
-  if(!posts.length)return;
+  if(posts.length){
+   e.preventDefault();
+   choose(posts);
+   return;
+  }
+  // A single post may put the URL on either side of a line break.
+  // Native single-line inputs join the title and URL with no separator.
+  const post=readPost(raw);
+  if(!post)return;
   e.preventDefault();
-  choose(posts)
+  input.value=(post.caption+' '+post.url).trim();
+  input.dispatchEvent(new Event('input',{bubbles:true}))
  })
 }
 function postChoices(list,lang,choose){

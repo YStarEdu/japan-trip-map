@@ -6,10 +6,10 @@
 // network as before (the pages' own updater, src/updater.js, stays in charge of updates). One copy per file: when a new
 // fingerprint of a file is kept, the old one is dropped. build.js copies this file to the site's top (scope: the site).
 const CACHE = 'jtm-files-1';
-const SHELL = 'my-journey-shell-986af60bd0-25be925f69';
-const ENTRY = ["index.html","map.html","manifest.webmanifest","logo.svg","icon-192.png","app/valley/b-tall.webp","app/valley/b-wide.webp","app/valley/my-journey-compact.svg","app/valley/my-journey-stacked.svg","app-1a29e8d441.js","journey-0075d587a8.css","app/valley/train.webp","app/valley/valley-cloud.svg","app/valley/valley-wisp.svg","app/valley/valley-sky-tall.svg","app/valley/valley-sky-wide.svg","mini-b54f181786.js","three-97a6d3537c.js"];
-const MAP_ENTRY = ["vendor/leaflet.css?v=a783710282","vendor/MarkerCluster.css?v=614dea0a98","tripsync-949dae6377.js","vendor/leaflet.js?v=db49d009c8","vendor/leaflet.markercluster.js?v=1e4e1d2297","vendor/anime.min.js?v=b5ce1be3c3","map3d-c306017b63.js","clouds3d-021298942e.js","models3d-f561f7223c.js","island3d-9655ed4518.js","cumulus-15b527241c.webp","ocean-cd0e4d483a.webp","street.html","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-tower-459255b017.bin","street-main-c6af8874cf.js","street-worker-9cff010fdb.js"];
-const RESUME_ENTRY = ["atlas-9d8d2b60b6.js","foliage-9fd516053d.js","landmark-empire-484c60a4fb.bin","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-paris-5b21dd3dab.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-toronto-e9a59d7764.bin","landmark-tower-459255b017.bin","region0-522fcf297b.bin","region1-02cd228dbb.bin","region10-500e12441e.bin","region11-4602505842.bin","region12-f9b38df6d2.bin","region13-8da71f90be.bin","region14-dc900ae12a.bin","region15-d8eb0bf517.bin","region16-77f306e619.bin","region17-ef060cd71e.bin","region18-9a2333e9cb.bin","region19-ecf52664ae.bin","region2-e65b00df6f.bin","region20-c172160a47.bin","region21-2aaed415dd.bin","region22-dd369c7f81.bin","region23-beb820ca11.bin","region24-c8eb23cd6f.bin","region25-0d79014bdd.bin","region26-22c857b8b9.bin","region27-1b8533ca15.bin","region3-c3cb6fd1fe.bin","region4-76f3c7ae36.bin","region5-b0e1934b08.bin","region6-6da76556f7.bin","region7-20cbb4dc9c.bin","region8-2abedeb3bf.bin","region9-4de0e40092.bin","shrine-a1c3aae782.js"];
+const SHELL = 'my-journey-shell-799e11af9e-3301645beb';
+const ENTRY = ["index.html","map.html","manifest.webmanifest","logo.svg","icon-192.png","app/valley/b-tall.webp","app/valley/b-wide.webp","app/valley/my-journey-compact.svg","app/valley/my-journey-stacked.svg","app-2d4fade0c4.js","journey-0075d587a8.css","app/valley/train.webp","app/valley/valley-cloud.svg","app/valley/valley-wisp.svg","app/valley/valley-sky-tall.svg","app/valley/valley-sky-wide.svg","mini-4f7173adbf.js","three-97a6d3537c.js"];
+const MAP_ENTRY = ["vendor/leaflet.css?v=a783710282","vendor/MarkerCluster.css?v=614dea0a98","tripsync-949dae6377.js","vendor/leaflet.js?v=db49d009c8","vendor/leaflet.markercluster.js?v=1e4e1d2297","vendor/anime.min.js?v=b5ce1be3c3","map3d-c306017b63.js","clouds3d-12cabbe318.js","models3d-f561f7223c.js","island3d-9655ed4518.js","cumulus-15b527241c.webp","ocean-cd0e4d483a.webp","street.html","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-tower-459255b017.bin","street-main-c6af8874cf.js","street-worker-9cff010fdb.js"];
+const RESUME_ENTRY = ["atlas-7345ede6ef.js","foliage-78d098ab89.js","landmark-empire-484c60a4fb.bin","landmark-kyoto-1be4e3c210.bin","landmark-nara-44313cde6c.bin","landmark-osaka-2d80ab762c.bin","landmark-paris-5b21dd3dab.bin","landmark-sapporotower-b365bfe2f2.bin","landmark-sensoji-e3c924394a.bin","landmark-shibuya-fbdc6a9327.bin","landmark-sky-84295dc0c0.bin","landmark-station-0a1dd2e9fa.bin","landmark-toronto-e9a59d7764.bin","landmark-tower-459255b017.bin","region0-522fcf297b.bin","region1-02cd228dbb.bin","region10-500e12441e.bin","region11-4602505842.bin","region12-f9b38df6d2.bin","region13-8da71f90be.bin","region14-dc900ae12a.bin","region15-d8eb0bf517.bin","region16-77f306e619.bin","region17-ef060cd71e.bin","region18-9a2333e9cb.bin","region19-ecf52664ae.bin","region2-e65b00df6f.bin","region20-c172160a47.bin","region21-2aaed415dd.bin","region22-dd369c7f81.bin","region23-beb820ca11.bin","region24-c8eb23cd6f.bin","region25-0d79014bdd.bin","region26-22c857b8b9.bin","region27-1b8533ca15.bin","region3-c3cb6fd1fe.bin","region4-76f3c7ae36.bin","region5-b0e1934b08.bin","region6-6da76556f7.bin","region7-20cbb4dc9c.bin","region8-2abedeb3bf.bin","region9-4de0e40092.bin","shrine-a1c3aae782.js"];
 const REGION_CODES = {"region0-522fcf297b.bin":["CA","SV","FJ","VA","FM"],"region1-02cd228dbb.bin":["US","PS","LI","TC","TO"],"region10-500e12441e.bin":["FR","BG","MM","IE","SL","BJ","KW","BB","MF"],"region11-4602505842.bin":["JP","CO","GN","MZ","SO","DK","BN","GQ","PM"],"region12-f9b38df6d2.bin":["ID","CI","ZA","KH","TN","CR","CY","NC","VI","PN"],"region13-8da71f90be.bin":["AU","PH","MG","YE","MR","HK","DM","KN","BM","PW"],"region14-dc900ae12a.bin":["TZ","IS","KZ","GE","JO","BD","HM","CV","GS"],"region15-d8eb0bf517.bin":["MX","AR","ME","GH","LS","SN","LT","AX","SX","UM"],"region16-77f306e619.bin":["GB","RO","NP","DJ","SK","NZ","LU","PR","NU","TV"],"region17-ef060cd71e.bin":["TR","GR","AZ","IQ","NE","AL","BZ","IM","NR","MH"],"region18-9a2333e9cb.bin":["ET","KP","NA","LA","ML","SS","FK","MC","TF"],"region19-ecf52664ae.bin":["EG","ZW","KG","CZ","TD","BW","IL","MT","MU","IO"],"region2-e65b00df6f.bin":["IN","FI","LK","PT","QA","CW"],"region20-c172160a47.bin":["CL","NO","MN","NI","CF","RW","TG","SG","BL","CK"],"region21-2aaed415dd.bin":["DZ","NG","SD","CM","MY","HT","EE","YT","VG","KY"],"region22-dd369c7f81.bin":["PK","PE","BT","RS","AM","OM","AE","MV","SC","AI"],"region23-beb820ca11.bin":["AO","KE","ZM","XK","DO","PY","FO","BS","AG","GI"],"region24-c8eb23cd6f.bin":["CD","GT","BA","SZ","TW","TM","TL","MS","KI","SH"],"region25-0d79014bdd.bin":["IT","TJ","CH","MA","SJ","AD","MQ","PF","ST"],"region26-22c857b8b9.bin":["PL","BO","UA","VN","MK","BF","GW","LC","AW"],"region27-1b8533ca15.bin":["ES","AF","LY","HN","LB","GF","LV","BV","VC"],"region3-c3cb6fd1fe.bin":["RU","RE","LR","BI","GP","VU","MO","MP"],"region4-76f3c7ae36.bin":["CN","PG","PA","SI","SB","EH","BH","WF"],"region5-b0e1934b08.bin":["BR","AT","ER","HU","NL","SM","NF"],"region6-6da76556f7.bin":["DE","SA","SE","HR","BY","EC","TT","GD","AS"],"region7-20cbb4dc9c.bin":["GL","GA","KR","CG","GY","CU","WS","GM","GG","BQ"],"region8-2abedeb3bf.bin":["AQ","VE","TH","UY","BE","MD","KM","CX","CC","TK"],"region9-4de0e40092.bin":["IR","UG","SY","SR","UZ","MW","JM","GU","JE"]};
 const scope=self.registration.scope;
 const versions=SHELL.slice('my-journey-shell-'.length).split('-');
@@ -51,7 +51,7 @@ async function shellFile(request,path) {
   }
   try {
     const r=await fetch(request);
-    if(r.ok && r.status===200 && r.type==='basic' && !r.redirected && cache) {
+    if(usable(key,r) && cache) {
       if(!await pairedPage(path,r)){
         // Serve a consistent app until the candidate can actually activate.
         const previous=await cached();
@@ -77,6 +77,33 @@ async function shellFile(request,path) {
 const FIXED = /^\/fields-[a-f0-9]{10}\.jpg$|^\/(?:street-(?:worker|main)|tripsync|mini|signs|three|shrine|island|island3d|clouds3d|ocean|cumulus|foliage|vector|vectorworker|navigation|tour|search|map3d|models3d|region[0-9]+|atlas|app|journey|landmark-[a-z]+)-[0-9a-f]{10}\.(?:js|css|bin|webp)$|^\/(?:vendor|app)\/[^/?]+(?:-[0-9a-f]{10}\.[a-z0-9]+|\?v=[0-9a-f]{6,})$/;
 const family = u => new URL(u).pathname.replace(/-[0-9a-f]{10}(\.[a-z0-9]+)$/, '$1');
 const fixed = u => { const x = new URL(u, self.registration.scope); return x.href.startsWith(scope) && x.origin === self.location.origin && FIXED.test('/'+x.href.slice(scope.length)) ? x : null; };
+
+// Some hosts answer a missing asset with their HTML error page and status 200.
+// Reject this on both read and write, including hits from an older worker.
+function usable(url,r){
+  if(!r || r.status!==200 || r.redirected || r.type!=='basic')return false;
+  const mime=r.headers?.get('content-type')?.split(';',1)[0].trim().toLowerCase();
+  if(!mime)return true;
+  const path=new URL(url,scope).pathname;
+  if(path.endsWith('.html'))return mime==='text/html' || mime==='application/xhtml+xml';
+  if(path.endsWith('.js'))return /^(?:application|text)\/(?:x-)?(?:java|ecma)script$/.test(mime);
+  if(path.endsWith('.css'))return mime==='text/css';
+  return mime!=='text/html' && mime!=='application/xhtml+xml';
+}
+// A 200 fallback may also be fresh in the HTTP cache. Bypass it once for
+// a mismatched response, without retrying genuine outages or redirects.
+async function fetchAsset(input,options){
+  const response=await fetch(input,options);
+  const url=input.url || input;
+  if(response.status!==200 || response.redirected || response.type!=='basic' ||
+     usable(url,response) || options?.cache==='reload')return response;
+  response.body?.cancel().catch(()=>{});
+  return fetch(input,{...options,cache:'reload'});
+}
+async function stored(cache,url){
+  const response=await cache.match(url,{ignoreVary:true});
+  return usable(url,response)?response:null;
+}
 
 // Cache names are origin-wide. Serialize the short shell commit and
 // cleanup, never network I/O. With no Web Locks, leave an empty name
@@ -131,11 +158,11 @@ self.addEventListener('install', e => e.waitUntil((async()=>{
   const fetched=await Promise.allSettled(paths.map(async path=>{
     const x=new URL(path,scope), hashed=fixed(x.href);
     if(path!=='street.html' && MAP_ENTRY.includes(path) && !hashed)throw Error('Invalid map module');
-    if(hashed && await files.match(x.href,{ignoreVary:true}))return;
+    if(hashed && await stored(files,x.href))return;
     // Never validate the same immutable module twice when the foreground
     // page just fetched it. HTML still needs the matching revision check.
-    const r=await fetch(x,{cache:hashed?'default':'no-cache',priority:'low'});
-    if(r.status!==200||r.redirected||r.type!=='basic')throw Error(path);
+    const r=await fetchAsset(x,{cache:hashed?'default':'no-cache',priority:'low'});
+    if(!usable(x.href,r))throw Error(path);
     if(!await pairedPage(path,r))throw Error('Stale shell');
     // A 200 HTML fallback or mismatched pack cannot replace a working map.
     if(REGION_CODES[path]){
@@ -144,7 +171,7 @@ self.addEventListener('install', e => e.waitUntil((async()=>{
     }
     if(hashed){
       // A foreground tab may have populated this URL during the fetch.
-      if(await files.match(x.href,{ignoreVary:true}))return;
+      if(await stored(files,x.href))return;
       await files.put(x.href,r);
       if(!initial.has(x.href))added.push(x.href);
     }else return {path,url:x.href,response:r}; // pairedPage has drained the document clone.
@@ -227,9 +254,18 @@ self.addEventListener('fetch', e => {
   const x = fixed(r.url);
   if (!x) return;
   e.respondWith((async () => {
-    try { const hit = await (await caches.open(CACHE)).match(x.href, { ignoreVary: true }); if (hit) return hit; } catch (err) { }
-    const res = await fetch(r);
-    if (res.ok && res.status === 200 && !res.redirected && res.type === 'basic') e.waitUntil(keep(x.href, res.clone()));
+    let repair=false;
+    try {
+      const hit=await (await caches.open(CACHE)).match(x.href,{ignoreVary:true});
+      if(usable(x.href,hit))return hit;
+      repair=!!hit;
+    } catch {}
+    const res=await fetchAsset(r,repair?{cache:'reload'}:undefined);
+    if(usable(x.href,res))e.waitUntil(keep(x.href,res.clone()));
+    else if(res.status===200){
+      res.body?.cancel().catch(()=>{});
+      return new Response('',{status:502,headers:{'Cache-Control':'no-store'}});
+    }
     return res;
   })());
 });
@@ -243,10 +279,10 @@ async function warmJapan(){
   for(const path of MAP_ENTRY){
     const url=new URL(path,scope).href;
     const cache=path==='street.html' ? shell : fixed(url) && files;
-    if(!cache || await cache.match(url,{ignoreVary:true}))continue;
+    if(!cache || await stored(cache,url))continue;
     try {
-      const res=await fetch(url,{priority:'low'});
-      if(res.status===200 && !res.redirected && res.type==='basic' && await pairedPage(path,res))
+      const res=await fetchAsset(url,{priority:'low'});
+      if(usable(url,res) && await pairedPage(path,res))
         await cache.put(url,res);
     } catch {}
   }
@@ -260,10 +296,10 @@ async function warmCover(){
   for(const path of ENTRY){
     if(required.test(path))continue;
     const url=new URL(path,scope);
-    if(!assetPath(url) || await c.match(url.href))continue;
+    if(!assetPath(url) || await stored(c,url.href))continue;
     try {
-      const res=await fetch(url,{priority:'low'});
-      if(res.status===200 && !res.redirected && res.type==='basic')await c.put(url.href,res);
+      const res=await fetchAsset(url,{priority:'low'});
+      if(usable(url.href,res))await c.put(url.href,res);
     } catch {}
   }
 }
@@ -284,9 +320,9 @@ self.addEventListener('message', e => {
   e.waitUntil((async () => {
     for (const u of list.slice(0, 120)) {
       try {
-        const x = fixed(u); if (!x || await (await caches.open(CACHE)).match(x.href)) continue;
-        const res = await fetch(x.href);
-        if (res.ok && res.status === 200 && !res.redirected && res.type==='basic') await keep(x.href,res);
+        const x = fixed(u); if (!x || await stored(await caches.open(CACHE),x.href)) continue;
+        const res = await fetchAsset(x.href);
+        if (usable(x.href,res)) await keep(x.href,res);
       } catch (err) { }
     }
   })());
