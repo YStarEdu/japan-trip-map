@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '452a2b79c5', PAGE = 'map';
+  var BUILD = '0a4451ee41', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -4001,6 +4001,10 @@ function supplement(url,raw,isVenue){
  if(post?.url===url&&(post.p||shareLabels(post.caption).length))return {...post,localOnly:true}
 }
 function postIssue(reason,lang='en',url){
+ if(reason==='guide'){
+  const labels={en:'From our guide · Check the address',zh:'来自旅行指南，请核对地址','zh-Hant':'來自旅行指南，請核對地址',ja:'ガイド掲載の住所をご確認ください',ko:'가이드에 나온 주소를 확인하세요',fr:'Guide · Vérifiez l’adresse',de:'Reiseführer · Adresse prüfen',es:'Guía · Comprueba la dirección',pt:'Guia · Confira o endereço'};
+  return /^zh-(?:Hans|CN)$/i.test(lang)?labels.zh:Object.hasOwn(labels,lang)?labels[lang]:labels.en
+ }
  if(reason==='restricted'&&readPost(url)?.platform){
   const message={en:'Post unavailable. Paste the place name.',zh:'无法读取帖子，请粘贴地名。','zh-Hant':'無法讀取貼文，請貼上地名。',ja:'投稿を開けません。場所の名前を貼り付けてください。',ko:'게시물을 열 수 없습니다. 장소 이름을 붙여넣으세요.',fr:'Publication indisponible. Collez le nom du lieu.',de:'Beitrag nicht verfügbar. Ortsnamen einfügen.',es:'Publicación no disponible. Pega el nombre del lugar.',pt:'Publicação indisponível. Cole o nome do local.'};
   return /^zh-(?:Hans|CN)$/i.test(lang)?message.zh:Object.hasOwn(message,lang)?message[lang]:message.en
@@ -4071,7 +4075,7 @@ async function lookupPost(post,preferred,lang,signal,local){
   if(!hits.some(q=>samePin(p,q)))hits.push(p);
   return true
  };
- const match=async(query,country,explicit=true)=>{
+ const match=async(query,country,explicit=true,address)=>{
   if(!query||signal.aborted)return false;
   let found=false;
   const seen=new Set();
@@ -4084,6 +4088,14 @@ async function lookupPost(post,preferred,lang,signal,local){
     const [left,right]=await Promise.all(bilingual.slice(1).map(q=>local(q.trim())));
     if(left?.length===1&&right?.length===1&&!left[0].partialVenue&&!right[0].partialVenue&&samePin(left[0],right[0]))candidates=left
    }
+  }
+  // An address is evidence for one exact branch only. A country subtitle,
+  // building tenant or same-name branch must stay a manual search.
+  if(address){
+   const [p]=candidates;
+   if(candidates.length!==1||p.partialVenue||p.town||p.notVenue||!cleanPlace(p.detail,158)||
+      !/\p{N}/u.test(address)||key(p.detail)!==key(address))return false;
+   return (!country||p.cc===country)&&add({...p,detail:address,exact:true})
   }
   // A building name inside a shop name is not evidence of the shop's identity.
   if(candidates.length===1&&candidates[0].partialVenue){
@@ -4139,8 +4151,8 @@ async function lookupPost(post,preferred,lang,signal,local){
   const article=await fetchArticle(post.url,signal);
   if(signal.aborted)return none;
   if(!article)return {...none,names,reason:'network'};
-  reason=article.reason;
-  if(article.review===true)complete=false;
+  reason=article.via==='guide'?'guide':article.reason;
+  if(article.review===true||reason==='guide')complete=false;
   // A conflicting location returned by the provider must never erase
   // the branch the traveller explicitly included in the message.
   if(names.length&&article.places.length){
@@ -4149,14 +4161,27 @@ async function lookupPost(post,preferred,lang,signal,local){
    for(let i=names.length-1;i>=0;i--)if(labels.has(key(names[i])))names.splice(i,1)
   }
   for(const p of article.places){
-   if(!cleanPlace(p?.name,88)||p.country!=null&&!/^[A-Z]{2}$/.test(p.country)){complete=false;continue}
+   if(p?.country!=null&&!/^[A-Z]{2}$/.test(p.country)){complete=false;continue}
+   if(p?.address!=null&&p.address!==''&&p.lat==null&&p.lon==null){
+    complete=false;
+    const unsafe=/[@%={}\u200b-\u200f]|https?:|www\.|门禁|密码|电话|微信|(?:\d[. ()-]*){10,}|\b(?:tel|phone|email|password|token|secret)\b/iu;
+    const name=cleanPlace(p.name,88)&&!unsafe.test(key(p.name))?p.name:'';
+    const address=cleanPlace(p.address,158)&&!unsafe.test(key(p.address))?p.address:'';
+    if(name&&address&&await match(name,p.country,true,address))continue;
+    // Keep the full address, including units, within the 160-character search limit.
+    const hint=name&&address&&key(name)!==key(address)?name+', '+address:address||name;
+    const query=hint.length>160?address:hint;
+    if(query&&!names.includes(query))names.push(query);
+    continue
+   }
+   if(!cleanPlace(p?.name,88)){complete=false;continue}
    const coordinate=captionPoint(p.name);
    if(coordinate&&p.lat==null&&p.lon==null){add(coordinate);complete=false}
    else if(p.lat!=null||p.lon!=null){
     if(!add({n:p.name,detail:cleanPlace(p.address,158)?p.address:'',lat:p.lat,lon:p.lon,cc:p.country||'',exact:true}))complete=false;
    }else{
     if(needsReview(p.name))complete=false;
-    if(p.address||!await match(p.name,p.country)){
+    if(!await match(p.name,p.country)){
      complete=false;
      if(!names.includes(p.name))names.push(p.name)
     }
@@ -4177,6 +4202,7 @@ async function lookupPost(post,preferred,lang,signal,local){
  // A mutable slug with no caption or verified preview is not evidence.
  if(post.caption&&!post.p&&needsReview(post.caption))complete=false;
  if(signal.aborted)return none;
+ if(reason==='guide'&&!hits.length)reason=undefined;
  hits.sort((a,b)=>Number(b.cc===preferred)-Number(a.cc===preferred));
  return {hits,automatic:complete&&!names.length&&hits.length===1,names,...(reason?{reason}:{})}
 }
