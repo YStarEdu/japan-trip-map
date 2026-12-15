@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'f5ac98ea2d', PAGE = 'map';
+  var BUILD = 'efe397611d', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3915,6 +3915,18 @@ function pastedMapURL(value){
  return shortMapURL(link)
 }
 
+// Check explicit labels on the device, after a short link has expanded.
+// A caption may require a tap. It must never become a name, pin or request.
+function mapCaptionConflict(text,name){
+ if(!text)return false;
+ const key=s=>String(s||'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+ const lines=text.normalize('NFKC').replace(/https?:\/\/\S+/gi,'\n').split(/[\r\n]+/);
+ return lines.some(line=>{
+  const label=line.trim().match(/^(?:📍\s*|(?:店名|(?:门店|店铺|門店|店鋪)(?:名称|名稱)|地点|地點|地名|場所|店舗名|장소|venue|place|location|name)\s*:\s*)(.+)$/iu);
+  return label&&key(label[1])!==key(name)
+ })
+}
+
 // Call only on an explicit paste. Never send a profile, clipboard context,
 // start point, search term, or tracking parameters to the resolver.
 async function expandMap(short,signal){
@@ -4030,6 +4042,20 @@ function shareLabels(caption){
  return out
 }
 
+// Only a single marked business or a business paired with a numbered
+// address can survive Save for later. Never take text from article HTML.
+function postDraft(post){
+ if(!post?.caption||post.p)return;
+ const subject=postSubject(post.caption);
+ if(subject.review)return;
+ const pair=captionAddress(subject.text);
+ if(pair)return pair;
+ const labels=shareLabels(subject.text);
+ if(labels.length===1&&!shopSuggestions(labels[0]).length&&
+   !/(?:地址|住所|주소|address|adresse|dirección)\s*:/iu.test(subject.text))
+  return {name:labels[0],address:''}
+}
+
 // A second paste after an inaccessible post may be just the copied
 // location field. Keep the earlier source, without repeating the lookup
 // or sending the caption to the address provider.
@@ -4073,6 +4099,9 @@ function postIssue(reason,lang='en',url){
 async function fetchArticle(url,signal){
  const post=readPost(url);
  if(!post||post.url!==url||signal.aborted)return;
+ // Route only canonical public RedNote short links. No account, text,
+ // signature or device position goes to the regional endpoint.
+ const regional=!post.platform&&/^https:\/\/(?:www\.)?xhslink\.com\//.test(url);
  const remote=post.platform?socialEndpoint:noteEndpoint;
  const endpoint=typeof window!=='undefined'&&/^http:\/\/(?:localhost|127\.0\.0\.1):\d+$/.test(window.location?.origin)&&window.document?.querySelector?.('meta[name="mj-local-preview"]')?'/local/'+remote.split('/').pop():remote;
  const task=new AbortController();
@@ -4080,7 +4109,8 @@ async function fetchArticle(url,signal){
  const clock=setTimeout(stop,endpoint==='/local/journey-rednote'?14500:7400);
  signal.addEventListener('abort',stop,{once:true});
  try{
-  const res=await fetch(endpoint,{method:'POST',body:JSON.stringify({url}),
+  const route=regional&&endpoint===noteEndpoint?endpoint+'?forceFunctionRegion=ap-northeast-1':endpoint;
+  const res=await fetch(route,{method:'POST',body:JSON.stringify({url}),
    headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',
    referrerPolicy:'no-referrer',cache:'no-store',signal:task.signal});
   if(task.signal.aborted)return;
@@ -4286,7 +4316,7 @@ function suggestPostNames(input,host,names,hasPins){
  return true
 }
 
-  return {placeDetail,shortMapURL,pastedMapURL,expandMap,postIssue,supplement,resolvePost,suggestPostNames,isLink,readLink,hasSecret,readPost,postMatches,tokyoPlaces,postLabel,postBatch,postChoices,onPostPaste};
+  return {placeDetail,shortMapURL,pastedMapURL,expandMap,mapCaptionConflict,postIssue,supplement,resolvePost,suggestPostNames,isLink,readLink,hasSecret,readPost,postMatches,tokyoPlaces,postLabel,postBatch,postChoices,onPostPaste};
 })();
 // Resolving a link never saves it or opens the external app.
 // The search sheet owns the lookup. Dismissing the keyboard or tapping
@@ -4315,7 +4345,7 @@ function cancelMapLink(){
 }
 // Only the paste handler may start this lookup. Keep both URLs out of the
 // field, trip sources, the app bridge and bookmarks, including on failure.
-async function resolvePastedMap(short){
+async function resolvePastedMap(short,caption){
   endIdentify();sCtl?.abort();sCtl=null;
   ADD_SRC=null;paintCapCtx();
   const input=$('#sq'),owner=cacheOwner();
@@ -4336,7 +4366,7 @@ async function resolvePastedMap(short){
   // A label can suggest a place; a camera centre is only a preview.
   if(!link?.p&&name){input.value=name;suggestPlace({});return}
   const ticket='jp-'+(++identifySequence),p=link?.p;
-  identifying={ticket,raw:'',share:{},automatic:p?.exact===true,expanded:true};
+  identifying={ticket,raw:'',share:{},automatic:p?.exact===true&&!shareParser.mapCaptionConflict(caption,name),expanded:true};
   finishIdentify({ticket,name,lat:p?.lat,lng:p?.lon,exact:p?.exact===true,error:!p});
 }
 function cancelPost(recover=false){
@@ -5022,7 +5052,7 @@ $('#sq').addEventListener('paste',e=>{
   const whole=input.selectionStart===0&&input.selectionEnd===input.value.length;
   const short=whole&&text&&shareParser.pastedMapURL(text);
   if(e.cancelable&&short&&!composingPlace&&!e.isComposing){
-    e.preventDefault();resolvePastedMap(short);return
+    e.preventDefault();resolvePastedMap(short,text);return
   }
   rememberPlacePaste(text,whole);
 });
@@ -5055,7 +5085,7 @@ function suggestPlace(e){
   if (sCtl) { sCtl.abort(); sCtl = null; }
   sres.replaceChildren();
   const short=pasted&&q&&(raw||mark?shareParser.pastedMapURL(raw||value):shareParser.shortMapURL(q));
-  if(short){resolvePastedMap(short);return}
+  if(short){resolvePastedMap(short,raw||value);return}
   if(pasted&&ADD_SRC?.post){
     const extra=shareParser.supplement(ADD_SRC.u,raw||q,window.__tripMap?.knowsVenue);
     if(extra&&showPost('',[],false,extra))return;
