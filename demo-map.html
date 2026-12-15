@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '0a4451ee41', PAGE = 'map';
+  var BUILD = 'c5fef55911', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3982,6 +3982,19 @@ function captionPoint(s){
  const lat=+m[1]*(/s/i.test(m[2])?-1:1),lon=+m[3]*(/w/i.test(m[4])?-1:1);
  if(pinOK({lat,lon}))return {n:lat+', '+lon,lat,lon,cc:'',detail:'',exact:true}
 }
+// RedNote collapses line breaks to spaces, other adapters keep a bar.
+// A single named tenant and its numbered street address form one claim.
+function captionAddress(text){
+ const parts=text.match(/^(.{2,92}?)[\s|,]+(?:地址|住所|주소|address|adresse|dirección)\s*:\s*(.{3,150})$/iu);
+ if(!parts||!/\d/.test(parts[2]))return;
+ const name=parts[1].replace(/^(?:📍\s*|(?:店名|商户|地点|地點|名称|地名|店鋪|店铺|場所|店舗名|장소|name|place|location|venue)\s*:\s*)/iu,'').trim();
+ const address=parts[2].trim();
+ // Never turn surrounding conversation, identifiers or contact details
+ // into the search field. Keep explicit multi-place lists separate.
+ if([name,address].some(s=>!cleanPlace(s,150)||!/\p{L}/u.test(s)||/[#|:;。!?%<>{}@\\=📍\u200b-\u200f]|\.{2,}|(?:\d[. ()-]*){10,}|\b(?:password|token|secret|phone|call|tel|email|meet me|my home)\b|门禁|密码|电话|微信|我家|我住|验证码|朋友说/iu.test(s)))return;
+ if(name.length<2||name.length>84||name.length+address.length>158)return;
+ return {name,address}
+}
 function shareLabels(caption){
  const s=String(caption||'').normalize('NFKC').replace(/📍/gu,' 坐标 ');
  const markers=/(?:坐标|座標|(?:店名|商户|地名|馆名|地点|地點|店鋪|店铺|場所|店舗名|住所|(?:图中|圖中|这家|這家|本)?(?:店铺|店鋪|门店|門店|店)?地址|장소|주소|\b(?:venue|place|location|address|lieu|adresse|dirección|lugar|local|standort))\s*[:：])\s*[:：]?\s*/giu;
@@ -4008,6 +4021,10 @@ function supplement(url,raw,isVenue){
  if(post?.url===url&&(post.p||shareLabels(post.caption).length))return {...post,localOnly:true}
 }
 function postIssue(reason,lang='en',url){
+ if(reason==='unlinked'){
+  const labels={en:'No note at this link. Share again or add a place.',zh:'链接未指向笔记，请重新分享或补充地点。','zh-Hant':'連結未指向筆記，請重新分享或補充地點。',ja:'ノートが見つかりません。再共有するか場所を追加してください。',ko:'노트를 찾을 수 없어요. 다시 공유하거나 장소를 추가하세요.',fr:'Note introuvable. Partagez à nouveau ou ajoutez un lieu.',de:'Kein Beitrag gefunden. Erneut teilen oder Ort hinzufügen.',es:'No se encontró la nota. Vuelve a compartir o añade un lugar.',pt:'Nota não encontrada. Compartilhe de novo ou adicione um lugar.'};
+  return /^zh-(?:Hans|CN)$/i.test(lang)?labels.zh:Object.hasOwn(labels,lang)?labels[lang]:labels.en
+ }
  if(reason==='guide'){
   const labels={en:'From our guide · Check the address',zh:'来自旅行指南，请核对地址','zh-Hant':'來自旅行指南，請核對地址',ja:'ガイド掲載の住所をご確認ください',ko:'가이드에 나온 주소를 확인하세요',fr:'Guide · Vérifiez l’adresse',de:'Reiseführer · Adresse prüfen',es:'Guía · Comprueba la dirección',pt:'Guia · Confira o endereço'};
   return /^zh-(?:Hans|CN)$/i.test(lang)?labels.zh:Object.hasOwn(labels,lang)?labels[lang]:labels.en
@@ -4050,6 +4067,7 @@ async function fetchArticle(url,signal){
    const info=await res.json();
    return {places:[],reason:info?.reason==='restricted'?'restricted':'missing'}
   }
+  if(res.status===404&&!post.platform)return {places:[],reason:'unlinked'};
   if(!res.ok)return {places:[],reason:res.status===404?'missing':'network'};
   const data=await res.json();
   if(!task.signal.aborted&&Array.isArray(data?.places)&&data.places.length<=12)return data;
@@ -4129,8 +4147,12 @@ async function lookupPost(post,preferred,lang,signal,local){
  }
  else if(post.caption){
   const labels=shareLabels(subject.text);
+  const pair=captionAddress(subject.text);
   const shops=shopSuggestions(labels.length===1?labels[0]:subject.text);
-  if(shops.length){names.push(...shops);complete=false}
+  if(pair){
+   complete=false;
+   if(!await match(pair.name,null,true,pair.address))names.push(pair.name+', '+pair.address)
+  }else if(shops.length){names.push(...shops);complete=false}
   else if(labels.length){
    for(const name of labels){
     const coordinate=captionPoint(name);
