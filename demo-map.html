@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'efe397611d', PAGE = 'map';
+  var BUILD = '5cb2a227b7', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -4063,6 +4063,37 @@ function postDraft(post){
   return {name:labels[0],address:''}
 }
 
+// Accept a short list only when each item carries its own unambiguous
+// marker. Never split an address list into unattached streets and names.
+function postDrafts(post){
+ if(!post?.caption||post.p)return [];
+ const subject=postSubject(post.caption);
+ if(subject.review)return [];
+ const rows=subject.text.split(/\s*(?:坐标|座標)\s*/u);
+ if(rows.length<3){
+  const single=postDraft(post);
+  return single?[single]:[]
+ }
+ if(rows.length>5||rows.shift().trim())return [];
+ const hints=[];
+ for(const row of rows){
+  const name=row.replace(/\s*\|\s*$/,'').trim();
+  if(!cleanPlace(name,84)||/[|#:=,]/.test(name)||shopSuggestions(name).length)return [];
+  hints.push({name,address:''})
+ }
+ return hints
+}
+
+// Typed into the dedicated Add location field. Keep arbitrary captions
+// out of persistent storage, even when a lookup has failed.
+function manualHint(url,text){
+ if(!url||readPost(url)?.url!==url||!text||text.length>250)return;
+ const draft=postDraft(supplement(url,text));
+ if(draft)return draft;
+ const name=storefrontTitle(text.normalize('NFKC').trim());
+ if(name)return {name,address:''}
+}
+
 // A second paste after an inaccessible post may be just the copied
 // location field. Keep the earlier source, without repeating the lookup
 // or sending the caption to the address provider.
@@ -4142,6 +4173,16 @@ async function resolvePost(post,preferred,lang,signal,local,saved=[]){
   return {hits:valid,automatic:true};
  const result=await lookupPost(post,preferred,lang,signal,local);
  if(signal.aborted||!valid.length)return result;
+ // A new explicit place outranks earlier choices from the same article.
+ // With just the URL the traveller still gets all saved stops.
+ if(post.p||post.caption){
+  const subject=postSubject(post.caption);
+  if(post.p||subject.review||result.names?.length||shareLabels(subject.text).length||
+     captionAddress(subject.text)||storefrontTitle(subject.text)||shopSuggestions(subject.text).length){
+   if(!result.hits.every(q=>valid.some(p=>samePin(p,q))))result.automatic=false;
+   return result
+  }
+ }
  for(const p of valid){
   if(!result.hits.some(q=>samePin(p,q)))result.hits.push(p)
  }
