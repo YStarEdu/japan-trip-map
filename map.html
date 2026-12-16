@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '9c758a18e9', PAGE = 'map';
+  var BUILD = 'acba9b4ab7', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3591,6 +3591,10 @@ function socialShare(input){
 // Canonicalise field labels before splitting the caption or form. Keep
 // the whole tenant name and do not rewrite any part of a pasted URL.
 function venueFields(text){
+ // A floor can touch the house number or be on a separate share-sheet
+ // line. Only normalize a floor token following a Japanese civic number.
+ if(!text.includes('://')&&/(?:〒|東京都|北海道|大阪府|京都府|\p{Script=Han}{2,3}県)/u.test(text))
+  text=text.replace(/([市区郡町村][\p{L}々ー ]{0,36}\d{1,4}(?:(?:[-−‐‑–]|丁目|番地?)\d{1,4}){0,2}号?)(?: *\|)? *\( *((?:B|地下)?\d{1,3}(?:階|F)) *\)/giu,'$1 $2');
  return text.replace(/(^|[\s|,，])(?:(?:图中|圖中|这家|這家|本)?(?:店铺|店鋪|店舖|门店|門店|店)?地址|(?:店铺|店鋪|店舖|门店|門店|店)(?:名称|名稱))(?=[ \t]*[:：])/gu,
   (tag,space)=>space+(tag.endsWith('地址')?'地址':'店名'))
   .replace(/(\d)[−‐‑–](?=\d)/g,'$1-')
@@ -3613,12 +3617,12 @@ function postalMatch(address,code){
 // App messages may arrive with all line breaks folded into spaces.
 // A post mark is not a street. Require a seven digit postcode, Japanese
 // municipality and house number together, even if a share sheet joined lines.
-const postalStreet=/(?:^|[\s|,])(〒 *\d{3}-?\d{4} *[\p{Script=Han}々ヶケカぁ-んァ-ンー]{1,22}[市区郡町村][\p{Script=Han}々ヶケカぁ-んァ-ンー]{0,30} *\d{1,4}(?:(?:-|丁目|番地?)\d{1,4}){0,2}号?(?: +\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu;
+const postalStreet=/(?:^|[\s|,])(〒 *\d{3}-?\d{4} *[\p{Script=Han}々ヶケカぁ-んァ-ンー]{1,22}[市区郡町村][\p{Script=Han}々ヶケカぁ-んァ-ンー]{0,30} *\d{1,4}(?:(?:-|丁目|番地?)\d{1,4}){0,2}号?(?: +(?:B|地下)?\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu;
 function hasPostalStreet(s){
  return s.startsWith('〒')&&postalStreet.exec(s)?.index===0
 }
 function japaneseStreet(text){
- const m=text.includes('〒')?postalStreet.exec(text):/(?:^|[\s|,])((?:東京都|北海道|京都府|大阪府|\p{Script=Han}{2,3}県)[\p{Script=Han}々ヶケカぁ-んァ-ンー]{2,36}\s*\d{1,4}(?:-|丁目)\d{1,4}(?:-|番(?:地)?)\d{1,4}号?(?:\s*\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu.exec(text);
+ const m=text.includes('〒')?postalStreet.exec(text):/(?:^|[\s|,])((?:東京都|北海道|京都府|大阪府|\p{Script=Han}{2,3}県)[\p{Script=Han}々ヶケカぁ-んァ-ンー]{2,36}\s*\d{1,4}(?:-|丁目)\d{1,4}(?:-|番(?:地)?)\d{1,4}号?(?:\s*(?:B|地下)?\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu.exec(text);
  if(!m)return;
  const left=text.slice(0,m.index).replace(/[\s|,]+$/u,'');
  const right=text.slice(m.index+m[0].length).replace(/^[\s|,]+/u,'');
@@ -4084,8 +4088,11 @@ function captionAddress(text){
  const forward=text.match(/^(.{2,92}?)[\s|,]+(?:地址|住所|주소|address|adresse|dirección)\s*:\s*(.{3,150})$/iu);
  const pair=reverse?{name:reverse[2],address:reverse[1]}:forward?{name:forward[1],address:forward[2]}:japaneseStreet(text);
  if(!pair?.name||!/\d/.test(pair.address))return;
- const name=pair.name.replace(/^(?:📍\s*|(?:坐标|座標)\s*|(?:店名|商户|地点|地點|名称|地名|店鋪|店铺|場所|店舗名|장소|name|place|location|venue)\s*:\s*)/iu,'').trim();
+ let name=pair.name.replace(/^(?:📍\s*|(?:坐标|座標)\s*|(?:店名|商户|地点|地點|名称|地名|店鋪|店铺|場所|店舗名|장소|name|place|location|venue)\s*:\s*)/iu,'').trim();
  const address=pair.address.trim();
+ // Restrict parenthetical directions to a store followed by a postal
+ // street. Never strip (駅前), (駅前店), a tenant suffix, or a floor.
+ if(address.startsWith('〒'))name=name.replace(/(店|\)) *\([\p{Script=Han}ぁ-んァ-ンー]{2,28}(?:門前|の向かい|の近く|の隣)\)$/u,'$1');
  // Never turn surrounding conversation, identifiers or contact details
  // into the search field. Keep explicit multi-place lists separate.
  if([name,address].some(s=>!cleanPlace(s,150)||!/\p{L}/u.test(s)||/[#|:;。!?%<>{}@\\=📍\u200b-\u200f]|\.{2,}|(?:\d[. ()-]*){10,}|\b(?:password|token|secret|phone|call|tel|email|meet me|my home)\b|门禁|密码|电话|微信|我家|我住|验证码|朋友说/iu.test(s)))return;
