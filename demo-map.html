@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'faca5d6fde', PAGE = 'map';
+  var BUILD = '36fabd8b83', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3636,6 +3636,26 @@ function japaneseStreet(text){
  if(left&&right||/^(?:\d|B\d|\S{0,4}階)/iu.test(right))return;
  return {address:m[1],name:left||right}
 }
+// Japanese business footers often omit the prefecture and postcode.
+// Require both a municipality and a neighbourhood ending in 町 or 村,
+// a civic number, and a separate storefront. Never infer coordinates.
+const privateNote=s=>/(?:暗証(?:番号|コード)?|暗證番號|パスワード|パスコード|部屋番号|合鍵|自宅|携帯番号|電話番号|連絡先|門禁|门禁|我家|验证码|驗證碼|密码|密碼|\b(?:passcode|doorcode|otp|password)\b)/iu.test(s);
+const municipal=/^(?:[\p{Script=Han}々ヶぁ-んァ-ンー]{2,18}[市区郡][\p{Script=Han}々ヶぁ-んァ-ンー]{1,20}[町村]) *\d{1,4}(?:(?:-|丁目|番地?)\d{1,4}){0,2}号?(?: +(?:B|地下)?\d{1,3}(?:F|階))?$/iu;
+function municipalShop(value){
+ if(value.length>240||value.includes('〒')||!/[町村] *\d/u.test(value)||privateNote(value))return;
+ const text=value
+  .replace(/(\d(?:号|階|F)?|店|\))[ |]*\([\p{Script=Han}ぁ-んァ-ンー]{2,28}(?:門前|の向かい|の近く|の隣)\)(?=$|[\s|,])/gu,'$1')
+  .replace(/(\d(?:号|階|F)?)[ |]+[\p{Script=Han}ぁ-んァ-ンー]{2,28}門前$/u,'$1')
+  .replace(/(\d号?) *\(((?:B|地下)?\d{1,3}(?:階|F))\)(?=$|[\s|,])/iu,'$1 $2');
+ const parts=text.split(/[\s|,]+/u);
+ if(parts.length<2||parts.length>10)return;
+ const clean=s=>s.replace(/^(?:店名|店舗名|名称|地址|住所|place|address|venue|name) *: */iu,'');
+ for(let i=1;i<parts.length;i++){
+  const left=clean(parts.slice(0,i).join(' ')),right=clean(parts.slice(i).join(' '));
+  const [name,address]=municipal.test(right)?[left,right]:[right,left];
+  if(municipal.test(address)&&/^[\p{L}々ー・'’& -]{1,48}(?:店|館|ホテル|カフェ|レストラン|茶屋|食堂)(?:\([^()]{1,16}\))?$/u.test(name))return {name,address}
+ }
+}
 // Use the displayed address only. Never keep a post, coordinates, markup,
 // a directional override or an invitation token in a day or a receipt.
 function placeDetail(p){
@@ -4046,6 +4066,7 @@ const samePin=(p,q)=>p.cc===q.cc&&key(p.n)===key(q.n)&&Math.hypot(p.lat-q.lat,(p
 // actually visited. Never silently pin the rejected part or send this text.
 function postSubject(raw){
  const s=venueFields(String(raw||'').normalize('NFKC').trim());
+ if(privateNote(s))return {text:"",review:true};
  const negative=/(?:没(?:有)?去|沒(?:有)?去|别去|別去|并非|不是去|避开|不去|行かず|行かなかった|(?:\b(?:skip(?:ped|ping)?|avoid(?:ed|ing)?|instead of|didn['’]t (?:visit|go)|not visiting|never went)\b))/iu;
  if(!negative.test(s))return {text:s,review:false};
  const target=s.match(/(?:实际(?:上)?(?:去|探店)(?:了|的是|的是去)?|實際去的?是|改去|最后去了|改成|而是|行かず[、, ]+|行かなかった[。、, ]+|\b(?:went to|visited|ended up at|chose)\s+)(.{2,100})/iu)?.[1];
@@ -4094,7 +4115,7 @@ function captionAddress(text){
  // Some mobile share sheets omit both labels. Require an unmistakable
  // numbered Japanese civic address; do not split a name on digits alone.
  const forward=text.match(/^(.{2,92}?)[\s|,]+(?:地址|住所|주소|address|adresse|dirección)\s*:\s*(.{3,150})$/iu);
- const pair=reverse?{name:reverse[2],address:reverse[1]}:forward?{name:forward[1],address:forward[2]}:japaneseStreet(text);
+ const pair=municipalShop(text)||(reverse?{name:reverse[2],address:reverse[1]}:forward?{name:forward[1],address:forward[2]}:japaneseStreet(text));
  if(!pair?.name||!/\d/.test(pair.address))return;
  let name=pair.name.replace(/^(?:📍\s*|(?:坐标|座標)\s*|(?:店名|商户|地点|地點|名称|地名|店鋪|店铺|場所|店舗名|장소|name|place|location|venue)\s*:\s*)/iu,'').trim();
  const address=pair.address.trim();
@@ -4328,7 +4349,7 @@ async function lookupPost(post,preferred,lang,signal,local){
   if(pair){
    complete=false;
    if(!await match(pair.name,null,true,pair.address))names.push(pair.name+', '+pair.address)
-  }else if(subject.text.includes('〒')){
+  }else if(subject.text.includes('〒')||/[市区郡][\p{Script=Han}々ヶぁ-んァ-ンー]{1,20}[町村] *\d/u.test(subject.text)){
    // Incomplete or mixed fields provide no evidence for a fallback pin.
    complete=false
   }else if(shops.length){names.push(...shops);complete=false}
@@ -4406,7 +4427,7 @@ async function lookupPost(post,preferred,lang,signal,local){
    if(pair){
     complete=false;
     if(!await match(pair.name,null,true,pair.address))names.push(pair.name+', '+pair.address)
-   }else if(subject.text.includes('〒')){
+   }else if(subject.text.includes('〒')||/[市区郡][\p{Script=Han}々ヶぁ-んァ-ンー]{1,20}[町村] *\d/u.test(subject.text)){
    // Incomplete or mixed fields provide no evidence for a fallback pin.
    complete=false
   }else if(shops.length){names.push(...shops);complete=false}
