@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '36fabd8b83', PAGE = 'map';
+  var BUILD = 'd322f270c5', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -4135,6 +4135,26 @@ function shareLabels(caption){
  return out
 }
 
+// Some adapters flatten newlines. Pair consecutive named fields only,
+// never zip lists of shops and streets or salvage a truncated first stop.
+// undefined means the existing single-place and marker flows still apply.
+function storeList(text){
+ const tags=[...text.matchAll(/(?:^|[\s|]+)(?:(店名|店舗名|장소|name|venue|place|location)|地址|住所|주소|address|adresse|dirección)\s*:\s*/giu)];
+ if(tags.length<3||tags.every(t=>t[1]))return;
+ if(tags.length%2||tags.length>8||tags[0].index||text.length>=640)return [];
+ const rows=[];
+ for(let i=0;i<tags.length;i+=2){
+  if(!tags[i][1]||tags[i+1][1])return [];
+  const name=text.slice(tags[i].index+tags[i][0].length,tags[i+1].index);
+  const address=text.slice(tags[i+1].index+tags[i+1][0].length,tags[i+2]?.index);
+  if(!name||!address||!/\d(?:号|階|F)?$/iu.test(address))return [];
+  const d=captionAddress(name+' | Address: '+address);
+  if(!d||d.name!==name||d.address!==address)return [];
+  if(!rows.some(r=>key(r.name)===key(name)&&r.address.toLowerCase()===address.toLowerCase()))rows.push(d)
+ }
+ return rows
+}
+
 // Only a single marked business or a business paired with a numbered
 // address can survive Save for later. Never take text from article HTML.
 function postDraft(post){
@@ -4155,6 +4175,8 @@ function postDrafts(post){
  if(!post?.caption||post.p)return [];
  const subject=postSubject(post.caption);
  if(subject.review)return [];
+ const stores=storeList(subject.text);
+ if(stores)return stores;
  const rows=subject.text.split(/\s*(?:坐标|座標)\s*/u);
  if(rows.length<3){
   const single=postDraft(post);
@@ -4328,6 +4350,8 @@ async function lookupPost(post,preferred,lang,signal,local){
  // Explicit user pins and named catalogue venues work even offline.
  const subject=postSubject(post.caption);
  if(subject.review)complete=false;
+ // Never guess which of several labelled businesses a public link names.
+ if(!post.p&&!subject.review&&storeList(subject.text))return none;
  if(!subject.review&&post.p?.exact&&pinOK(post.p)){
   // Several explicit coordinate fields do not authorize a first-pin jump.
   const pins=String(post.caption||'').matchAll(/(?:坐标|座標|coordinates?)\s*[:：]?\s*([+-]?\d{1,2}\.\d{3,9})\s*,\s*([+-]?\d{1,3}\.\d{3,9})(?!\d)/gi);
