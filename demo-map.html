@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '6f466bcb45', PAGE = 'map';
+  var BUILD = '9c758a18e9', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3606,6 +3606,17 @@ function venueFields(text){
 function blockNumbers(s){
  return s.replace(/(\d+)(?:丁目|番地?|号)(?=\d)/g,'$1-').replace(/(\d)(?:番地?|号)$/,'$1')
 }
+// Exact civic addresses only. Verified against the venues' access pages.
+// A postal code by itself never identifies a venue or a tenant.
+const postalVenues=[
+ ['The Tokyo Station Hotel','東京都千代田区丸の内1-9-1','1000005'], // tokyostationhotel.jp/access/
+ ['Tokyo Skytree','東京都墨田区押上1-1-2','1310045'], // tokyo-skytree.jp/access/
+ ['Sensō-ji','東京都台東区浅草2-3-1','1110032'] // senso-ji.jp
+];
+function postalMatch(address,code){
+ const known=postalVenues.find(row=>row[1]===address);
+ return known&&known[2]===code.replace('-','')
+}
 // App messages may arrive with all line breaks folded into spaces.
 // A post mark is not a street. Require a seven digit postcode, Japanese
 // municipality and house number together, even if a share sheet joined lines.
@@ -4065,6 +4076,12 @@ function captionPoint(s){
 // RedNote collapses line breaks to spaces, other adapters keep a bar.
 // A single named tenant and its numbered street address form one claim.
 function captionAddress(text){
+ // A direction after a numbered postal street ("opposite the temple")
+ // must not turn that landmark into the destination. Keep units intact.
+ if(text.includes('〒')){
+  text=text.replace(/(〒 *\d{3}-?\d{4}) *\| *(?=\p{Script=Han})/gu,'$1 ')
+   .replace(/(\d(?:号|階|F)?)(?:[ |]*\([\p{Script=Han}ぁ-んァ-ンー]{2,28}(?:前|向かい|近く|隣|付近)\)|[ |]+[\p{Script=Han}ぁ-んァ-ンー]{2,28}(?:門前|の向かい|の近く|の隣))$/u,'$1')
+ }
  // A trailing hours field is not part of the civic number. Never
  // split on arbitrary commentary, a second address or a unit number.
  text=text.replace(/[\s|]+(?:营业时间|營業時間|営業時間|hours)\s*:\s*\d{1,2}:\d\d\s*[-–~〜]\s*\d{1,2}:\d\d$/iu,'');
@@ -4265,7 +4282,12 @@ async function lookupPost(post,preferred,lang,signal,local){
   if(address){
    const [p]=candidates;
    if(candidates.length!==1||p.partialVenue||p.town||p.notVenue||!cleanPlace(p.detail,158)||
-      !/\p{N}/u.test(address)||blockNumbers(key(p.detail))!==blockNumbers(key(address)))return false;
+      !/\p{N}/u.test(address))return false;
+   const expected=blockNumbers(key(p.detail)),actual=blockNumbers(key(address));
+   if(expected!==actual){
+    const match=/^〒 *(\d{3}-?\d{4}) *(.+)$/u.exec(actual);
+    if(p.cc!=='JP'||!match||match[2]!==expected||!postalMatch(expected,match[1]))return false
+   }
    return (!country||p.cc===country)&&add({...p,detail:address,exact:true})
   }
   // A building name inside a shop name is not evidence of the shop's identity.
@@ -4298,6 +4320,9 @@ async function lookupPost(post,preferred,lang,signal,local){
   if(pair){
    complete=false;
    if(!await match(pair.name,null,true,pair.address))names.push(pair.name+', '+pair.address)
+  }else if(subject.text.includes('〒')){
+   // Incomplete or mixed fields provide no evidence for a fallback pin.
+   complete=false
   }else if(shops.length){names.push(...shops);complete=false}
   else if(labels.length){
    for(const name of labels){
@@ -4373,7 +4398,10 @@ async function lookupPost(post,preferred,lang,signal,local){
    if(pair){
     complete=false;
     if(!await match(pair.name,null,true,pair.address))names.push(pair.name+', '+pair.address)
-   }else if(shops.length){names.push(...shops);complete=false}
+   }else if(subject.text.includes('〒')){
+   // Incomplete or mixed fields provide no evidence for a fallback pin.
+   complete=false
+  }else if(shops.length){names.push(...shops);complete=false}
    else if(!labels.length)await match(subject.text,null,'title');
    else for(const name of labels)if(!await match(name))names.push(name)
   }
