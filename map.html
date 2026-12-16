@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '71b5b87e20', PAGE = 'map';
+  var BUILD = '55dd1ffa10', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3916,9 +3916,9 @@ function postChoices(list,lang,choose){
 
   const GOOGLE='google',APPLE='apple';
 const shortGoogle=/^https:\/\/(?:maps\.app\.goo\.gl\/|goo\.gl\/maps\/)[a-zA-Z0-9_-]{6,64}$/;
-const shortApple=/^https:\/\/maps\.apple(?:\.com)?\/p\/(?!.*\.\.)[a-zA-Z0-9_-][a-zA-Z0-9_.-]{4,62}[a-zA-Z0-9_-]$/;
+const shortApple=/^https:\/\/maps\.apple(?:\.com)?\/p\/(?!.*\.\.)[a-zA-Z0-9_-][a-zA-Z0-9_.~-]{4,62}[a-zA-Z0-9_-]$/;
 function provider(url){
- if(typeof url!=='string'||url.length>100||/[^a-zA-Z0-9_:./-]/.test(url))return;
+ if(typeof url!=='string'||url.length>100||/[^a-zA-Z0-9_:./~-]/.test(url))return;
  if(shortGoogle.test(url))return GOOGLE;
  if(shortApple.test(url))return APPLE;
 }
