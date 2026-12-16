@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '55dd1ffa10', PAGE = 'map';
+  var BUILD = '6f466bcb45', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3600,8 +3600,14 @@ function blockNumbers(s){
  return s.replace(/(\d+)(?:丁目|番地?|号)(?=\d)/g,'$1-').replace(/(\d)(?:番地?|号)$/,'$1')
 }
 // App messages may arrive with all line breaks folded into spaces.
+// A post mark is not a street. Require a seven digit postcode, Japanese
+// municipality and house number together, even if a share sheet joined lines.
+const postalStreet=/(?:^|[\s|,])(〒 *\d{3}-?\d{4} *[\p{Script=Han}々ヶケカぁ-んァ-ンー]{1,22}[市区郡町村][\p{Script=Han}々ヶケカぁ-んァ-ンー]{0,30} *\d{1,4}(?:(?:-|丁目|番地?)\d{1,4}){0,2}号?(?: +\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu;
+function hasPostalStreet(s){
+ return s.startsWith('〒')&&postalStreet.exec(s)?.index===0
+}
 function japaneseStreet(text){
- const m=/(?:^|[\s|,])((?:東京都|北海道|京都府|大阪府|\p{Script=Han}{2,3}県)[\p{Script=Han}々ヶケカぁ-んァ-ンー]{2,36}\s*\d{1,4}(?:-|丁目)\d{1,4}(?:-|番(?:地)?)\d{1,4}号?(?:\s*\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu.exec(text);
+ const m=text.includes('〒')?postalStreet.exec(text):/(?:^|[\s|,])((?:東京都|北海道|京都府|大阪府|\p{Script=Han}{2,3}県)[\p{Script=Han}々ヶケカぁ-んァ-ンー]{2,36}\s*\d{1,4}(?:-|丁目)\d{1,4}(?:-|番(?:地)?)\d{1,4}号?(?:\s*\d{1,3}(?:F|階))?)(?=$|[\s|,])/iu.exec(text);
  if(!m)return;
  const left=text.slice(0,m.index).replace(/[\s|,]+$/u,'');
  const right=text.slice(m.index+m[0].length).replace(/^[\s|,]+/u,'');
