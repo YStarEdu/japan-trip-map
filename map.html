@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '3d1a6d6038', PAGE = 'map';
+  var BUILD = '1cfd57c226', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -4374,7 +4374,7 @@ async function lookupPost(post,preferred,lang,signal,local){
  const none={hits:[],automatic:false};
  if(signal.aborted||!post?.url||readPost(post.url)?.url!==post.url)return none;
  const hits=[],names=[];
- let complete=true,reason;
+ let complete=true,reason,closed;
  const add=p=>{
   if(!p||!pinOK(p)||!cleanPlace(p.n,150)||(p.cc&&!/^[A-Z]{2}$/.test(p.cc)))return false;
   if(!hits.some(q=>samePin(p,q)))hits.push(p);
@@ -4471,6 +4471,7 @@ async function lookupPost(post,preferred,lang,signal,local){
   if(signal.aborted)return none;
   if(!article)return {...none,names,reason:'network'};
   reason=article.via==='guide'?'guide':article.reason;
+  if(reason==='guide'&&cleanPlace(article.closed,88))closed=article.closed;
   if(article.review===true||reason==='guide')complete=false;
   // A conflicting location returned by the provider must never erase
   // the branch the traveller explicitly included in the message.
@@ -4530,7 +4531,7 @@ async function lookupPost(post,preferred,lang,signal,local){
  if(signal.aborted)return none;
  if(reason==='guide'&&!hits.length)reason=undefined;
  hits.sort((a,b)=>Number(b.cc===preferred)-Number(a.cc===preferred));
- return {hits,automatic:complete&&!names.length&&hits.length===1,names,...(reason?{reason}:{})}
+ return {hits,automatic:complete&&!names.length&&hits.length===1,names,...(reason?{reason}:{}),...(closed?{closed}:{})}
 }
 
 function needsReview(text){
