@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'd322f270c5', PAGE = 'map';
+  var BUILD = '6aaf02e898', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3769,6 +3769,31 @@ function basicLink(input,parse=readNote,strict=false,conflicts){
   return {n,p:{n:n||lat+', '+lon,lat,lon,cc:'',exact:!!raw}}
  }catch{return {}}
 }
+// A numbered North American street and locality are evidence for a
+// reviewable address. Do not treat an arbitrary line after it as a unit.
+// Remove a unit only from the validation copy. It stays in identity,
+// display, and storage. A street with two conflicting units is ambiguous.
+const floorTag=s=>/^(?:(?:B?\d{1,3}F|\d{1,3}(?:st|nd|rd|th) Floor)|(?:Suite|Unit|Level|Floor) [A-Z]?\d{1,4}[A-Z]?)$/i.test(s);
+function namedStreet(text){
+ if(!text||text.length>150)return false;
+ const fields=text.split(/, */);
+ let units=0;
+ const parts=[];
+ for(const field of fields){
+  if(floorTag(field)){units++;continue}
+  const words=field.split(' ');
+  const count=[1,2].find(n=>words.length>n&&floorTag(words.slice(-n).join(' ').replace(/^\((.+)\)$/,'$1')));
+  if(count)units++;
+  parts.push(count?words.slice(0,-count).join(' ').replace(/ ·$/,''):field)
+ }
+ if(units>1)return false;
+ if(parts.length<2||parts.length>4)return false;
+ const [street,city,region,country]=parts;
+ if(!/^\d{1,6}[A-Z]? (?:[\p{L}\d.'’\-]{1,24} ){1,7}(?:st(?:reet)?|ave(?:nue)?|rd|road|dr(?:ive)?|way|lane|ln|pl(?:ace)?|blvd|boulevard|hwy|highway|cres(?:cent)?|ct|court|pkwy|parkway|terrace)\.?(?: [NSEW]{1,2}| (?:North|South|East|West))?$/iu.test(street))return false;
+ if(!/^[\p{Lu}][\p{L}.'’\-]{1,26}(?: (?:[dD]e |[lL]a )?[\p{Lu}][\p{L}.'’\-]{0,26}){0,4}$/u.test(city))return false;
+ if(region!==undefined&&!/^(?:[A-Z]{2}(?: (?:[A-Z]\d[A-Z] ?\d[A-Z]\d|\d{5}))?|Canada|USA|United States)$/.test(region))return false;
+ return country===undefined||/^(?:Canada|USA|United States)$/.test(country)
+}
 // Only recognise public post paths. A short code contains no location.
 // Strip tracking and signature fields before proceeding to the public lookup.
 function readNote(input) {
@@ -3856,7 +3881,16 @@ function copiedShare(input){
  return socialShare(input)
 }
 function singlePost(input){
- if(/(?:xhslink|xiaohongshu|rednote)\.com\//i.test(input.normalize('NFKC')))return readNote(input);
+ if(/(?:xhslink|xiaohongshu|rednote)\.com\//i.test(input.normalize('NFKC'))){
+  const post=readNote(input);
+  // Keep line boundaries for a list of stops only. Validate the complete
+  // original share first and never allow edits to change its source.
+  if(!post||post.p||(input.match(/^[ \t]*(?:📍|[1-9](?:\uFE0F?\u20e3|[.)、] ))/gmu)||[]).length<2)return post;
+  const rows=input.replace(/(?:复制|複製|打开|打開|copy (?:and|this)|open (?:rednote|xiaohongshu))[^\r\n]*/ig,' ')
+   .replace(/[\r\n]+/g,' | ');
+  const list=readNote(rows);
+  return list?.url===post.url&&!list.p?list:post
+ }
  const post=copiedShare(input);
  return post?{...post,p:labelledPin(post.caption)}:null
 }
@@ -4142,10 +4176,49 @@ function shareLabels(caption){
  return out
 }
 
+// The heading and reviews may contain place names of their own. Read
+// only a marked name and its immediately adjacent street. If any row is
+// ambiguous, don't silently save a partial itinerary or look up reviews.
+function markedStops(text){
+ const lines=text.split('|').map(s=>s.trim());
+ const markers=[];
+ for(const [i,line] of lines.entries()){
+  if(floorTag(line.replace(/^(?:坐标|座標) */u,"")))continue;
+  const m=line.match(/^(?:坐标|座標|([1-9])(?:[\ufe0f ]*\u20e3|[.)、]))\s*(.+)$/u);
+  if(m)markers.push({i,number:+m[1]||0,name:m[2]})
+ }
+ if(markers.length<2)return;
+ const address=s=>s?.replace(/^(?:地址|住所|address)\s*:\s*/i,'');
+ const civic=s=>namedStreet(s)||/^(?:〒\s*\d{3}-?\d{4} *)?[\p{Script=Han}ヶ々ぁ-んァ-ンー]{1,15}[市区郡][\p{Script=Han}ヶ々ぁ-んァ-ンー]{1,32} *\d{1,4}(?:(?:-|丁目|番地?)\d{1,4}){0,2}号?(?: +(?:B|地下)?\d{1,3}(?:F|階))?$/u.test(s);
+ const isAddress=s=>civic(address(s));
+ if(!lines.some(isAddress))return;
+ if(text.length>=640||markers.length>4||lines.filter(isAddress).length!==markers.length)return [];
+ const out=[];
+ for(const [j,{i,name,number}] of markers.entries()){
+  const unit=s=>s?.replace(/^(?:坐标|座標) */u,'');
+  const lead=floorTag(unit(lines[i+1]));
+  const index=i+(lead?2:1);
+  if(number!==(markers[0].number?j+1:0)||!isAddress(lines[index]))return [];
+  let street=address(lines[index]).replace(/, *(?=\p{L})/gu,', ');
+  const next=unit(lines[index+1]);
+  if(lead||floorTag(next)){
+   if(lead&&floorTag(next)||floorTag(unit(lines[index+2])))return [];
+   street+=', '+(lead?unit(lines[i+1]):next);
+   if(!namedStreet(street))return []
+  }
+  const d=captionAddress(name+' | Address: '+street);
+  if(!d||name!==d.name||street!==d.address)return [];
+  if(!out.some(row=>key(row.name)===key(name)&&key(row.address)===key(street)))out.push(d)
+ }
+ return out
+}
+
 // Some adapters flatten newlines. Pair consecutive named fields only,
 // never zip lists of shops and streets or salvage a truncated first stop.
 // undefined means the existing single-place and marker flows still apply.
 function storeList(text){
+ const marked=markedStops(text);
+ if(marked)return marked;
  const tags=[...text.matchAll(/(?:^|[\s|]+)(?:(店名|店舗名|장소|name|venue|place|location)|地址|住所|주소|address|adresse|dirección)\s*:\s*/giu)];
  if(tags.length<3||tags.every(t=>t[1]))return;
  if(tags.length%2||tags.length>8||tags[0].index||text.length>=640)return [];
@@ -4154,7 +4227,7 @@ function storeList(text){
   if(!tags[i][1]||tags[i+1][1])return [];
   const name=text.slice(tags[i].index+tags[i][0].length,tags[i+1].index);
   const address=text.slice(tags[i+1].index+tags[i+1][0].length,tags[i+2]?.index);
-  if(!name||!address||!/\d(?:号|階|F)?$/iu.test(address))return [];
+  if(!name||!address||(!namedStreet(address)&&!/\d(?:号|階|F)?$/iu.test(address)))return [];
   const d=captionAddress(name+' | Address: '+address);
   if(!d||d.name!==name||d.address!==address)return [];
   if(!rows.some(r=>key(r.name)===key(name)&&r.address.toLowerCase()===address.toLowerCase()))rows.push(d)
@@ -4292,7 +4365,7 @@ async function resolvePost(post,preferred,lang,signal,local,saved=[]){
  // With just the URL the traveller still gets all saved stops.
  if(post.p||post.caption){
   const subject=postSubject(post.caption);
-  if(post.p||subject.review||result.names?.length||shareLabels(subject.text).length||
+  if(post.p||subject.review||storeList(subject.text)||result.names?.length||shareLabels(subject.text).length||
      captionAddress(subject.text)||storefrontTitle(subject.text)||shopSuggestions(subject.text).length){
    if(!result.hits.every(q=>valid.some(p=>samePin(p,q))))result.automatic=false;
    return result
