@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Save a place · My Journey</title>
+</head>
+<body>
+  <a href="../index.html#/capture">Open My Journey</a>
+  <script>
+    // Some shared links have a second slash before capture/.
+    const target = new URL('../index.html#/capture', location.href);
+    target.pathname = target.pathname.replace(/\/{2,}/g, '/');
+    location.replace(target.href);
+  </script>
+</body>
+</html>
