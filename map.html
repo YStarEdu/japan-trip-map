@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'acba9b4ab7', PAGE = 'map';
+  var BUILD = 'faca5d6fde', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -3686,7 +3686,7 @@ function mapURL(input,strict=false){
     (strict||rest||!(u.pathname==='/'&&pair.test(u.searchParams.get('q')||'')||/^#map=/.test(u.hash))))return null;
  return u
 }
-function basicLink(input,parse=readNote,strict=false){
+function basicLink(input,parse=readNote,strict=false,conflicts){
  if(typeof input!=='string'||input.length>=4096)return {};
  const str=input.normalize('NFKC').trim().replace(/−/g,'-');
  const post=parse(input);
@@ -3698,7 +3698,7 @@ function basicLink(input,parse=readNote,strict=false){
   const decode=s=>(/%[0-9a-f]{2}/i.test(s)?decodeURIComponent(s):s).normalize('NFKC').replace(/−/g,'-');
   const get=k=>{
    const values=u.searchParams.getAll(k);
-   if(values.length>1)throw Error('Ambiguous map field');
+   if(values.length>1)throw Error('Duplicate key');
    return decode((values[0]||'').trim())
   };
   const path=decode(decode(u.pathname.replace(/\+/g,' ')));
@@ -3719,6 +3719,7 @@ function basicLink(input,parse=readNote,strict=false){
   // Search metadata may describe the camera or an unrelated result.
   const pins=googleMap.test(u.hostname)&&/^\/(?:maps\/)?place\//i.test(path)
     ?Array.from(data.matchAll(/!3d(-?[\d.]+)!4d(-?[\d.]+)(?=!|\/|\s|$)/g)):[];
+  if(conflicts&&conflicts(u,destination,pins,get,pair))return {mapIssue:true};
   if(pins.length>1&&!destination)return {};
   const geo=u.protocol==='geo:'&&pair.exec(path.split(';')[0]);
   const points=destination?[pair.exec(destination)]:[pins[0],
