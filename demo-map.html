@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '1cfd57c226', PAGE = 'map';
+  var BUILD = 'dfa20017dd', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -569,6 +569,15 @@ body.ro #okc{pointer-events:none;opacity:.5}
 #map3d{position:absolute;inset:0;z-index:2;background:#023c64 linear-gradient(180deg,#023c64 0%,#02607e 46%,#047a8c 100%)}
 #stage.boot,#stage.boot #map{background:#023c64 linear-gradient(180deg,#023c64 0%,#02607e 46%,#047a8c 100%)}   /* (until a view is chosen: the sea, the colour the map opens on) */
 #map3d canvas{display:block;touch-action:none}
+/* In the app a picture of the island stands behind this page until the map has drawn it (src/app/japan-door.js): so long the
+   page lets it through and shows only its keys and markers (veil: nothing of its own before the picture; veiled: the map
+   itself not yet seen). The map comes up over the picture first, then the page closes behind it. */
+html.inapp #map3d canvas{transition:opacity .24s ease}
+html.veil,html.veil body,html.veil #stage,html.veil #map3d{background:transparent}
+html.veil #map{visibility:hidden}
+html.veiled #map3d canvas{opacity:0}
+html.soon #map{visibility:hidden}      /* (the island is on its way: the flat map is not shown for a moment before it) */
+@media (prefers-reduced-motion:reduce){html.inapp #map3d canvas{transition:none}}
 #map3d[hidden]{display:none}
 .rgns{position:absolute;inset:0;z-index:6;pointer-events:none;overflow:hidden}
 .rgns[hidden]{display:none}
@@ -1748,10 +1757,10 @@ dialog.venue-lightbox::backdrop{background:#081715a8;backdrop-filter:blur(9px);-
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=d842a3fd34"></script>
+<script src="vendor/map3d.js?v=f82dea23ca"></script>
 <script src="vendor/clouds3d.js?v=6032522678"></script>
 <script src="vendor/models3d.js?v=f561f7223c"></script>
-<script src="vendor/island3d.js?v=9655ed4518"></script>
+<script src="vendor/island3d.js?v=d1bf52169c"></script>
 <script>
 // An account route must not fall through to this phone's guest notebook
 // when its synchronisation bundle is unavailable or the link is malformed.
@@ -1959,8 +1968,11 @@ const EMBED = !INCLAUDE;
 // 加载速度，从开始到使用都要快"). The app tells it the screen's safe edges and whether it is on screen; it tells the app when
 // to go back (see the end of this script).
 const INAPP = (() => { try { return window.parent !== window && /[?&]embed=1(?:&|$)/.test(location.search) && parent.location.origin === location.origin; } catch (e) { return false; } })();
-const APP = { shown: !INAPP, up(m) { if (INAPP) try { parent.postMessage(Object.assign({ jtm: 1 }, m), location.origin); } catch (e) { } } };
+const APP = { shown: !INAPP, drawn: false, up(m) { if (INAPP) try { parent.postMessage(Object.assign({ jtm: 1 }, m), location.origin); } catch (e) { } } };
 if (INAPP) document.documentElement.classList.add('inapp');
+// (in the app the island's grids are unpacked by the browser itself while this script reads on; the map is made as soon as they are, open3D below)
+const UNPACKED = INAPP && window.ISLAND3D && window.Map3D && Map3D.unpackIsland ? Map3D.unpackIsland(window.ISLAND3D, window.FUJI3D).catch(() => {}) : null;
+if (UNPACKED) document.documentElement.classList.add('soon');
 let m3 = null, view = '2d';   // 3D view handle and the current view
 const toastEl = $('#toast'); let toastT = 0;
 const toast = msg => { toastEl.textContent = msg; toastEl.classList.remove('act'); toastEl.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('show'), 3200); };
@@ -4051,9 +4063,12 @@ function mapCaptionConflict(text,name){
  })
 }
 
+// Why a link was not read, as far as this side can tell. It never says anything about the post or the place itself.
+const linkFailure=(status,late)=>typeof navigator!=='undefined'&&navigator.onLine===false?'offline':late||status===408||status===504?'timeout':status===429?'busy':status?'service':'network';
 // Call only on an explicit paste. Never send a profile, clipboard context,
 // start point, search term, or tracking parameters to the resolver.
-async function expandMap(short,signal){
+// why: takes the reason when nothing comes back.
+async function expandMap(short,signal,why={}){
  if(!short||shortMapURL(short)!==short||signal?.aborted)return '';
  const task=new AbortController(),stop=()=>task.abort(),timeout=setTimeout(stop,4700);
  signal?.addEventListener('abort',stop,{once:true});
@@ -4063,7 +4078,12 @@ async function expandMap(short,signal){
    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:short}),
    credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal:task.signal
   });
-  if(!res.ok||task.signal.aborted)return '';
+  if(task.signal.aborted)return '';
+  if(!res.ok){
+   // (our own function's answer carries `url`: it could not follow this link. Anything else is the way there)
+   const info=await res.json().catch(()=>null);
+   why.reason=res.status===422&&info&&'url' in info?'missing':linkFailure(res.status);return ''
+  }
   const value=(await res.json())?.url,google=provider(short)===GOOGLE;
   const base=google?'https://maps.google.com/?':'https://maps.apple.com/?';
   if(task.signal.aborted||typeof value!=='string'||value.length>1800||!value.startsWith(base)||value.includes('#'))return '';
@@ -4076,11 +4096,12 @@ async function expandMap(short,signal){
    }
   }
   return value
- }catch{return ''}
+ }catch{why.reason=linkFailure(0,task.signal.aborted&&!signal?.aborted);return ''}
  finally{clearTimeout(timeout);signal?.removeEventListener('abort',stop)}
 }
 
   
+
 
 
 // Also inlined into the standalone Japan map. The lookup callback only
@@ -4293,7 +4314,18 @@ function supplement(url,raw,isVenue){
  const post=readPost(raw+' '+url);
  if(post?.url===url&&(post.p||shareLabels(post.caption).length||captionAddress(postSubject(post.caption).text)))return {...post,localOnly:true}
 }
+// The way to the post failed: said as what it is, with what one can do now.
+const failures={
+ offline:{en:'You’re offline, so the link wasn’t read. Retry later, or enter the place name.',zh:'现在没有网络，链接还没有读取。联网后重试，或输入店名。','zh-Hant':'目前沒有網路，連結還沒有讀取。連線後重試，或輸入店名。',ja:'オフラインのため、リンクはまだ読み込んでいません。接続後に再試行するか、店名を入力してください。',ko:'인터넷에 연결되어 있지 않아 링크를 읽지 못했습니다. 나중에 다시 시도하거나 장소 이름을 입력하세요.',fr:'Hors connexion : le lien n’a pas été lu. Réessayez plus tard ou saisissez le nom du lieu.',es:'Sin conexión: el enlace no se ha leído. Reintenta más tarde o escribe el nombre del lugar.',de:'Offline: Der Link wurde nicht gelesen. Später erneut versuchen oder den Namen eingeben.',pt:'Sem conexão: o link não foi lido. Tente mais tarde ou digite o nome do local.'},
+ timeout:{en:'No answer in time. Retry, or enter the place name.',zh:'等了一会儿没有回应。请重试，或输入店名。','zh-Hant':'等了一會兒沒有回應。請重試，或輸入店名。',ja:'時間内に応答がありませんでした。再試行するか、店名を入力してください。',ko:'제시간에 응답이 없었습니다. 다시 시도하거나 장소 이름을 입력하세요.',fr:'Pas de réponse à temps. Réessayez ou saisissez le nom du lieu.',es:'No hubo respuesta a tiempo. Reintenta o escribe el nombre del lugar.',de:'Keine Antwort in der erwarteten Zeit. Erneut versuchen oder den Namen eingeben.',pt:'Sem resposta a tempo. Tente de novo ou digite o nome do local.'},
+ busy:{en:'Too many links are being read right now. Retry in a moment, or enter the place name.',zh:'现在读取链接的人太多。过一会儿重试，或输入店名。','zh-Hant':'現在讀取連結的人太多。過一會兒重試，或輸入店名。',ja:'リンクの読み取りが混み合っています。少し待って再試行するか、店名を入力してください。',ko:'지금은 링크를 읽는 요청이 많습니다. 잠시 후 다시 시도하거나 장소 이름을 입력하세요.',fr:'Trop de liens sont lus en ce moment. Réessayez dans un instant ou saisissez le nom du lieu.',es:'Hay demasiadas lecturas de enlaces ahora. Reintenta en un momento o escribe el nombre del lugar.',de:'Gerade werden zu viele Links gelesen. Gleich erneut versuchen oder den Namen eingeben.',pt:'Há muitas leituras de links agora. Tente em instantes ou digite o nome do local.'},
+ service:{en:'The link reader isn’t available right now. Retry later, or enter the place name.',zh:'读取链接的服务暂时用不了。稍后重试，或输入店名。','zh-Hant':'讀取連結的服務暫時無法使用。稍後重試，或輸入店名。',ja:'リンクの読み取りサービスを今は利用できません。後で再試行するか、店名を入力してください。',ko:'지금은 링크 읽기 서비스를 사용할 수 없습니다. 나중에 다시 시도하거나 장소 이름을 입력하세요.',fr:'La lecture des liens est indisponible pour le moment. Réessayez plus tard ou saisissez le nom du lieu.',es:'La lectura de enlaces no está disponible ahora. Reintenta más tarde o escribe el nombre del lugar.',de:'Links können gerade nicht gelesen werden. Später erneut versuchen oder den Namen eingeben.',pt:'A leitura de links não está disponível agora. Tente mais tarde ou digite o nome do local.'}
+};
 function postIssue(reason,lang='en',url){
+ if(Object.hasOwn(failures,reason)){
+  const said=failures[reason];
+  return /^zh-(?:Hans|CN)$/i.test(lang)?said.zh:Object.hasOwn(said,lang)?said[lang]:said.en
+ }
  if(reason==='unlinked'){
   const labels={en:'No note at this link. Share again or add a place.',zh:'链接未指向笔记，请重新分享或补充地点。','zh-Hant':'連結未指向筆記，請重新分享或補充地點。',ja:'ノートが見つかりません。再共有するか場所を追加してください。',ko:'노트를 찾을 수 없어요. 다시 공유하거나 장소를 추가하세요.',fr:'Note introuvable. Partagez à nouveau ou ajoutez un lieu.',de:'Kein Beitrag gefunden. Erneut teilen oder Ort hinzufügen.',es:'No se encontró la nota. Vuelve a compartir o añade un lugar.',pt:'Nota não encontrada. Compartilhe de novo ou adicione um lugar.'};
   return /^zh-(?:Hans|CN)$/i.test(lang)?labels.zh:Object.hasOwn(labels,lang)?labels[lang]:labels.en
@@ -4340,15 +4372,17 @@ async function fetchArticle(url,signal){
    headers:{'Content-Type':'application/json'},credentials:'omit',redirect:'error',
    referrerPolicy:'no-referrer',cache:'no-store',signal:task.signal});
   if(task.signal.aborted)return;
-  if(res.status===422){
-   const info=await res.json();
-   return {places:[],reason:info?.reason==='restricted'?'restricted':'missing'}
+  if(!res.ok){
+   // Only our own function's answer says something about the post, and it carries `places`. The same number from the gateway
+   // (a function that is not there), a proxy or a network's sign-in page only says that nothing was read.
+   const info=await res.json().catch(()=>null);
+   if(Array.isArray(info?.places)&&res.status===422)return {places:[],reason:info.reason==='restricted'?'restricted':'missing'};
+   if(Array.isArray(info?.places)&&res.status===404)return {places:[],reason:post.platform?'missing':'unlinked'};
+   return {places:[],reason:linkFailure(res.status)}
   }
-  if(res.status===404&&!post.platform)return {places:[],reason:'unlinked'};
-  if(!res.ok)return {places:[],reason:res.status===404?'missing':'network'};
   const data=await res.json();
   if(!task.signal.aborted&&Array.isArray(data?.places)&&data.places.length<=12)return data;
- }catch{if(!signal.aborted)return {places:[],reason:'network'}}
+ }catch{if(!signal.aborted)return {places:[],reason:linkFailure(0,task.signal.aborted)}}
  finally{clearTimeout(clock);signal.removeEventListener('abort',stop)}
 }
 
@@ -5652,14 +5686,15 @@ const ISLP = (() => {
   const el = document.getElementById('islLoad'), bar = el && el.querySelector('i'), pct = el && el.querySelector('b'), txt = el && el.querySelector('span');
   let shown = false, done = false, hideTimer;
   const t0 = Date.now(), show = () => { if (el && !shown && !done) { shown = true; el.hidden = false; } };
-  if(has3D&&window.ISLAND3D)setTimeout(show, 700);                                              // (a quick load never shows it)
+  const soon = INAPP ? 2200 : 700;                                                               // (in the app a picture of the island stands there meanwhile)
+  if(has3D&&window.ISLAND3D)setTimeout(show, soon);                                              // (a quick load never shows it)
   return {
     again() {
       if(!el)return;
       clearTimeout(hideTimer);shown=done=false;
       bar.style.width='0%';el.classList.remove('done','busy');show();
     },
-    at(k) { if (!el || done) return; if (Date.now() - t0 > 700) show(); el.classList.remove('busy'); const v = Math.round(Math.min(1, Math.max(0, k)) * 100); bar.style.width = v + '%'; pct.textContent = v + '%'; },
+    at(k) { if (!el || done) return; if (Date.now() - t0 > soon) show(); el.classList.remove('busy'); const v = Math.round(Math.min(1, Math.max(0, k)) * 100); bar.style.width = v + '%'; pct.textContent = v + '%'; },
     busy(label) { if (!el || done) return; el.classList.add('busy'); txt.textContent = label; pct.textContent = ''; },
     end() { if (!el || done) return; done = true; el.classList.add('done'); hideTimer=setTimeout(() => { el.hidden = true; }, 280); }
   };
@@ -5725,9 +5760,9 @@ function loadLayers(){
   return loadingLayers;
 }
 async function islandBytes(){
-  if (INAPP && !APP.shown) await new Promise(resolve=>{
+  if (INAPP && !APP.shown && !APP.warm) await new Promise(resolve=>{
     const show=e=>{
-      if(e.source!==parent||e.origin!==location.origin||e.data?.jtm!==1||!e.data.show)return;
+      if(e.source!==parent||e.origin!==location.origin||e.data?.jtm!==1||!(e.data.show||e.data.warm))return;
       removeEventListener('message',show);resolve();
     };
     addEventListener('message',show);
@@ -5820,7 +5855,18 @@ function islandReady(island,error){
   retryIsland.hidden=true;
   noteLoad();
   setTimeout(warmTables, 800);
-  if (!APP.shown) setTimeout(() => { if (!APP.shown && m3) m3.stop(); }, 1500);
+}
+// In the app the island's picture may stand before the map until the whole island has been drawn once (or a finger moves the
+// map: then what there is of it is shown). The app is told, and puts its picture and its own page away.
+let unveiling = 0;
+function veil(on) { const h = document.documentElement, k = m3 ? m3.cover(on) : on && h.classList.contains('soon'); clearTimeout(unveiling); unveiling = 0; h.classList.toggle('veil', k); h.classList.toggle('veiled', k); }
+function unveil() {
+  const h = document.documentElement; if (!h.classList.contains('veiled')) return; h.classList.remove('veiled');
+  unveiling = setTimeout(() => { unveiling = 0; h.classList.remove('veil'); if (APP.drawn) APP.up({ t: 'drawn' }); }, reduce ? 0 : 260);
+}
+function islandDrawn() {
+  if (!INAPP || APP.drawn) return; APP.drawn = true;
+  if (document.documentElement.classList.contains('veiled')) unveil(); else if (!unveiling) APP.up({ t: 'drawn' });
 }
 function ensure3D() {
   if (m3 || !has3D) return m3;
@@ -5834,7 +5880,7 @@ function ensure3D() {
       openingLayers = loadLayers()?.catch(() => {});
   } catch {}
   try {
-    m3 = Map3D.create(el3, { lite: LITE.on, relief: T3, island: window.ISLAND3D || null, islandBytes: islandBytes, onIsland: islandReady, rail: RAIL, cities: CITIES.map(c => [I18N.T(c[0]), c[1], c[2]]), cityNoLabel: CITIES.filter(c => STAGES.some(st => st.city && st.area === c[0])).map(c => I18N.T(c[0])), regions: RL.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), seas: SEAS.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), T: I18N.T, lang: I18N.lang, font: I18N.font, cats: CATS, decos: DECO3D, clouds: window.CLOUDS3D || {}, reduce, jst: () => J(0), onDepart: () => SFX.whoosh(), onArrive: () => SFX.chime(), label: '可以拖动、旋转和缩放的立体日本地图',
+    m3 = Map3D.create(el3, { lite: LITE.on, relief: T3, island: window.ISLAND3D || null, islandBytes: islandBytes, onIsland: islandReady, covered: INAPP && (!APP.shown || APP.still), onUncover: unveil, onDrawn: islandDrawn, busyElsewhere: () => INAPP && !APP.shown && parent.__quiet?.(400) === false, rail: RAIL, cities: CITIES.map(c => [I18N.T(c[0]), c[1], c[2]]), cityNoLabel: CITIES.filter(c => STAGES.some(st => st.city && st.area === c[0])).map(c => I18N.T(c[0])), regions: RL.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), seas: SEAS.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), T: I18N.T, lang: I18N.lang, font: I18N.font, cats: CATS, decos: DECO3D, clouds: window.CLOUDS3D || {}, reduce, jst: () => J(0), onDepart: () => SFX.whoosh(), onArrive: () => SFX.chime(), label: '可以拖动、旋转和缩放的立体日本地图',
       onFollow: n => { $('#fname').textContent = n || ''; $('#fhead').hidden = !n; if (n) { closeCard(); leaveRegion(false); toast('正在跟随' + n + ' · 滚轮远近，点一下地图结束'); } },
       onCine: on => { if (on) toast('自动巡游中 · 点一下地图即可停下'); },
       busy: () => !card.hidden || !addp.hidden || $('#list').classList.contains('open') || !$('#sett').hidden || !!$('#intro') || !!focusArea || view !== '3d',
@@ -6445,6 +6491,8 @@ if (INAPP) {
     if (m.t === 'identified') finishIdentify(m);
     if (m.insets) { const r = document.documentElement.style; ['t', 'r', 'b', 'l'].forEach(k => r.setProperty('--sa-' + k, (+m.insets[k] || 0) + 'px')); }
     if (m.vv) kbFit(m.vv.top, m.vv.h);
+    if (m.warm) APP.warm = true;                                    // (made ready unseen: islandBytes)
+    if (m.show && !APP.shown) { APP.still = !!m.still && !APP.drawn; veil(APP.still); }
     if ('show' in m && !!m.show !== APP.shown) showMap(!!m.show);
   });
   // (links into the app - back to the world, to a trip - are the app's to follow: ahead of any other handler of them)
@@ -6467,7 +6515,21 @@ setInterval(() => { if (view === '3d' && m3) $('#oki').hidden = m3.inView(26.4, 
 if (!ACC.on) { let signed = false; try { signed = !!localStorage.getItem('jtm-auth'); } catch (e) { } if (!signed) $('#jback').href = './#/title'; }
 // ---------- boot ----------
 rebuild(); tick(); setInterval(tick, 15000); startRemote();
+const open3D = () => {
 if (has3D) setView('3d', false);
+document.documentElement.classList.remove('soon'); if (!m3) { document.documentElement.classList.remove('veil', 'veiled'); islandDrawn(); }      // (no 3D here: the flat map)
+// ---------- opening: none. The map opens at once ----------
+// (v15.8: the title gate and the plane's flight in are gone - a tap on Japan in the world opens this page and the map is
+// there to use: the land stands, the places are on it, the keys are in their places. The island comes in as soon as it
+// is built; until then the sea is drawn and the loading pill at the top says how far it has got.)
+// In the app this page may be opened ahead, unseen: then nothing moves and nothing sounds until it is shown (showMap above).
+(() => {
+  if (view === '3d' && m3) { m3.landNow(); if (APP.shown) { if (INAPP) veil(!!APP.still); m3.start(); } }
+  if (window.BGM) setTimeout(() => { if (APP.shown) BGM.start(); else BGM.wanted = true; }, 600);
+})();
+
+};
+if (UNPACKED) UNPACKED.then(open3D); else open3D();
 let stageWidth = innerWidth, stageHeight = innerHeight, refitTimer;
 new ResizeObserver(() => {
   map.invalidateSize(); zoomStyle(); panel3d();
@@ -6483,15 +6545,6 @@ new ResizeObserver(() => {
     },220);
   }
 }).observe($('#stage'));
-
-// ---------- opening: none. The map opens at once ----------
-// (v15.8: the title gate and the plane's flight in are gone - a tap on Japan in the world opens this page and the map is
-// there to use: the land stands, the places are on it, the keys are in their places. The island comes in as soon as it
-// is built; until then the sea is drawn and the loading pill at the top says how far it has got.)
-(() => {
-  if (view === '3d' && m3) { m3.landNow(); m3.start(); }
-  if (window.BGM) setTimeout(() => BGM.start(), 600);
-})();
 
 }
 </script>
