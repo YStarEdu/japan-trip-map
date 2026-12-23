@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'aed7c80f91', PAGE = 'map';
+  var BUILD = '89b2d52b82', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -636,7 +636,7 @@ html.soon #map{visibility:hidden}      /* (the island is on its way: the flat ma
 <div class="zoom"><button type="button" id="znorth" aria-label="指北针：点按让地图朝北"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 17 19l-5-3.4L7 19z"/></svg></button><button type="button" id="zin" aria-label="放大">+</button><button type="button" id="zout" aria-label="缩小">−</button></div>
 <nav class="dock" aria-label="主菜单">
   <button type="button" id="lbtn" aria-label="旅行清单" aria-controls="list" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.3M4 12h.3M4 18h.3"/></svg><em>清单</em></button>
-  <button type="button" id="addbtn" aria-controls="addp" aria-label="搜索或粘贴链接"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 5.5 5.5"/></svg><em>搜索或粘贴链接</em><em hidden>搜索</em></button>
+  <button type="button" id="addbtn" aria-controls="addp" aria-label="搜索或粘贴链接"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.7"/><path d="m15 15 5.5 5.5"/></svg><em>搜索</em><em hidden>搜索</em></button>
   <button type="button" id="jmap" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2.5L15 5l6-2.5V19l-6 2.5L9 19l-6 2.5zM9 2.5V19m6-14v16.5"/></svg><em>地图</em></button>
 </nav>
 <button class="oki" id="oki" type="button" aria-label="去冲绳"><svg id="okisvg" aria-hidden="true"></svg>冲绳</button>
@@ -1062,7 +1062,7 @@ body.inreg .scrim{display:none!important}
 .rgn:hover{box-shadow:none;scale:1.05;translate:0 0}
 .rgn b{transform:translateY(var(--dy,0px))}.rgn:hover b{transform:translateY(var(--dy,0px)) scale(1.25)}
 .rgn:hover i{transform:none}
-.rgn b::after{content:'';position:absolute;top:50%;left:calc(50% - .7px);height:var(--leader,0);width:1.4px;background:#fff9dcad;transform:scaleY(var(--dir,1));transform-origin:top;pointer-events:none}
+
 .rgn.flip{padding:4px 4px 4px 9px}.rgn.flip b{order:3}.rgn.flip i,.rgn.flip u{order:2}
 @media (max-width:700px){.rgn{min-height:32px;padding:4px 8px 4px 4px;font-size:14px;box-shadow:none}.rgn i{min-width:0;height:auto;font-size:11px}.rgn b{width:11px;height:11px}}
 /* the trip list and the add panel: the same glass, the same quiet cells */
@@ -1750,6 +1750,10 @@ body:has(#rhead:not([hidden])) .bar{display:none}
   body:not(.kb) #addp.found:has(#pvw[open]){max-height:clamp(52%,calc(324px + var(--sa-b)),93%)}
   #addp.found .pvmap{height:clamp(94px,calc(93vh - 182px - var(--sa-b)),136px)}
 }
+
+.dock:has(#jmap[hidden]){max-width:14rem}
+.dock:has(#jmap[hidden]) #addbtn,.dock #jmap{background:#23466b;color:#fff8eb}
+.dock:has(#jmap[hidden]) #addbtn em{white-space:nowrap}
 </style>
 <style>.venue-photos[hidden],.venue-photos:empty{display:none!important}
 .venue-photos{flex:none;line-height:1;pointer-events:auto}
@@ -1781,7 +1785,7 @@ dialog.venue-lightbox::backdrop{background:#081715a8;backdrop-filter:blur(9px);-
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=f82dea23ca"></script>
+<script src="vendor/map3d.js?v=805977b66f"></script>
 <script src="vendor/clouds3d.js?v=6032522678"></script>
 <script src="vendor/models3d.js?v=f561f7223c"></script>
 <script src="vendor/island3d.js?v=d1bf52169c"></script>
@@ -5936,7 +5940,9 @@ function ensure3D() {
         ['dusk', '黄昏', '<path d="M3 17h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M6.5 17a5.5 5.5 0 0 1 11 0z" fill="#f39a5d" stroke="currentColor" stroke-width="1.6"/><path d="M4 21h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".5"/>'],
         ['night', '夜晚', '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 13.6A7 7 0 0 1 15.5 3.5z" fill="#ffe9a8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>']];
       let todI = 0; const tod = $('#tod');
-      const paintTod = () => { const [, n, svg] = TODS[todI]; tod.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${n}</span>`; tod.setAttribute('aria-label', todI ? `光线：${n}，点按切换` : '光线：跟随日本实时，点按切换'); };
+      const paintTod = () => { if(tod.hidden===false)try{localStorage.setItem('mj-light',TODS[todI][0])}catch{} const [, n, svg] = TODS[todI]; tod.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg><span>${n}</span>`; tod.setAttribute('aria-label', todI ? `光线：${n}，点按切换` : '光线：跟随日本实时，点按切换'); };
+      try{todI=Math.max(0,TODS.findIndex(t=>t[0]===localStorage.getItem('mj-light')))}catch{}
+      if(todI)m3.setClock(TODS[todI][0]);
       paintTod(); tod.hidden = false;
       let setSsn = null, getSsn = () => 'scene';
       if (m3.season) {
@@ -6082,19 +6088,11 @@ function layoutRegions() {
     if(!g.n&&ink.some(r=>hit(r,dot,2))){b.style.visibility='hidden';continue}
     const outward=pins.some(q=>q.g.n&&q.ax-ax>16&&q.ax-ax<b._w&&Math.abs(q.ay-ay)<32);
     const directions=outward?[true,false]:[false,true];
-    const offsets=lift>0?[-h/2-5,0,h/2+5]:[0,-h/2-5,h/2+5];
-    for(let k=h+3;k<=(g.n?128:76);k+=12)offsets.push(-k,k);
+    // Keep labels beside the geographic dot. Skip crowded labels until zoomed.
     let spot;
-    // Prefer leaders clear of other pins. If a tight group has no such lane,
-    // keep its separate buttons and omit only an obstructed connector.
-    find: for(const crowded of (g.n?[false,true]:[false]))for(const dy of offsets){
+    find: for(const crowded of (g.n?[false,true]:[false]))for(const dy of [0,-8,8]){
       const y=ay+dy-h/2;
       if(y<0||y+h>st.height)continue;
-      let line=Math.abs(dy)>16?{x:ax-1.5,y:Math.min(ay,ay+dy),w:3,h:Math.abs(dy)}:null;
-      if(line&&(ink.some(r=>hit(r,line,3))||pins.some(q=>q!==pin&&q.g.n&&dy*(q.ay-ay)>0&&hit(line,q.dot)))){
-        if(!crowded)continue;
-        line=null
-      }
       for(const flip of directions){
         const w=b._w+(mobile&&flip?1:0), origin=flip?ax-w+inset:ax-inset;
         // At a screen edge a raised name may tuck in by the width of a dot.
@@ -6106,7 +6104,7 @@ function layoutRegions() {
         const text={x:x+(flip?7:21),y:y+6,w:w-28,h:h-12};
         if(!crowded&&mountain&&hit(text,mountain,2))continue;
         if(pins.some(q=>q!==pin&&(q.g.n||!g.n)&&hit(text,q.dot,2))||marks.some(q=>hit(text,q,2)))continue;
-        spot={x,y,w,flip,box,text,dy,line,shift};break find
+        spot={x,y,w,flip,box,text,dy,shift};break find
       }
     }
     if(!spot){
@@ -6114,8 +6112,8 @@ function layoutRegions() {
       if(g.n)lost.push({i,ax,ay});
       continue
     }
-    const {x,y,w,flip,box,text,dy,line,shift}=spot;
-    placed.push(box);ink.push(text);marks.push(dot);if(line)marks.push(line);
+    const {x,y,w,flip,box,text,dy,shift}=spot;
+    placed.push(box);ink.push(text);marks.push(dot);
     if(g.n)shown.push({i,ax,ay});
     b.classList.toggle('flip',flip);
     // A lane change must not animate a dot across neighbouring text.
@@ -6123,8 +6121,7 @@ function layoutRegions() {
     b.firstElementChild.style.translate=shift.toFixed(1)+'px 0';
     b.style.transformOrigin=(ax-x)+'px '+(h/2-dy)+'px';
     b.style.setProperty('--dy',-dy+'px');
-    b.style.setProperty('--leader',line?(line.h-(Math.abs(shift)>7?13:8))+'px':'0px');
-    b.style.setProperty('--dir',dy<0?'-1':'1');
+
     b.style.visibility='';
     b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'
   }
