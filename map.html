@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'edf6ae1896', PAGE = 'map';
+  var BUILD = 'afc379d632', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1790,14 +1790,14 @@ body:not(.inreg) .list:not(.open){visibility:hidden;transition:transform .45s cu
 :root{--l2:rgba(60,60,67,.84);--l3:rgba(60,60,67,.77)}
 /* Which key is which, in the app and on the maps alike (loaded last by both pages). Four tiers, and one of the first on a screen:
    1 main     keep or finish something: save a place, create, send, done            --save  --save-ink  --save-edge
-   2 second   everything beside it: plan, import, share, view                        --key   --key-ink   --key-edge
+   2 second   everything beside it: plan, import, share, view                        --second --second-ink --second-edge
    3 way      where to go and what is on: search, route, map, the chosen tab         --way   --way-ink   --way-soft
    4 danger   delete, withdraw, leave: red words, never a filled key                 --danger
    A page takes the variables; it never names a colour of its own. */
 :root{
  --save:linear-gradient(180deg,#ffdc9f,#fabb5f);--save-ink:#193650;--save-edge:#b8791f;
  --save-lift:inset 0 1px 0 #fff3d9b8,0 5px 14px -5px #5c3a0a66;
- --key:linear-gradient(160deg,#fffffff2,#f1f5f9d9);--key-ink:#193650;--key-edge:#19365024;
+ --second:linear-gradient(160deg,#fffffff2,#f1f5f9d9);--second-ink:#193650;--second-edge:#19365024;
  --way:linear-gradient(160deg,#355d82,#1f4166);--way-ink:#ffffff;--way-soft:#dfe8f1;
  --danger:#b3261e
 }
@@ -1815,13 +1815,13 @@ html:root:root:root:root body dialog.capture .capture-results>button.capture-sav
 }
 :is(.btn.pri,.btn.seal,.book-primary,.day-save,.day-accept,.capture-primary,#savebtn,.a-primary):disabled{opacity:.55;filter:saturate(.5)}
 /* kept already: the same key at rest, its bookmark filled */
-#root#root .spot .spot-star[aria-pressed=true]{background:var(--key)!important;border:1px solid var(--save-edge)!important}
+#root#root .spot .spot-star[aria-pressed=true]{background:var(--second)!important;border:1px solid var(--save-edge)!important}
 #root#root :is(.spot-star,.island-save)[aria-pressed=true] svg{fill:#f2a83f;color:#a86a12}
 /* 2 */
 html:root body .room-dialog .foot2{background:none}
 #root#root dialog .foot2 .btn,html:root:root body dialog .foot2 .btn{border-radius:99px!important;min-width:88px}
 html:root:root:root body .travel-book :is(.day-new,.day-import){
- background:var(--key)!important;color:var(--key-ink)!important;border:1px solid var(--key-edge)!important;box-shadow:none!important
+ background:var(--second)!important;color:var(--second-ink)!important;border:1px solid var(--second-edge)!important;box-shadow:none!important
 }
 /* 3 */
 body{--g-tint:var(--way)}
@@ -1832,14 +1832,36 @@ html:root:root:root:root body dialog.capture :is(.capture-form .capture-submit,.
 .dock.dock:has(#jmap[hidden]) #addbtn#addbtn,.dock.dock #jmap#jmap{
  background:var(--way)!important;color:var(--way-ink)!important;box-shadow:none!important
 }
-.dock.dock button:not(#jmap),.quick.quick button,.zoom.zoom button,.island-shell.island-shell :is(.island-journal,.island-head button){color:var(--key-ink)}
+.dock.dock button:not(#jmap),.quick.quick button,.zoom.zoom button,.island-shell.island-shell :is(.island-journal,.island-head button){color:var(--second-ink)}
 .dock.dock #lbtn[aria-expanded=true]{background:var(--way-soft)}
 /* the picker's Search: deep blue on a day's or a dusk's sky; at night, where that blue would sink, it takes the lit key */
 #root#root .mini-world .mini-top .mini-tools .mini-save{background:var(--way)!important;color:var(--way-ink)!important;border:1px solid #ffffff59!important;box-shadow:0 5px 14px -5px #0a1a3080!important}
 #root#root .mini-world[data-time=night] .mini-top .mini-tools .mini-save{background:var(--save)!important;color:var(--save-ink)!important;border-color:var(--save-edge)!important;box-shadow:var(--save-lift)!important}
 /* 4 */
 #root#root .btn.danger,html:root:root body .dlg .btn.danger{color:var(--danger)!important}
-@media(prefers-contrast:more){:root{--save-edge:#7a4a08;--key-edge:#193650}}
+@media(prefers-contrast:more){:root{--save-edge:#7a4a08;--second-edge:#193650}}
+@media(prefers-contrast:more){:root{--save-edge:#7a4a08;--second-edge:#193650}}
+/* the front door and its forms: the same four. On the sky the key that signs in is lit and has the two rims; on the sheet it has the drawn
+   edge. A guest's way in is a second key; the way to another form is a word. */
+.gateway{--save-edge:#fffaf0;--save-lift:0 0 0 1px #5c3a0a59,0 8px 20px -6px #0a1a3080}
+.gateway .gw-sheet{--save-edge:#b8791f;--save-lift:inset 0 1px 0 #fff3d9b8,0 5px 14px -5px #5c3a0a66}
+.gateway.gateway :is(.gw-keys,.gw-sheet) .n-main:not(:disabled),.gateway.gateway .gw-sheet .n-main:has(.spin,.n-spin){
+ border-color:var(--save-edge);background:var(--save);color:var(--save-ink);box-shadow:var(--save-lift)
+}
+.gateway.gateway .gw-sheet :is(.n-key:not(.n-main,:disabled),.gw-options .gw-look,.account-close,.gw-lang){
+ border:1px solid var(--second-edge);background:var(--second);color:var(--second-ink);box-shadow:none
+}
+.gateway.gateway .gw-sheet .gw-options .gw-look{width:100%;min-height:48px;border-radius:99px;font-size:16px}
+.gateway.gateway .gw-sheet :is(.gw-line a,.alt button,.err :is(a,button)){color:#1f4166;font-weight:700}
+.gateway.gateway .gw-sheet .gw-options .alt button{border:0;background:none;padding-inline:6px;font-size:15px}
+.gateway.gateway .gw-sheet .alt button:active{opacity:.6}
+.gateway :is(.n-key,.gw-look,.account-close):active:not(:disabled){scale:.969}
+.gateway.gateway .gw-sheet .err{color:var(--danger)}
+@media(hover:hover){.gateway.gateway .gw-sheet .gw-options .gw-look:hover{background:#fff}.gateway.gateway .gw-sheet .alt button:hover{text-decoration:underline;text-underline-offset:3px;background:none}}
+
+/* V285 integration: user selected the original warm-white Come in button. Scoped to gateway until unified palette patch. */
+.gateway{--save:linear-gradient(#fffdf6,#ffeed8);--save-ink:#193650;--save-edge:#fff;--save-lift:inset 0 1px 0 #fff,0 8px 22px #0b2a5a42}
+.gateway .gw-sheet{--save-edge:#19365038;--save-lift:inset 0 1px 0 #fff,0 5px 14px -5px #23466b44}
 </style>
 <style>.venue-photos[hidden],.venue-photos:empty{display:none!important}
 .venue-photos{flex:none;line-height:1;pointer-events:auto}
