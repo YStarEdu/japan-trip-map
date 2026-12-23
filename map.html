@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'd248fd1f76', PAGE = 'map';
+  var BUILD = 'cbdbe3433a', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -2900,6 +2900,11 @@ function hoursText(h) {
   if (str(h.note, 120)) out.push(str(h.note, 120));
   return out;
 }
+// Which attached picture is the place's cover: the one its owner said so of (photoCover), and a cut-out made in the versions
+// before that could be said (photoCut: a sticker, never a page's screenshot). Asked at each reading; no record is rewritten for it.
+const isCover = d => d.photoCover === true || d.photoCover !== false && d.photoCut === true;
+// On and off again gives back the very record there was.
+const withCover = (d, on) => { const { photoCover, ...rest } = d; return on === (d.photoCut === true) ? rest : { ...rest, photoCover: on }; };
 function toSpot(d) {
   const lat = +d.lat, lon = +d.lon; if (!inJP(lat, lon)) return null;
   const cat = CATS[d.cat] ? d.cat : 'sight', n = str(d.n, 40) || '未命名地点', bk = ['none', 'rec', 'must'].includes(d.bk) ? d.bk : 'none';
@@ -2907,7 +2912,7 @@ function toSpot(d) {
   const p = { id: String(d.id), n, ja: str(d.ja, 80), area: I18N.canon(str(d.area, 20)) || '我的地点', sub: str(d.sub, 30), cat, lat, lon, addr: str(d.addr, 160),
     q: str(d.ja, 80) || n, desc: str(d.tip, 240), hs: hoursSpec(d.hours), ht: hoursText(d.hours), price: str(d.price, 80) || '未填写',
     bk: { lv: bk, how: str(d.bkhow, 160) || (bk === 'none' ? '不用预约。' : '请在官网或电话预约。') }, links: url ? [['官网 / 预订', url]] : [],
-    acc: '', dur: '', tip: '', user: true, by: str(d.by, 20), est: !!d.est, pic: okPhoto(d.photo), photo: d.photoCover === true ? okPhoto(d.photo) : '', cut: !!d.photoCut, raw: d };      // (pic: whatever was attached, kept; photo: only what its owner chose as the cover)
+    acc: '', dur: '', tip: '', user: true, by: str(d.by, 20), est: !!d.est, pic: okPhoto(d.photo), photo: isCover(d) ? okPhoto(d.photo) : '', cut: !!d.photoCut, raw: d };      // (pic: whatever was attached, kept; photo: only what its owner chose as the cover)
   if (p.addr) p.q = `${p.q} ${p.addr}`.slice(0, 200);
   p.img = p.photo || catSticker(cat, n);
   return p;
@@ -3456,7 +3461,7 @@ function select(p, fly = true) {
   card.hidden = false; cbody.innerHTML = cardHTML(p); cardVenue(p); previewConnection(); card.scrollTop = 0; openSheet(); paintRegion();
   paintRows(); if (innerWidth > 900 || list.classList.contains('open')) p.row.scrollIntoView({ block: 'nearest' });
   const ok = $('#okc', cbody); if (ok) ok.onchange = () => setBooked(p.id, ok.checked);
-  const pcv = $('#pcv', cbody); if (pcv) pcv.onchange = () => { if (RO()) { pcv.checked = !pcv.checked; return roNote(); } const { photoCover, ...rest } = p.raw; savePlace({ ...rest, ...(pcv.checked ? { photoCover: true } : {}), edited: Date.now() }); };
+  const pcv = $('#pcv', cbody); if (pcv) pcv.onchange = () => { if (RO()) { pcv.checked = !pcv.checked; return roNote(); } savePlace(withCover(p.raw, pcv.checked)); };
   wireJrnl(p);
   wirePlaceActions(p);
   const tg = $('#tkgo', cbody); if (tg) tg.onclick = () => openTokyo({ place: p });
@@ -5566,7 +5571,7 @@ function fillForm(d, editing) {
   if (RO()) return;
   endIdentify();
   addp.classList.toggle('found', !editing);      // (a place just found: on a phone the panel leaves the map's upper half free, where it is shown)
-  form = { id: d.id || '', lat: +d.lat, lon: +d.lon, est: !!d.est, photo: okPhoto(d.photo), cut: !!d.photoCut, cover: d.photoCover === true, at: d.at || 0, by: d.by || '', w: (d.hours && d.hours.w) || {} };
+  form = { id: d.id || '', lat: +d.lat, lon: +d.lon, est: !!d.est, photo: okPhoto(d.photo), cut: !!d.photoCut, cover: isCover(d), had: d.id ? USER.find(x => x.id === d.id) || null : null, at: d.at || 0, by: d.by || '', w: (d.hours && d.hours.w) || {} };
   form.board = d.board || null;
   form.src = !d.est && inJP(+d.lat, +d.lon) ? { lat: +d.lat, lon: +d.lon } : null; $('#f_back').hidden = true; armFar(false);
   step1.hidden = true; step2.hidden = false;
@@ -5780,7 +5785,7 @@ function formPhoto() {
   $('#ppv').innerHTML = form.photo ? `<img src="${esc(form.photo)}" alt="照片贴纸预览"${form.cut ? ' style="border:0;box-shadow:none;transform:none;object-fit:contain"' : ''}><label class="pcover"><input type="checkbox" id="pcover"${form.cover ? ' checked' : ''}><span>用作封面</span></label><button type="button" class="linkbtn" id="nophoto">不用照片</button>` : '';
   if (!form.photo) return;
   $('#pcover').onchange = e => { form.cover = e.target.checked; };
-  $('#nophoto').onclick = () => { form.photo = ''; form.cut = form.cover = false; f('photo').value = ''; formPhoto(); };
+  $('#nophoto').onclick = () => { form.photo = ''; form.cut = form.cover = false; form.fresh = true; f('photo').value = ''; formPhoto(); };
 }
 f('photo').onchange = () => {
   const file = f('photo').files[0]; if (!file) return;
@@ -5788,7 +5793,7 @@ f('photo').onchange = () => {
   img.onload = () => {
     URL.revokeObjectURL(url);
     const r = encodePhoto(img); if (!r) { toast('这张图片太大了，换一张试试'); return; }
-    form.photo = r.url; form.cut = r.cut; form.cover = false; formPhoto();
+    form.photo = r.url; form.cut = r.cut; form.cover = false; form.fresh = true; formPhoto();
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast('这张图片打不开，换一张试试'); };
   img.src = url;
@@ -5808,7 +5813,11 @@ step2.onsubmit = async e => {
   const by = f('by').value.trim(); if (by) LS.set('jtm2-name', by);
   const url = f('url').value.trim();
   if (form.board && (form.est || !form.board.at(form))) { toast('先在地图上点一下，选好位置'); return; }
-  const d = { id: form.id || 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: f('n').value.trim(), ja: f('ja').value.trim(), cat: f('cat').value, area: area || '', sub: sub.join(' · '), addr: f('addr').value.trim(), lat: form.lat, lon: form.lon, est: !!form.est, hours, price: f('price').value.trim(), bk: f('bk').value, bkhow: f('bkhow').value.trim(), url: /^https:\/\//.test(url) ? url : '', tip: f('tip').value.trim(), photo: form.photo || '', photoCut: !!(form.photo && form.cut), ...(form.photo && form.cover ? { photoCover: true } : {}), by: by || form.by || '', at: form.at || Date.now(), edited: Date.now() };
+  // (what this form does not know of a place stays as it was; so does its picture, to the letter, unless another was chosen)
+  const { photo: hadPhoto, photoCut: hadCut, photoCover: hadCover, ...had } = form.had || {}, old = form.had && !form.fresh;
+  let d = { ...had, id: form.id || 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n: f('n').value.trim(), ja: f('ja').value.trim(), cat: f('cat').value, area: area || '', sub: sub.join(' · '), addr: f('addr').value.trim(), lat: form.lat, lon: form.lon, est: !!form.est, hours, price: f('price').value.trim(), bk: f('bk').value, bkhow: f('bkhow').value.trim(), url: /^https:\/\//.test(url) ? url : '', tip: f('tip').value.trim(), photo: form.photo || '', photoCut: !!(form.photo && form.cut), by: by || form.by || '', at: form.at || Date.now(), edited: Date.now() };
+  if (old) { d.photo = hadPhoto; d.photoCut = hadCut; for (const k of ['photo', 'photoCut']) if (d[k] === undefined) delete d[k]; if (hadCover !== undefined) d.photoCover = hadCover; }
+  if (form.photo && form.cover !== isCover(d)) d = withCover(d, form.cover);
   if (!d.n) { f('n').focus(); return; }
   // Saving a point to a cloud trip should not silently share a pasted post.
   // The traveller can still add a public link explicitly in the form.
