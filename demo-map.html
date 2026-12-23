@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'cf764d89fb', PAGE = 'map';
+  var BUILD = 'd248fd1f76', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1538,7 +1538,7 @@ body.tokyo #stage #attr:not(:empty){right:calc(max(12px,var(--sa-r)) + 50px);max
  --g-blur:saturate(155%) blur(21px);
  --g-ink:#182333;
  --g-tint:linear-gradient(#fffdf6,#ffeed8);--g-tint-ink:#1b5597;
- --g-tint-rim:inset 0 1px 0 #fff,inset 0 0 0 1px #7a91aa;
+ --g-tint-rim:inset 0 1px 0 #fff,inset 0 0 0 1px #6d85a0;
  --g-tint-drop:0 3px 10px -3px #0b2a5a38;
  --frost:linear-gradient(148deg,#ffffffd9,#f3f6f9bb 52%,#f7f9fbd1);
  --pool:linear-gradient(150deg,#ffffff9e,#ffffff47 74%,#ffffff62);
@@ -1803,14 +1803,14 @@ body:not(.inreg) .list:not(.open){visibility:hidden;transition:transform .45s cu
    A page takes the variables; it never names a colour of its own. (--key is a size, night.css: do not use that name for a colour.) */
 :root{
  --save:linear-gradient(#fffdf6,#ffeed8);--save-ink:#1b5597;
- --save-edge:#7a91aa;--save-lift:inset 0 1px 0 #fff,0 3px 10px -3px #0b2a5a38;
+ --save-edge:#6d85a0;--save-lift:inset 0 1px 0 #fff,0 3px 10px -3px #0b2a5a38;
  --second:linear-gradient(160deg,#fffffff2,#f1f5f9d9);--second-ink:#193650;--second-edge:#19365024;
  --on:#d9e6f4;--on-ink:#174a83;
  --danger:#b3261e
 }
 /* over a map or a sky there is no line to draw: a white rim, a hair of blue outside it and a shadow, as on the front door */
 #root .spot,#root .mini-world,.gateway{--save-edge:#fff;--save-lift:inset 0 1px 0 #fff,0 0 0 1px #0b2a5a2e,0 8px 22px #0b2a5a42}
-#root .spot footer,#root .mini-world dialog,.gateway .gw-sheet{--save-edge:#7a91aa;--save-lift:inset 0 1px 0 #fff,0 3px 10px -3px #0b2a5a38}
+#root .spot footer,#root .mini-world dialog,.gateway .gw-sheet{--save-edge:#6d85a0;--save-lift:inset 0 1px 0 #fff,0 3px 10px -3px #0b2a5a38}
 /* main */
 #root#root :is(.btn.pri,.btn.seal):not(.game-title *),html:root:root body dialog:not(.game-title *) :is(.btn.pri,.btn.seal),#root#root dialog:not(.game-title *) :is(.btn.pri,.btn.seal),
 html:root:root:root body .travel-book :is(.book-primary,.day-save,.day-accept,.book-pane>.book-capture),#root#root .top>.book-capture,
@@ -1822,7 +1822,7 @@ html:root:root:root:root body dialog.capture :is(.capture-form .capture-submit,.
  background:var(--save)!important;color:var(--save-ink)!important;border:1px solid var(--save-edge)!important;box-shadow:var(--save-lift)!important;
  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none
 }
-#root#root#root .island-shell .island-search :is(button,input),#root#root#root .island-shell .island-search input::placeholder{color:var(--save-ink)!important}
+#root#root#root .island-shell .island-search>:is(button,input),#root#root#root .island-shell .island-search>input::placeholder{color:var(--save-ink)!important}
 /* not now */
 :is(.btn.pri,.btn.seal,.book-primary,.day-save,.day-accept,.capture-primary,.capture-submit,#savebtn,#sbtn,.a-primary):disabled:not(:has(.spin)){
  --save:#e6ebf0;--save-ink:#566676;--save-edge:#c3ccd6;--save-lift:none;opacity:1!important;filter:none
@@ -1838,6 +1838,7 @@ html:root:root:root body .travel-book :is(.day-new,.day-import){
 #root#root .island-shell #island-settings button[aria-pressed=true],#root#root .spot .spot-time button[aria-pressed=true],
 html:root:root body .sp-facets .sp-city[aria-pressed=true]{background:var(--on)!important;color:var(--on-ink)!important;box-shadow:inset 0 0 0 1px #174a8340!important}
 .dock.dock #lbtn[aria-expanded=true]{background:var(--on);color:var(--on-ink)}
+#root#root .role.owner{background:var(--on);color:var(--on-ink)}
 /* kept already: the same key at rest, its bookmark filled */
 #root#root .spot .spot-star[aria-pressed=true]{background:var(--second)!important;border:1px solid var(--save-edge)!important}
 #root#root :is(.spot-star,.island-save)[aria-pressed=true] svg{fill:var(--save-ink);color:var(--save-ink)}
