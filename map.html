@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '5d3199433e', PAGE = 'map';
+  var BUILD = 'f37b4690d8', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -1920,7 +1920,7 @@ dialog.venue-lightbox::backdrop{background:#081715a8;backdrop-filter:blur(9px);-
 <script src="vendor/leaflet.js?v=db49d009c8"></script>
 <script src="vendor/leaflet.markercluster.js?v=1e4e1d2297"></script>
 <script src="vendor/anime.min.js?v=b5ce1be3c3"></script>
-<script src="vendor/map3d.js?v=6d1bab878b"></script>
+<script src="vendor/map3d.js?v=c5aca0ee94"></script>
 <script src="vendor/clouds3d.js?v=6032522678"></script>
 <script src="vendor/models3d.js?v=f561f7223c"></script>
 <script src="vendor/island3d.js?v=d1bf52169c"></script>
@@ -6095,7 +6095,7 @@ function ensure3D() {
       openingLayers = loadLayers()?.catch(() => {});
   } catch {}
   try {
-    m3 = Map3D.create(el3, { lite: LITE.on, relief: T3, island: window.ISLAND3D || null, islandBytes: islandBytes, onIsland: islandReady, covered: INAPP && (!APP.shown || APP.still), onUncover: unveil, onDrawn: islandDrawn, busyElsewhere: () => INAPP && !APP.shown && parent.__quiet?.(APP.left ? 1500 : 400) === false, rail: RAIL, cities: CITIES.map(c => [I18N.T(c[0]), c[1], c[2]]), cityNoLabel: CITIES.filter(c => STAGES.some(st => st.city && st.area === c[0])).map(c => I18N.T(c[0])), regions: RL.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), seas: SEAS.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), T: I18N.T, lang: I18N.lang, font: I18N.font, cats: CATS, decos: DECO3D, clouds: window.CLOUDS3D || {}, reduce, jst: () => J(0), onDepart: () => SFX.whoosh(), onArrive: () => SFX.chime(), label: '可以拖动、旋转和缩放的立体日本地图',
+    m3 = Map3D.create(el3, { lite: LITE.on, relief: T3, island: window.ISLAND3D || null, islandBytes: islandBytes, onIsland: islandReady, covered: INAPP && (!APP.shown || APP.still), onUncover: () => { unveil(); requestAnimationFrame(() => requestAnimationFrame(() => { if (APP.shown && !APP.drawn && m3?.reliefStats().active && m3.reliefStats().frame != null) APP.up({ t: 'relief' }); })); }, onDrawn: islandDrawn, busyElsewhere: () => INAPP && !APP.shown && parent.__quiet?.(APP.left ? 1500 : 400) === false, rail: RAIL, cities: CITIES.map(c => [I18N.T(c[0]), c[1], c[2]]), cityNoLabel: CITIES.filter(c => STAGES.some(st => st.city && st.area === c[0])).map(c => I18N.T(c[0])), regions: RL.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), seas: SEAS.map(c => [I18N.T(c[0]), c[1], c[2], c[0]]), T: I18N.T, lang: I18N.lang, font: I18N.font, cats: CATS, decos: DECO3D, clouds: window.CLOUDS3D || {}, reduce, jst: () => J(0), onDepart: () => SFX.whoosh(), onArrive: () => SFX.chime(), label: '可以拖动、旋转和缩放的立体日本地图',
       onFollow: n => { $('#fname').textContent = n || ''; $('#fhead').hidden = !n; if (n) { closeCard(); leaveRegion(false); toast('正在跟随' + n + ' · 滚轮远近，点一下地图结束'); } },
       onCine: on => { if (on) toast('自动巡游中 · 点一下地图即可停下'); },
       busy: () => !card.hidden || !addp.hidden || $('#list').classList.contains('open') || !$('#sett').hidden || !!$('#intro') || !!focusArea || view !== '3d',
