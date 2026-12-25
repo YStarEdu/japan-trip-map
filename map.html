@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '21fde54e89', PAGE = 'map';
+  var BUILD = 'f4e7994719', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -4282,6 +4282,16 @@ async function expandMap(short,signal,why={}){
   return value
  }catch{why.reason=linkFailure(0,task.signal.aborted&&!signal?.aborted);return ''}
  finally{clearTimeout(timeout);signal?.removeEventListener('abort',stop)}
+}
+
+// Never keep directions, account details or tracking fields with a saved pin.
+function applePinLink(url,p){
+ if(typeof url!=='string'||url.length>2000||!/^https:\/\/maps\.apple\.com\/\?[^#\s]+$/.test(url)||p.exact!==true)return false;
+ const params=new URL(url).searchParams;
+ if([...params.keys()].some(k=>k!=='coordinate'&&k!=='name')||params.getAll('coordinate').length!==1||params.getAll('name').length>1)return false;
+ const pair=params.get('coordinate').split(','),name=params.get('name');
+ return pair.length===2&&pair.every(n=>/^-?\d+(?:\.\d+)?$/.test(n))&&+pair[0]===p.lat&&+pair[1]===p.lon&&
+  (name===null||name===p.n&&/^[\p{L}\p{M}0-9 .’()-]{1,100}$/u.test(name))
 }
 
   
