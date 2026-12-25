@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = '0b4defa7a0', PAGE = 'app';
+  var BUILD = 'b2df636c75', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -437,6 +437,6 @@ document.addEventListener('error',function entryError(e){
   box.append(title,note,button);document.body.append(box);button.focus();
 },true);
 </script>
-<script id="journeyEntry" src="app/app-725b00f884.js" defer></script>
+<script id="journeyEntry" src="app/app-c7832748cf.js" defer></script>
 </body>
 </html>
