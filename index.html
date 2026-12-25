@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '0d9096b763', PAGE = 'app';
+  var BUILD = 'a77d54f5c3', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -284,8 +284,8 @@
 <script>
 // On direct entry fetch both modules alongside the application.
 if (/^#\/(?:mini\/|world|explore)/.test(location.hash)) {
- const warm=['mini-e1710b82eb.js','three-74de160d9d.js'];
- if(/^#\/mini\/(?!JP)[A-Z]{2}$/.test(location.hash))warm.push('countries-751300d461.js');
+ const warm=['mini-3db15304ba.js','three-74de160d9d.js'];
+ if(/^#\/mini\/(?!JP)[A-Z]{2}$/.test(location.hash))warm.push('countries-2073238db7.js');
  for (const url of warm) {
    const el=document.createElement('link');
    el.rel='modulepreload';el.href=url;el.fetchPriority='low';document.head.append(el);
@@ -430,6 +430,6 @@ document.addEventListener('error',function entryError(e){
   box.append(title,note,button);document.body.append(box);button.focus();
 },true);
 </script>
-<script id="journeyEntry" src="app/app-6f3d2ca4f0.js" defer></script>
+<script id="journeyEntry" src="app/app-0728ea3e0f.js" defer></script>
 </body>
 </html>
