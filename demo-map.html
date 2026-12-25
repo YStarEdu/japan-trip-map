@@ -9,7 +9,7 @@ Object.defineProperty(window,'localStorage',{value:s,configurable:true})}catch(e
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var f=u.pathname.split('/').pop();if(f==='map.html'){e.preventDefault();location.href='demo-map.html'+u.search+u.hash}else if((f===''||f==='index.html')&&u.hash){e.preventDefault();location.href='demo.html'+u.hash}},true)})();</script>
 <script>(function () {
-  var BUILD = 'f37b4690d8', PAGE = 'map';
+  var BUILD = '5d1147677a', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -357,7 +357,23 @@ window.I18N = (function (DATA) {
 window.ISLAND_REQUEST = null;
 try {
   const url = "vendor/island-3f97410241.bin", c = navigator.connection;
-  if (url && window.WebGL2RenderingContext && !(c && (c.saveData || /2g/.test(c.effectiveType || '')))) {
+  // On a measured slow link, let the interactive terrain/relief renderer load
+  // before the multi-megabyte detailed island. This changes request order only;
+  // readIsland() still requests the same validated bytes and full quality.
+  // Safari may not expose navigator.connection; a same-origin parent's actual
+  // application script transfer is a conservative fallback.
+  var slow = !!(c && (c.saveData || /2g/.test(c.effectiveType || '') ||
+    (Number.isFinite(c.downlink) && c.downlink>0 && c.downlink<=3)));
+  try {
+    if (!slow && parent!==window && parent.location.origin===location.origin) {
+      const samples=parent.performance.getEntriesByType('resource').filter(e=>
+        /\/app\/app-[a-f0-9]{10}\.js(?:\?|$)/.test(e.name) &&
+        e.transferSize>=120000 && e.responseEnd-e.responseStart>=450);
+      slow=samples.some(e=>e.transferSize*8/(e.responseEnd-e.responseStart)/1000<=3.3);
+    }
+  } catch {}
+  window.__islandCoreFirst = slow;
+  if (url && window.WebGL2RenderingContext && !slow) {
     const controller = new AbortController();
     const response = fetch(url, {signal:controller.signal, priority:'low'});
     response.catch(()=>{}); // awaited by readIsland; avoid an early unhandled rejection
