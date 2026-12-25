@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '5ba076255b', PAGE = 'map';
+  var BUILD = 'ae303d3817', PAGE = 'map';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -345,6 +345,21 @@ window.I18N = (function (DATA) {
 <meta name="apple-mobile-web-app-title" content="My Journey">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- Map labels use the system UI stack and embedded outlines. -->
+<script>
+// A single low-priority request can overlap engine loading. A fetch preload
+// and a later fetch may otherwise download the same model twice on WebKit.
+window.ISLAND_REQUEST = null;
+try {
+  const url = "vendor/island-3f97410241.bin", c = navigator.connection;
+  if (url && window.WebGL2RenderingContext && !(c && (c.saveData || /2g/.test(c.effectiveType || '')))) {
+    const controller = new AbortController();
+    const response = fetch(url, {signal:controller.signal, priority:'low'});
+    response.catch(()=>{}); // awaited by readIsland; avoid an early unhandled rejection
+    const expire = setTimeout(()=>{window.ISLAND_REQUEST=null;controller.abort()}, 30000);
+    window.ISLAND_REQUEST = {controller, response, expire};
+  }
+} catch {}
+</script>
 <link rel="stylesheet" href="vendor/leaflet.css?v=a783710282">
 <link rel="stylesheet" href="vendor/MarkerCluster.css?v=614dea0a98">
 <style>
@@ -2121,10 +2136,6 @@ const APP = { shown: !INAPP, drawn: false, up(m) { if (INAPP) try { parent.postM
 if (INAPP) document.documentElement.classList.add('inapp');
 // (in the app the island's grids are unpacked by the browser itself while this script reads on; the map is made as soon as they are, open3D below)
 const UNPACKED = INAPP && window.ISLAND3D && window.Map3D && Map3D.unpackIsland ? Map3D.unpackIsland(window.ISLAND3D, window.FUJI3D).catch(() => {}) : null;
-// The island's model (3 MB) is asked for now, while this script still runs and the scene is yet to be made - not seconds
-// later, when they are done: the transfer overlaps them, and the page's own request (readIsland) finds this one. Now and
-// not sooner: the page's scripts have arrived, so on a slow line it takes nothing from them. Not with data saving on.
-try { const c = navigator.connection; if (window.ISLAND_BIN && window.WebGL2RenderingContext && window.Map3D && !(c && (c.saveData || /2g/.test(c.effectiveType || '')))) { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = window.ISLAND_BIN; document.head.appendChild(l); } } catch (e) { }
 if (UNPACKED) document.documentElement.classList.add('soon');
 let m3 = null, view = '2d';   // 3D view handle and the current view
 const toastEl = $('#toast'); let toastT = 0;
@@ -5960,7 +5971,10 @@ async function islandBytes(){
   });
   if(!window.ISLAND_BIN)return readIsland();
   // Bound a stalled transfer, not the duration of a slow but moving download.
-  const request=new AbortController();
+  const early=window.ISLAND_REQUEST;
+  window.ISLAND_REQUEST=null;
+  if(early)clearTimeout(early.expire);
+  const request=early?.controller||new AbortController();
   let timer;
   const activity=()=>{
     clearTimeout(timer);
@@ -5970,13 +5984,13 @@ async function islandBytes(){
   try{
     // Reuse even an early failed attempt. A retry can make a fresh request.
     const layers=openingLayers;openingLayers=null;
-    const [bytes]=await Promise.all([readIsland(request.signal,activity),layers||loadLayers()]);
+    const [bytes]=await Promise.all([readIsland(request.signal,activity,early?.response),layers||loadLayers()]);
     return bytes;
   }finally{clearTimeout(timer)}
 }
-async function readIsland(signal,activity) {
+async function readIsland(signal,activity,earlyResponse) {
   if (window.ISLAND_BIN) {
-    const res=await fetch(window.ISLAND_BIN,{signal,cache:retryModel?'reload':'default'});
+    const res=await (earlyResponse||fetch(window.ISLAND_BIN,{signal,cache:retryModel?'reload':'default'}));
     activity();
     if (!res.ok) throw new Error('island model ' + res.status);
     if (!res.body) return new Uint8Array(await res.arrayBuffer());
