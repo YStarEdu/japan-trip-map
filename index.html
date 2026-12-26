@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = 'f5c26eebda', PAGE = 'app';
+  var BUILD = '1f14996e97', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -170,7 +170,7 @@
   function fit(fresh) {
     if (!standalone) { root.style.setProperty('--app-h', innerHeight + 'px'); return; }
     probes();
-    if (typing() || (root.classList.contains('passport-frame') && innerWidth===lastW)) return;
+    if (typing() || ((root.classList.contains('passport-frame') || root.hasAttribute('data-passport-rest')) && innerWidth===lastW)) return;
     var full = screenH(), laid = probe.getBoundingClientRect().height, top = sat.getBoundingClientRect().height;
     note();
     var gap = laid ? Math.round(full - laid) : 0;
@@ -418,6 +418,66 @@ document.addEventListener('error',function entryError(e){
   button.onclick=function(){location.reload()};
   box.append(title,note,button);document.body.append(box);button.focus();
 },true);
+</script>
+<style id="passport-rest-layout">
+/* A changing iOS status area must not move the modal or shrink its painted backdrop. */
+html[data-passport-rest] body dialog.travel-book[open] {
+  top:calc(var(--rest-panel) / 2); bottom:auto; transform:translateY(-50%); margin-block:0;
+  height:min(694px,calc(var(--rest-panel) - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height:none
+}
+html[data-passport-rest] body #root .tabs {
+  top:calc(var(--rest-tabs) - max(14px,env(safe-area-inset-bottom)))!important;
+  bottom:auto!important; transform:translate(-50%,-100%)!important
+}
+html[data-passport-rest] body #root .mini-world {
+  height:var(--rest-scene)!important; min-height:0!important; bottom:auto
+}
+</style>
+<script>
+(function () {
+  const view = window.visualViewport, root = document.documentElement;
+  if (!view || navigator.standalone !== true || window.top !== window) return;
+  const key = 'data-passport-rest';
+  let book;
+  function release() {
+    if (!root.hasAttribute(key)) return;
+    root.removeAttribute(key);
+    for (const name of ['--rest-panel','--rest-scene','--rest-tabs']) root.style.removeProperty(name);
+  }
+  function size(name, px) {
+    const value = px + 'px';
+    if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
+  }
+  function measure() {
+    if (!book || !book.open || !book.isConnected) return release();
+    const tall = Math.max(screen.width, screen.height);
+    const narrow = Math.min(screen.width, screen.height);
+    // Leave landscape, the keyboard and page zoom to the existing viewport fitter.
+    if (innerWidth > narrow + 2 || innerWidth >= innerHeight || view.scale !== 1 ||
+        Math.abs(view.height - tall) > 80 || Math.abs(innerHeight - tall) > 80) return release();
+    const compact = tall - 64;
+    size('--rest-panel', tall < 900 ? compact : tall);
+    size('--rest-scene', tall);
+    size('--rest-tabs', compact);
+    if (!root.hasAttribute(key)) root.setAttribute(key, '');
+  }
+  function sync() {
+    const next = document.querySelector('dialog.travel-book[open]');
+    if (book === next) return;
+    book = next;
+    measure();
+    if (!book && window.__viewfitFit) window.__viewfitFit();
+  }
+  new MutationObserver(sync).observe(document.body, {childList:true});
+  document.addEventListener('close', sync, true);
+  document.addEventListener('toggle', sync, true);
+  window.addEventListener('resize', measure);
+  window.addEventListener('pageshow', measure);
+  view.addEventListener('resize', measure);
+  view.addEventListener('scroll', measure);
+  sync();
+})();
 </script>
 <script id="journeyEntry" src="app/app-5c081ea8ef.js" defer></script>
 </body>
