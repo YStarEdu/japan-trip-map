@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>(function () {
-  var BUILD = '1f14996e97', PAGE = 'app';
+  var BUILD = '7697e137f1', PAGE = 'app';
   if (BUILD.indexOf('__') === 0 || !window.fetch || !window.URL) return;
   try { var here = new URL(location.href); if (here.searchParams.has('_v')) { here.searchParams.delete('_v'); history.replaceState(history.state, '', here.href); } } catch (e) { }
   var busy = false, pending = false, leaving = false, last = 0;
@@ -170,7 +170,7 @@
   function fit(fresh) {
     if (!standalone) { root.style.setProperty('--app-h', innerHeight + 'px'); return; }
     probes();
-    if (typing() || ((root.classList.contains('passport-frame') || root.hasAttribute('data-passport-rest')) && innerWidth===lastW)) return;
+    if (typing() || ((root.classList.contains('passport-frame') || root.hasAttribute('data-passport-rest') || root.hasAttribute('data-world-rest')) && innerWidth===lastW)) return;
     var full = screenH(), laid = probe.getBoundingClientRect().height, top = sat.getBoundingClientRect().height;
     note();
     var gap = laid ? Math.round(full - laid) : 0;
@@ -422,54 +422,127 @@ document.addEventListener('error',function entryError(e){
 <style id="passport-rest-layout">
 /* A changing iOS status area must not move the modal or shrink its painted backdrop. */
 html[data-passport-rest] body dialog.travel-book[open] {
-  top:calc(var(--rest-panel) / 2); bottom:auto; transform:translateY(-50%); margin-block:0;
-  height:min(694px,calc(var(--rest-panel) - 26px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  top:var(--rest-top); bottom:auto; transform:none; margin-block:0;
+  height:var(--rest-height);
   max-height:none
 }
 html[data-passport-rest] body #root .tabs {
-  top:calc(var(--rest-tabs) - max(14px,env(safe-area-inset-bottom)))!important;
+  top:var(--rest-tabs)!important;
   bottom:auto!important; transform:translate(-50%,-100%)!important
 }
 html[data-passport-rest] body #root .mini-world {
   height:var(--rest-scene)!important; min-height:0!important; bottom:auto
 }
+/* In standalone iOS the fixed containing block can change by one status
+   area without any change to the physical display. Pin all three layers. */
+html[data-world-rest]:not(.inmap) body #root .mini-world {
+  --journey-gap:0px; --dock:var(--world-foot);
+  height:var(--world-height)!important; bottom:auto!important;
+  padding-top:var(--world-top)!important;
+  padding-bottom:calc(var(--dock) + 60px)!important;
+}
+html[data-world-rest]:not(.inmap) body #root .mini-world.with-tabs { --dock:calc(var(--world-foot) + 98px) }
+html[data-world-rest] #root .mini-world .mini-main { padding-top:var(--world-inset) }
+html[data-world-rest] #root .mini-world .mini-top .mini-tools { bottom:var(--dock)!important }
+html[data-world-rest] #root .mini-world .mini-title .all-places { font-size:var(--world-title) }
+html[data-world-rest]:not(.inmap) body #root .tabs {
+  top:calc(var(--world-height) - var(--world-foot))!important;
+  bottom:auto!important; transform:translate(-50%,-100%)!important
+}
+html[data-world-rest], html[data-world-rest] body {background-color:#97d7dc!important}
+html[data-world-rest]:has(.mini-world[data-time=night]), html[data-world-rest] body:has(.mini-world[data-time=night]) {background-color:#1d2e54!important}
+html[data-world-rest]:has(.mini-world[data-time=sunset]), html[data-world-rest] body:has(.mini-world[data-time=sunset]) {background-color:#ecaf95!important}
 </style>
 <script>
 (function () {
   const view = window.visualViewport, root = document.documentElement;
-  if (!view || navigator.standalone !== true || window.top !== window) return;
+  const installed = navigator.standalone === true;
+  if (!view || !installed || window.top !== window) return;
   const key = 'data-passport-rest';
-  let book;
+  let book, frame;
   function release() {
     if (!root.hasAttribute(key)) return;
     root.removeAttribute(key);
-    for (const name of ['--rest-panel','--rest-scene','--rest-tabs']) root.style.removeProperty(name);
+    for (const name of ['--rest-top','--rest-height','--rest-scene','--rest-tabs']) root.style.removeProperty(name);
   }
   function size(name, px) {
     const value = px + 'px';
     if (root.style.getPropertyValue(name) !== value) root.style.setProperty(name, value);
   }
+  // Capture the resting geometry only once. In an installed app even the
+  // reported screen dimensions and safe areas can change between resize events.
+  function capture() {
+    const tall = Math.max(screen.width,screen.height);
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;box-sizing:content-box;visibility:hidden;pointer-events:none;width:0;height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    const up = parseFloat(cs.paddingTop) || 0, down = parseFloat(cs.paddingBottom) || 0;
+    probe.remove();
+    const panel = tall >= 900 ? tall : tall - 64;
+    const scene = Math.max(tall,innerHeight);
+    const height = Math.min(694,panel - 26 - up - down);
+    const top = (panel-height)/2;
+    const tabs = Math.min(tall-64-Math.max(14,down), tall-108);
+    return {width:innerWidth,scene,top,tabs,height:Math.min(height,tall-108-top),limit:tall-112};
+  }
+  let world;
+  function anchorWorld() {
+    const active = !root.classList.contains('inmap') && document.querySelector('#root .mini-world');
+    const portrait = innerWidth <= 700 && innerWidth < innerHeight && innerHeight >= 490;
+    if (!active || !portrait || view.scale !== 1) world = null;
+    else if (!world || Math.abs(innerWidth-world.width)>3) {
+      const style = getComputedStyle(active);
+      world = {width:innerWidth,h:Math.max(screen.height,innerHeight),up:parseFloat(style.paddingTop)||16};
+    }
+    if (!world || world.h - Math.min(innerHeight,view.height) > 80) {
+      if (root.hasAttribute('data-world-rest')) {
+        root.removeAttribute('data-world-rest');
+        if (window.__viewfitFit) window.__viewfitFit();
+      }
+      return;
+    }
+    world.h=Math.max(world.h,innerHeight);
+    size('--world-height',world.h);
+    size('--world-top',world.up);
+    size('--world-foot',Math.max(76,world.up+14));
+    size('--world-inset',Math.min(32,Math.max(10,world.h*.03)));
+    size('--world-title',Math.max(26,Math.min(48,innerWidth*.086,world.h*.052)));
+    if (!root.hasAttribute('data-world-rest')) root.setAttribute('data-world-rest','');
+  }
   function measure() {
+    anchorWorld();
     if (!book || !book.open || !book.isConnected) return release();
-    const tall = Math.max(screen.width, screen.height);
-    const narrow = Math.min(screen.width, screen.height);
-    // Leave landscape, the keyboard and page zoom to the existing viewport fitter.
-    if (innerWidth > narrow + 2 || innerWidth >= innerHeight || view.scale !== 1 ||
-        Math.abs(view.height - tall) > 80 || Math.abs(innerHeight - tall) > 80) return release();
-    const compact = tall - 64;
-    size('--rest-panel', tall < 900 ? compact : tall);
-    size('--rest-scene', tall);
-    size('--rest-tabs', compact);
+    if (innerWidth > Math.min(screen.width,screen.height) + 3 || innerWidth >= innerHeight || view.scale !== 1) return release();
+    if (!frame || Math.abs(innerWidth - frame.width) > 3) {
+      if (view.height < innerHeight - 100) return release();
+      frame = capture();
+    }
+    const visible = Math.min(view.height,innerHeight);
+    if (visible < frame.limit || innerHeight-view.height > 112) return release();
+    // On resume the backdrop may need more paint, but the controls stay put.
+    frame.scene = Math.max(frame.scene,innerHeight);
+    size('--rest-top', frame.top);
+    size('--rest-height', frame.height);
+    size('--rest-scene', frame.scene);
+    size('--rest-tabs', frame.tabs);
     if (!root.hasAttribute(key)) root.setAttribute(key, '');
   }
   function sync() {
     const next = document.querySelector('dialog.travel-book[open]');
-    if (book === next) return;
+    if (book === next) return anchorWorld();
     book = next;
+    frame = null;
     measure();
     if (!book && window.__viewfitFit) window.__viewfitFit();
   }
-  new MutationObserver(sync).observe(document.body, {childList:true});
+  const changes = new MutationObserver(sync);
+  changes.observe(document.body, {childList:true});
+  changes.observe(root, {attributes:true,attributeFilter:['class']});
+  const main = document.getElementById('root');
+  if (main) changes.observe(main, {childList:true});
+  window.addEventListener('hashchange',sync);
+  document.addEventListener('visibilitychange',sync);
   document.addEventListener('close', sync, true);
   document.addEventListener('toggle', sync, true);
   window.addEventListener('resize', measure);
